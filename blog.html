@@ -310,6 +310,8 @@
     color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);
   }
   .cell .ev.plan{opacity:.8;border:1px dashed color-mix(in srgb,var(--c) 45%,transparent)}
+  .cell .ev .evpub{float:right;height:auto;margin:0 -3px 0 3px;padding:0 3px;border:0;border-radius:3px;background:none;color:inherit;font:700 10px/1.4 inherit;cursor:pointer;opacity:.6}
+  .cell .ev .evpub:hover,.cell .ev .evpub:focus-visible{opacity:1;background:color-mix(in srgb,var(--c) 22%,transparent)}
   .cell .ev:active{cursor:grabbing}
   .cell .ev.dragging{opacity:.35}
   .cell.drop{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
@@ -576,10 +578,11 @@
       <span class="mon" id="mon"></span>
       <button class="ghost" id="nextM" type="button">›</button>
       <button class="ghost" id="todayB" type="button">오늘</button>
+      <button class="pri" id="pubPast" type="button" style="display:none"></button>
       <span class="state" id="calMsg"></span>
     </div>
     <div id="cal"></div>
-    <p class="foot">칩을 다른 날짜 칸으로 <b>끌어다 놓으면</b> 발행일이 바뀝니다. 잘못 옮겼으면 위쪽 <b>되돌리기</b>를 누르세요. 보이는 두 달 사이에서는 끌어서 옮길 수 있고, 그보다 먼 날짜는 글을 <b>불러오기</b> 해서 날짜를 고치면 됩니다. 터치 화면에서는 끌기가 동작하지 않습니다. 글을 지우려면 날짜 칸을 누르고 아래 목록에서 <b>삭제</b>를 누르세요.</p>
+    <p class="foot">예정 칩의 <b>✓</b>를 누르면 바로 발행으로 바뀝니다(위쪽 <b>되돌리기</b>로 취소). 칩을 다른 날짜 칸으로 <b>끌어다 놓으면</b> 발행일이 바뀝니다. 잘못 옮겼으면 위쪽 <b>되돌리기</b>를 누르세요. 보이는 두 달 사이에서는 끌어서 옮길 수 있고, 그보다 먼 날짜는 글을 <b>불러오기</b> 해서 날짜를 고치면 됩니다. 터치 화면에서는 끌기가 동작하지 않습니다. 글을 지우려면 날짜 칸을 누르고 아래 목록에서 <b>삭제</b>를 누르세요.</p>
     <div class="card" id="dayPanel" style="margin-top:16px"></div>
   </section>
 
@@ -947,6 +950,9 @@ function renderCal(){
   const nx=new Date(cur.getFullYear(),cur.getMonth()+1,1);
   $('#mon').textContent=cur.getFullYear()+'년 '+(cur.getMonth()+1)+'월 – '+(nx.getFullYear()!==cur.getFullYear()?nx.getFullYear()+'년 ':'')+(nx.getMonth()+1)+'월';
   $('#cal').innerHTML=[cur,nx].map(dt=>monthGrid(dt.getFullYear(),dt.getMonth(),byDate)).join('');
+  const past=pastPlans();
+  $('#pubPast').style.display=past.length?'':'none';
+  $('#pubPast').textContent='지난 예정 '+past.length+'개 발행 처리';
   renderDayPanel();
 }
 function monthGrid(y,m,byDate){
@@ -958,7 +964,7 @@ function monthGrid(y,m,byDate){
     const key=y+'-'+pad(m+1)+'-'+pad(d);
     // 칸이 좁아 제목 대신 메인키워드를 쓴다. 키워드가 없으면 제목으로 대신하고, 전체 제목은 툴팁에 남긴다.
     const evs=(byDate[key]||[]).map(p=>
-      '<div class="ev'+(p.status==='발행'?'':' plan')+'" style="--c:'+chColor(p.ch)+'" data-load="'+p.id+'" data-id="'+p.id+'" draggable="true" title="'+esc(p.title)+(p.kw?' — '+esc(p.kw):'')+' · 끌어서 날짜 이동">'+esc(p.kw||p.title)+'</div>').join('');
+      '<div class="ev'+(p.status==='발행'?'':' plan')+'" style="--c:'+chColor(p.ch)+'" data-load="'+p.id+'" data-id="'+p.id+'" draggable="true" title="'+esc(p.title)+(p.kw?' — '+esc(p.kw):'')+' · 끌어서 날짜 이동">'+(p.status==='예정'?'<button class="evpub" data-pub="'+p.id+'" type="button" title="발행 완료로 바꾸기" aria-label="발행 완료로 바꾸기">✓</button>':'')+esc(p.kw||p.title)+'</div>').join('');
     html+='<div class="cell'+(key===TODAY?' today':'')+(key===selDate?' sel':'')+'" data-date="'+key+'">'+
       '<span class="d">'+d+'</span>'+evs+'</div>';
   }
@@ -985,6 +991,8 @@ function renderDayPanel(){
   };
 }
 $('#cal').onclick=e=>{
+  const pb=e.target.closest('[data-pub]');
+  if(pb){publishPosts([pb.dataset.pub]);return}
   const ev=e.target.closest('[data-load]');
   if(ev){loadPost(ev.dataset.load);return}
   const cell=e.target.closest('.cell');
@@ -999,14 +1007,36 @@ $('#dayPanel').addEventListener('click',e=>{
   const d=e.target.closest('[data-del]');
   if(d&&confirm('이 글을 삭제할까요? 보관함에서도 지워지고 되돌릴 수 없습니다.')) delPost(d.dataset.del);
   const pb=e.target.closest('[data-pub]');
-  if(pb){
-    const x=posts.find(q=>q.id===pb.dataset.pub); if(!x) return;
-    x.status='발행'; savePosts();   // 날짜는 그대로 — 실제 발행일이 다르면 칩을 끌어 옮긴다
-    if(editingId===x.id) $('#status').value='발행';
-    renderCal(); renderNav();
-    calMsg(esc(x.kw||x.title)+' · <b>발행</b>으로 바꿨습니다');
-  }
+  if(pb) publishPosts([pb.dataset.pub]);
 });
+// 오늘 이전 날짜인데 아직 '예정'인 글 — 발행해 놓고 상태만 못 바꾼 것들
+const pastPlans=()=>posts.filter(p=>p.status==='예정'&&p.date&&p.date<TODAY);
+$('#pubPast').onclick=()=>{
+  const past=pastPlans(); if(!past.length) return;
+  const list=past.slice(0,12).map(p=>'· '+p.date+' '+(p.kw||p.title)).join('\n')+(past.length>12?'\n… 외 '+(past.length-12)+'개':'');
+  if(confirm('오늘 이전 예정 글 '+past.length+'개를 발행으로 바꿀까요? (날짜는 그대로)\n\n'+list)) publishPosts(past.map(p=>p.id));
+};
+// 상태만 '발행'으로 바꾼다. 날짜는 그대로 — 실제 발행일이 다르면 칩을 끌어 옮긴다.
+function publishPosts(ids){
+  const prev=[];
+  ids.forEach(id=>{
+    const x=posts.find(q=>q.id===id); if(!x||x.status==='발행') return;
+    prev.push([id,x.status]); x.status='발행';
+    if(editingId===id) $('#status').value='발행';
+  });
+  if(!prev.length) return;
+  savePosts(); renderCal(); renderNav();
+  const one=prev.length===1&&posts.find(q=>q.id===prev[0][0]);
+  const label=one?esc(one.kw||one.title):prev.length+'개 글';
+  calMsg(label+' · <b>발행</b>으로 바꿨습니다',()=>{
+    prev.forEach(([id,s])=>{
+      const x=posts.find(q=>q.id===id); if(!x) return;
+      x.status=s; if(editingId===id) $('#status').value=s;
+    });
+    savePosts(); renderCal(); renderNav();
+    calMsg(label+' · 원래 상태로 되돌렸습니다.');
+  });
+}
 // ── 칩을 다른 날짜로 끌어다 놓아 발행일 옮기기 ──
 let dragId=null, lastMove=null;
 $('#cal').addEventListener('dragstart',e=>{
@@ -1048,7 +1078,7 @@ function movePost(id,date){
 function calMsg(html,undo){
   $('#calMsg').innerHTML=html+(undo?' <button class="ghost" id="calUndo" type="button">되돌리기</button>':'');
   const u=$('#calUndo');
-  if(u) u.onclick=()=>{
+  if(u) u.onclick=typeof undo==='function'?undo:()=>{
     if(!lastMove) return;
     const back=lastMove, p=posts.find(x=>x.id===back.id);
     lastMove=null;
