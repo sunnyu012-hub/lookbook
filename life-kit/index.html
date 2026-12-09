@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>살림 키트</title>
+<meta name="description" content="무지출 달력 · 구독 정리함 · 장보기 메모 · 냉장고 파먹기 · 습관 다마고치를 한곳에">
+<meta name="theme-color" content="#FFF6EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="살림 키트">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='18' rx='13' ry='12' fill='%23FFD43B'/%3E%3Ccircle cx='11.5' cy='16' r='2' fill='%23333'/%3E%3Ccircle cx='20.5' cy='16' r='2' fill='%23333'/%3E%3Cpath d='M13 21q3 3 6 0' stroke='%23333' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{
+  --bg:#FFF6EC; --card:#fff; --ink:#2B2622; --sub:#8A7F76; --line:#F1E6DA;
+  --pri:#FF7A59; --pri-soft:#FFE4DA; --ok:#2FB27B; --ok-soft:#DDF5E9;
+  --warn:#F59F00; --warn-soft:#FFF0CC; --bad:#F03E3E; --bad-soft:#FFE3E3;
+  --r:18px; --shadow:0 2px 0 rgba(120,80,40,.05),0 6px 18px rgba(120,80,40,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:15px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.app{max-width:520px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+.hdr{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 0 10px}
+.hdr h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em;flex:1}
+.hdr h1 small{display:block;font-size:12.5px;font-weight:500;color:var(--sub);letter-spacing:0}
+.hdr-pet{background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;box-shadow:var(--shadow)}
+.icon-btn{width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:var(--shadow);font-size:17px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px}
+.card h2 .r{margin-left:auto;font-size:13px;font-weight:600;color:var(--sub)}
+.muted{color:var(--sub);font-size:13px}
+.row{display:flex;gap:8px;align-items:center}
+.grow{flex:1;min-width:0}
+input[type=text],input[type=number],input[type=date],select{width:100%;border:1.5px solid var(--line);background:#FFFCF8;border-radius:12px;padding:11px 12px;outline:none;min-width:0}
+input:focus,select:focus{border-color:var(--pri)}
+.btn{background:var(--pri);color:#fff;font-weight:700;border-radius:12px;padding:11px 16px;white-space:nowrap}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:10px}
+.btn.ghost{background:#F6EEE6;color:var(--ink)}
+.btn.ok{background:var(--ok)}
+.btn.block{display:block;width:100%;text-align:center}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#F6EEE6;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
+.chip.on{background:var(--ink);color:#fff}
+.chip.have{background:var(--ok-soft);color:#1B7A52}
+.chip.miss{background:#F3F0EC;color:#A89C92;text-decoration:line-through}
+.chip.opt{background:#EEF4FF;color:#3B5BDB}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:8px;padding:3px 7px;white-space:nowrap}
+.b-bad{background:var(--bad-soft);color:var(--bad)} .b-warn{background:var(--warn-soft);color:#B26B00} .b-ok{background:var(--ok-soft);color:#1B7A52} .b-mute{background:#F3F0EC;color:var(--sub)}
+.empty{text-align:center;color:var(--sub);padding:22px 8px;font-size:14px}
+.empty b{display:block;font-size:34px;margin-bottom:6px}
+.seg{display:flex;background:#F6EEE6;border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;padding:8px 4px;border-radius:9px;font-size:13.5px;font-weight:700;color:var(--sub)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.06)}
+
+/* bottom tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs-in{max-width:520px;margin:0 auto;display:flex}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0;border-radius:12px;color:var(--sub);font-size:11px;font-weight:700}
+.tabs button span{font-size:22px;line-height:1.15;filter:grayscale(.7);opacity:.7;transition:.15s}
+.tabs button.on{color:var(--ink)}
+.tabs button.on span{filter:none;opacity:1;transform:translateY(-2px) scale(1.08)}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#FF8A65,#FF6F91);color:#fff;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px rgba(255,111,145,.25)}
+.hero.blue{background:linear-gradient(135deg,#5C7CFA,#845EF7);box-shadow:0 8px 24px rgba(92,124,250,.25)}
+.hero .lbl{font-size:13px;opacity:.9;font-weight:600}
+.hero .big{font-size:34px;font-weight:900;letter-spacing:-.02em;line-height:1.15}
+.hero .big small{font-size:16px;font-weight:700}
+.hero .msg{margin-top:6px;font-size:13.5px;opacity:.95}
+.hero-stats{display:flex;gap:8px;margin-top:12px}
+.hero-stats div{flex:1;background:rgba(255,255,255,.18);border-radius:12px;padding:8px 10px}
+.hero-stats b{display:block;font-size:17px}
+.hero-stats span{font-size:11.5px;opacity:.9}
+
+/* calendar */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-head b{font-size:17px}
+.cal-head button{width:34px;height:34px;border-radius:50%;background:#F6EEE6;font-size:16px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .dow{text-align:center;font-size:12px;color:var(--sub);font-weight:700;padding-bottom:2px}
+.cal .dow:first-child{color:var(--bad)}
+.cell{aspect-ratio:1/1.08;border-radius:12px;background:#FBF6F0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:4px;font-size:12.5px;font-weight:700;color:#6B6058;overflow:hidden}
+.cell.blank{background:none}
+.cell[disabled]{opacity:.35;cursor:default}
+.cell.today{outline:2px solid var(--pri);outline-offset:-2px}
+.cell.spend{background:#FFF0EC}
+.stamp{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%) rotate(-14deg);width:31px;height:31px;border-radius:50%;border:2.5px solid #E8384F;color:#E8384F;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;background:rgba(232,56,79,.06)}
+.stamp.pop{animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{0%{transform:translate(-50%,-50%) rotate(-14deg) scale(2.4);opacity:0}100%{transform:translate(-50%,-50%) rotate(-14deg) scale(1);opacity:1}}
+.spent{position:absolute;top:56%;transform:translateY(-50%);font-size:10.5px;color:var(--pri);font-weight:800}
+
+/* list rows */
+.list{display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .t{font-weight:700}
+.item .s{font-size:12.5px;color:var(--sub)}
+.logo{width:40px;height:40px;border-radius:12px;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.price{font-weight:800;text-align:right;white-space:nowrap}
+.check{width:26px;height:26px;border-radius:50%;border:2px solid #D9CEC3;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;transition:.15s}
+.done .check{background:var(--ok);border-color:var(--ok)}
+.done .t{text-decoration:line-through;color:#B5AAA0}
+.cat-h{font-size:12.5px;font-weight:800;color:var(--sub);margin:14px 0 2px;display:flex;gap:6px}
+.cat-h:first-child{margin-top:0}
+.mini{font-size:12px;color:var(--sub);background:#F6EEE6;border-radius:8px;padding:5px 8px;font-weight:700}
+
+/* recipe */
+.recipe{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.recipe.ready{border-color:#B2E9CF;background:#F6FDF9}
+.recipe .nm{font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.recipe .chips{margin:8px 0 2px}
+.recipe .acts{display:flex;gap:6px;flex-wrap:wrap}
+
+/* pet */
+.pet-stage{background:radial-gradient(circle at 50% 40%,#FFFDF7 0,#FFEFD9 70%);border-radius:22px;padding:14px 14px 16px;text-align:center;position:relative;margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden}
+.pet-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:#F6E2C8;border-radius:50% 50% 0 0/30% 30% 0 0;z-index:0}
+.pet-wrap{position:relative;z-index:1;width:190px;height:190px;margin:0 auto -6px;cursor:pointer}
+.pet-wrap svg{width:100%;height:100%;animation:idle 2.6s ease-in-out infinite;transform-origin:50% 90%}
+.pet-wrap.jump svg{animation:jump .55s ease}
+.pet-wrap.egg svg{animation:wobble 2.2s ease-in-out infinite}
+@keyframes idle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+@keyframes jump{0%{transform:translateY(0)}35%{transform:translateY(-28px) scale(.96,1.05)}70%{transform:translateY(0) scale(1.06,.94)}100%{transform:none}}
+@keyframes wobble{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-7deg)}82%{transform:rotate(6deg)}88%{transform:rotate(-4deg)}94%{transform:rotate(2deg)}}
+.bubble{position:relative;z-index:2;display:inline-block;background:#fff;border-radius:16px;padding:8px 14px;font-size:14px;font-weight:600;box-shadow:var(--shadow);margin-bottom:4px;max-width:90%}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
+.pet-name{position:relative;z-index:1;font-weight:900;font-size:18px;margin-top:2px}
+.pet-name small{font-size:13px;color:var(--sub);font-weight:700;margin-left:4px}
+.xpbar{position:relative;z-index:1;height:12px;background:#fff;border-radius:999px;overflow:hidden;margin:8px auto 4px;max-width:280px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#FFD43B,#FF922B);border-radius:999px;transition:width .5s}
+.pet-meta{position:relative;z-index:1;font-size:12px;color:#8A6A4A;font-weight:700}
+.hearts{position:relative;z-index:1;font-size:18px;letter-spacing:2px;margin-top:4px}
+.habit{display:flex;align-items:center;gap:11px;padding:12px;border-radius:14px;background:#FBF6F0;margin-bottom:8px;width:100%;text-align:left}
+.habit .ic{font-size:22px}
+.habit.done{background:var(--ok-soft)}
+.habit.done .t{text-decoration:none;color:#1B7A52}
+.week{display:flex;gap:4px;margin-left:auto}
+.week i{width:9px;height:9px;border-radius:50%;background:#EADFD3}
+.week i.on{background:var(--ok)}
+.bonus{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.bonus:first-of-type{border-top:0}
+
+/* sheet & toast */
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(40,30,20,.38);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet.show{opacity:1;pointer-events:auto}
+.sheet-in{background:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;transform:translateY(30px);transition:transform .25s}
+.sheet.show .sheet-in{transform:none}
+.sheet h3{margin:0 0 14px;font-size:18px;display:flex;align-items:center}
+.sheet h3 button{margin-left:auto;font-size:20px;color:var(--sub);width:32px;height:32px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:5px}
+.opt-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.opt-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok)}
+.stack>*+*{margin-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;transition:.25s;z-index:40;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.confetti{font-size:56px;text-align:center;animation:jump .7s ease}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hdr">
+    <h1 id="title"></h1>
+    <button class="hdr-pet" id="hdrPet" data-act="tab" data-tab="pet"></button>
+    <button class="icon-btn" data-act="settings" aria-label="설정">⚙️</button>
+  </header>
+  <main id="view"></main>
+</div>
+<nav class="tabs"><div class="tabs-in" id="tabs"></div></nav>
+<div class="sheet" id="sheet"><div class="sheet-in" id="sheetIn"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept="application/json" hidden>
+
+<script>
+/* ───────── 유틸 ───────── */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const dayDiff=(from,to)=>Math.round((parse(to)-parse(from))/864e5);
+const won=n=>Math.round(n||0).toLocaleString('ko-KR')+'원';
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const DOW=['일','월','화','수','목','금','토'];
+const md=s=>{const d=parse(s);return `${d.getMonth()+1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`};
+const dLabel=n=>n===0?'D-day':n>0?`D-${n}`:`D+${-n}`;
+
+/* ───────── 저장 ───────── */
+const KEY='lifekit-v1';
+function defaults(){return{
+  tab:'nospend',
+  nospend:{days:{},daily:20000},
+  subs:[],
+  shop:[],shopHist:{},
+  fridge:[],cooked:[],fstat:{eaten:0,wasted:0},
+  pet:{name:'몽글이',born:today(),maxLv:1},
+  habits:[{id:'h1',name:'물 2L 마시기',icon:'💧'},{id:'h2',name:'30분 걷기·운동',icon:'🏃'},{id:'h3',name:'영양제 챙기기',icon:'💊'}],
+  hlog:{}
+}}
+let S;
+try{S=Object.assign(defaults(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=defaults()}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const ui={month:today().slice(0,7),fplace:'all',justStamp:null,editHabits:false,petLine:null};
+
+/* ───────── 카테고리 · 레시피 데이터 ───────── */
+const CATS={
+  veg:['🥬','채소·과일',['양파','대파','쪽파','마늘','감자','고구마','당근','애호박','호박','오이','배추','상추','깻잎','시금치','콩나물','숙주','버섯','토마토','파프리카','피망','고추','브로콜리','사과','바나나','귤','딸기','포도','레몬','아보카도','무','부추','미나리','생강','가지','양상추','샐러드','과일','배','수박','참외','키위','블루베리','오렌지']],
+  meat:['🥩','정육·수산',['고기','돼지','소고기','쇠고기','닭','삼겹','목살','베이컨','생선','고등어','연어','새우','오징어','조개','멸치','갈치','다짐육','불고기','차돌','오리','항정']],
+  dairy:['🥚','유제품·계란·두부',['우유','계란','달걀','치즈','요거트','요구르트','버터','생크림','두부','두유']],
+  frozen:['🧊','냉동',['냉동','만두','아이스크림','너겟','돈까스','동그랑땡']],
+  proc:['🍜','가공·면·양념',['라면','파스타','스파게티','국수','소면','우동','햄','스팸','소시지','어묵','참치','김치','김','카레','케첩','마요','간장','고추장','된장','쌈장','식용유','올리브유','참기름','설탕','소금','후추','쌀','햇반','밥','떡','빵','시리얼','밀가루','부침가루','미역','통조림']],
+  snack:['🍪','간식·음료',['과자','초콜릿','젤리','아이스','커피','음료','주스','콜라','사이다','맥주','와인','생수','탄산','견과','녹차']],
+  life:['🧻','생활용품',['휴지','화장지','키친타올','세제','샴푸','린스','트리트먼트','치약','칫솔','비누','물티슈','쓰레기봉투','종량제','랩','호일','지퍼백','유연제','수세미','건전지','면봉','화장솜','바디워시']],
+  etc:['📦','기타',[]]
+};
+const CAT_ORDER=['veg','meat','dairy','frozen','proc','snack','life','etc']; // 마트 동선 순
+const GUESS_ORDER=['life','frozen','meat','dairy','proc','veg','snack'];
+const EXP_DAYS={veg:5,meat:3,dairy:10,frozen:60,proc:30,snack:30,etc:7};
+function guessCat(name){const n=name.replace(/\s/g,'');for(const k of GUESS_ORDER){if(CATS[k][2].some(w=>n.includes(w)))return k}return 'etc'}
+const isFood=c=>c!=='life';
+const placeOf=c=>c==='frozen'?'냉동':c==='snack'?'실온':'냉장';
+
+const ALIAS={계란:['계란','달걀'],대파:['대파','쪽파','실파'],돼지고기:['돼지','삼겹','목살','앞다리','제육','항정','다짐육'],소고기:['소고기','쇠고기','불고기','차돌','양지','우둔','등심','안심'],닭:['닭'],밥:['밥','햇반'],우유:['우유','생크림'],부침가루:['부침가루','밀가루','튀김가루'],버섯:['버섯','표고','팽이','새송이','느타리','양송이'],파스타:['파스타','스파게티','펜네','링귀니'],햄:['햄','스팸'],소시지:['소시지','비엔나','후랑크'],소면:['소면','국수'],김:['=김','조미김','구운김','김가루','파래김'],식빵:['식빵','빵'],양배추:['양배추'],배추:['=배추','알배추']};
+// [이모지, 이름, 꼭 필요한 재료, 있으면 좋은 재료, 기본 양념]
+const RECIPES=[
+['🍳','김치볶음밥',['김치','밥'],['계란','햄','대파'],''],
+['🥚','계란말이',['계란'],['대파','당근','햄'],''],
+['🍮','계란찜',['계란'],['대파'],''],
+['🍲','된장찌개',['두부','애호박'],['양파','감자','버섯','대파'],'된장'],
+['🥘','김치찌개',['김치','돼지고기'],['두부','대파','양파'],''],
+['🐟','참치김치찌개',['김치','참치'],['두부','대파'],''],
+['🌶️','제육볶음',['돼지고기','양파'],['대파','당근','양배추'],'고추장'],
+['🥩','소불고기',['소고기','양파'],['대파','당근','버섯'],'간장'],
+['🍗','닭볶음탕',['닭','감자'],['당근','양파','대파'],'고추장'],
+['🥔','감자조림',['감자'],['양파','당근'],'간장'],
+['🥔','감자채볶음',['감자'],['양파','당근','햄'],''],
+['🥒','애호박볶음',['애호박'],['양파','새우'],''],
+['🥬','시금치나물',['시금치'],[],'참기름'],
+['🌱','콩나물무침',['콩나물'],['대파'],'참기름'],
+['🍜','콩나물국',['콩나물'],['대파','두부'],''],
+['🍲','미역국',['미역'],['소고기'],'국간장'],
+['🍢','어묵볶음',['어묵'],['양파','당근'],'간장'],
+['🌭','소시지야채볶음',['소시지'],['양파','파프리카','당근'],'케첩'],
+['🍚','참치마요덮밥',['참치','밥'],['계란','김'],'마요네즈'],
+['🧈','두부부침',['두부'],['대파'],'간장'],
+['🌶️','마파두부',['두부','돼지고기'],['대파','양파'],''],
+['🍡','떡볶이',['떡'],['어묵','대파','계란','양배추'],'고추장'],
+['🍜','업그레이드 라면',['라면'],['계란','대파','김치','치즈'],''],
+['🍅','토마토 계란볶음',['토마토','계란'],['대파'],''],
+['🍝','크림파스타',['파스타','우유'],['베이컨','양파','버섯'],''],
+['🧄','알리오올리오',['파스타','마늘'],['베이컨'],'올리브유'],
+['🍳','오므라이스',['계란','밥'],['양파','햄','당근'],'케첩'],
+['🥞','김치전',['김치','부침가루'],['돼지고기','양파'],''],
+['🥞','부추전',['부추','부침가루'],['양파','당근'],''],
+['🍛','카레라이스',['카레','감자'],['당근','양파','돼지고기'],''],
+['🥪','에그 샌드위치',['식빵','계란'],['양상추','햄','치즈'],'마요네즈'],
+['🍞','프렌치토스트',['식빵','계란'],['우유'],''],
+['🍄','버섯볶음',['버섯'],['양파'],''],
+['🍜','잔치국수',['소면'],['애호박','계란','김'],''],
+['🍚','비빔밥',['밥','계란'],['시금치','콩나물','애호박','당근'],'고추장'],
+['🥗','오이무침',['오이'],['양파'],''],
+['🥟','만둣국',['만두'],['계란','대파'],''],
+['🥬','배추 된장국',['배추'],['두부','대파'],'된장'],
+['🥓','베이컨 에그',['베이컨','계란'],['식빵'],''],
+['🍠','고구마 맛탕',['고구마'],[],'설탕'],
+];
+function itemsFor(key){
+  const al=ALIAS[key]||[key];
+  return S.fridge.filter(f=>{const n=f.name.replace(/\s/g,'');return al.some(a=>a[0]==='='?n===a.slice(1):n.includes(a))});
+}
+
+/* ───────── 다마고치 계산 ───────── */
+function totalXP(){
+  let h=0;for(const k in S.hlog)h+=S.hlog[k].length;
+  const ns=Object.values(S.nospend.days).filter(r=>r.t==='ok').length;
+  return h*10+ns*15+S.cooked.length*12;
+}
+const levelOf=x=>Math.floor(Math.sqrt(x/20))+1;
+const xpFor=l=>20*(l-1)*(l-1);
+function stageOf(l){return l<2?0:l<4?1:l<7?2:l<10?3:4}
+const STAGES=[['알','🥚'],['아기','🐣'],['어린이','🐥'],['청소년','🐤'],['어른','👑']];
+function doneOn(d){const ids=new Set(S.habits.map(h=>h.id));return (S.hlog[d]||[]).filter(i=>ids.has(i)).length}
+function mood(){
+  const t=today(),n=S.habits.length||1,r=doneOn(t)/n;
+  if(r>=1)return 'joy'; if(r>=.5)return 'happy'; if(r>0)return 'normal';
+  const y=addDays(t,-1);
+  if(S.pet.born<y&&doneOn(y)===0)return 'sad';
+  return 'hungry';
+}
+const LINES={
+  joy:['오늘 완전 최고야! 💖','다 해냈다! 나 쑥쑥 크는 중~','너랑 있으면 행복해 ✨','오늘은 내가 너를 칭찬할게!'],
+  happy:['조금만 더 하면 다 채워!','기분 좋아~ 🎵','오늘 잘하고 있어 👍'],
+  normal:['오늘도 같이 힘내자!','물 한 잔 어때? 💧','하나 더 체크하면 신날 것 같아!'],
+  hungry:['배고파… 습관 하나만 체크해줘 🥺','오늘 나 아직 아무것도 못 먹었어…','심심해~ 놀아줘!'],
+  sad:['어제 나 잊었지… 😢','오늘은 같이 하자, 응?','쓸쓸했어… 그래도 기다렸어'],
+  egg:['(알이 꿈틀꿈틀…)','톡톡… 곧 나갈 거야!','(따뜻해… 조금만 더…)']
+};
+function petSVG(stage,m){
+  if(stage===0){
+    const crack=totalXP()>=10;
+    return `<svg viewBox="0 0 200 200"><ellipse cx="100" cy="178" rx="52" ry="9" fill="rgba(120,80,40,.12)"/>
+    <path d="M100 30C62 30 42 92 42 122c0 34 26 56 58 56s58-22 58-56c0-30-20-92-58-92z" fill="#FFF9EC" stroke="#E9D6BB" stroke-width="3"/>
+    <circle cx="78" cy="88" r="9" fill="#FFD8A8"/><circle cx="122" cy="120" r="12" fill="#FFD8A8"/><circle cx="86" cy="145" r="7" fill="#FFD8A8"/><circle cx="125" cy="72" r="6" fill="#FFD8A8"/>
+    ${crack?'<path d="M60 112l14 10 12-12 13 13 14-12 12 11 14-9" fill="none" stroke="#C9A97F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':''}</svg>`;
+  }
+  const C=[null,['#FFE066','#F5C518'],['#FFB4A2','#F08C78'],['#8CE99A','#51CF66'],['#C5B3FF','#9775FA']][stage];
+  const sc=[0,.78,.88,.96,1.04][stage];
+  const eyes={
+    joy:'<path d="M70 106q10-12 20 0M110 106q10-12 20 0" stroke="#3A2E28" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    happy:'<circle cx="80" cy="106" r="7.5" fill="#3A2E28"/><circle cx="120" cy="106" r="7.5" fill="#3A2E28"/><circle cx="82.5" cy="103" r="2.6" fill="#fff"/><circle cx="122.5" cy="103" r="2.6" fill="#fff"/>',
+    normal:'<circle cx="80" cy="107" r="6.5" fill="#3A2E28"/><circle cx="120" cy="107" r="6.5" fill="#3A2E28"/><circle cx="82" cy="104.5" r="2" fill="#fff"/><circle cx="122" cy="104.5" r="2" fill="#fff"/>',
+    hungry:'<circle cx="80" cy="108" r="6.5" fill="#3A2E28"/><circle cx="120" cy="108" r="6.5" fill="#3A2E28"/><circle cx="82" cy="105.5" r="2" fill="#fff"/><circle cx="122" cy="105.5" r="2" fill="#fff"/><path d="M70 95l14 4M130 95l-14 4" stroke="#3A2E28" stroke-width="3.5" stroke-linecap="round"/>',
+    sad:'<path d="M71 104q9 8 18 0M111 104q9 8 18 0" stroke="#3A2E28" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M128 112q4 8 0 13q-4-5 0-13z" fill="#74C0FC"/>'
+  }[m];
+  const mouth={
+    joy:'<path d="M86 124q14 20 28 0z" fill="#E8590C" stroke="#3A2E28" stroke-width="3.5" stroke-linejoin="round"/>',
+    happy:'<path d="M88 124q12 12 24 0" stroke="#3A2E28" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    normal:'<path d="M92 126q8 6 16 0" stroke="#3A2E28" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    hungry:'<ellipse cx="100" cy="128" rx="5.5" ry="6.5" fill="#3A2E28"/>',
+    sad:'<path d="M89 132q11-10 22 0" stroke="#3A2E28" stroke-width="4" fill="none" stroke-linecap="round"/>'
+  }[m];
+  const acc=[
+    '',
+    stage===1?'<path d="M96 52q4-14 10-4" stroke="'+C[1]+'" stroke-width="5" fill="none" stroke-linecap="round"/>':'',
+    stage===2?'<path d="M100 54v-16" stroke="#40A060" stroke-width="4" stroke-linecap="round"/><path d="M100 40q-20-14-26 2q16 8 26-2zM100 38q18-16 26-2q-14 10-26 2z" fill="#69DB7C"/>':'',
+    stage===3?'<path d="M58 70q42-30 84 0" stroke="#FF6B6B" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="138" cy="66" r="9" fill="#FF8787"/><circle cx="150" cy="60" r="7" fill="#FF8787"/>':'',
+    stage===4?'<path d="M72 58l6-26 14 16 8-22 8 22 14-16 6 26z" fill="#FFD43B" stroke="#F59F00" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="34" r="4" fill="#FF6B6B"/>':''
+  ][stage];
+  return `<svg viewBox="0 0 200 200"><ellipse cx="100" cy="180" rx="${52*sc}" ry="9" fill="rgba(120,80,40,.12)"/>
+  <g transform="translate(100 178) scale(${sc}) translate(-100 -178)">
+    <ellipse cx="78" cy="170" rx="14" ry="9" fill="${C[1]}"/><ellipse cx="122" cy="170" rx="14" ry="9" fill="${C[1]}"/>
+    <path d="M100 48c44 0 66 34 66 72c0 34-28 54-66 54s-66-20-66-54c0-38 22-72 66-72z" fill="${C[0]}"/>
+    <ellipse cx="38" cy="128" rx="10" ry="15" fill="${C[1]}" transform="rotate(20 38 128)"/><ellipse cx="162" cy="128" rx="10" ry="15" fill="${C[1]}" transform="rotate(-20 162 128)"/>
+    <ellipse cx="100" cy="146" rx="36" ry="22" fill="#fff" opacity=".35"/>
+    <ellipse cx="64" cy="122" rx="10" ry="6.5" fill="#FF8FA3" opacity=".55"/><ellipse cx="136" cy="122" rx="10" ry="6.5" fill="#FF8FA3" opacity=".55"/>
+    ${eyes}${mouth}${acc}
+  </g></svg>`;
+}
+
+/* ───────── 탭 ───────── */
+const TABS=[
+  ['nospend','🗓️','무지출','무지출 챌린지','돈 안 쓴 날엔 도장 쾅!'],
+  ['subs','💳','구독','구독 정리함','매달 새는 돈 한눈에'],
+  ['shop','🛒','장보기','장보기 메모','마트 동선 순서대로'],
+  ['fridge','🧊','냉장고','냉장고 파먹기','있는 재료로 뭐 해먹지?'],
+  ['pet','🐣','다마고치','습관 다마고치','습관 챙기면 쑥쑥 자라요'],
+];
+function render(){
+  const T=TABS.find(t=>t[0]===S.tab)||TABS[0];
+  $('#title').innerHTML=`${T[3]}<small>${T[4]}</small>`;
+  $('#tabs').innerHTML=TABS.map(t=>`<button class="${t[0]===S.tab?'on':''}" data-act="tab" data-tab="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('');
+  const lv=levelOf(totalXP());
+  $('#hdrPet').textContent=`${STAGES[stageOf(lv)][1]} Lv.${lv}`;
+  $('#hdrPet').style.display=S.tab==='pet'?'none':'';
+  $('#view').innerHTML=VIEWS[S.tab]();
+}
+
+/* ① 무지출 달력 */
+function nsStats(){
+  const D=S.nospend.days,t=today(),ok=d=>D[d]&&D[d].t==='ok';
+  let streak=0,d=ok(t)?t:addDays(t,-1);while(ok(d)){streak++;d=addDays(d,-1)}
+  const keys=Object.keys(D).filter(ok).sort();let best=0,run=0,prev=null;
+  for(const k of keys){run=prev&&dayDiff(prev,k)===1?run+1:1;best=Math.max(best,run);prev=k}
+  return {streak,best,total:keys.length};
+}
+function vNospend(){
+  const [y,m]=ui.month.split('-').map(Number),t=today(),D=S.nospend.days;
+  const start=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate(),pre=`${y}-${pad(m)}`;
+  let okCnt=0,spend=0,spendDays=0;
+  for(const k in D)if(k.startsWith(pre)){if(D[k].t==='ok')okCnt++;else{spend+=D[k].amt||0;spendDays++}}
+  const st=nsStats(),saved=okCnt*(S.nospend.daily||0);
+  const msg=okCnt===0?'오늘부터 시작해볼까요? 첫 도장을 찍어봐요 🙌':okCnt<5?'좋은 출발이에요! 도장 모으는 재미 붙이기 🔥':okCnt<10?'와, 벌써 '+okCnt+'일! 지갑이 웃고 있어요 💰':'이번 달 절약왕 👑 진짜 대단해요!';
+  let cells=DOW.map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<start;i++)cells+='<div class="cell blank"></div>';
+  for(let d=1;d<=days;d++){
+    const k=`${pre}-${pad(d)}`,r=D[k],fut=k>t;
+    let inner='';
+    if(r&&r.t==='ok')inner=`<span class="stamp ${ui.justStamp===k?'pop':''}">무</span>`;
+    else if(r&&r.t==='spend')inner=`<span class="spent">${r.amt?(r.amt>=10000?(Math.round(r.amt/1000)/10)+'만':r.amt.toLocaleString()):'💸'}</span>`;
+    cells+=`<button class="cell ${k===t?'today':''} ${r&&r.t==='spend'?'spend':''}" data-act="dayOpen" data-d="${k}" ${fut?'disabled':''}>${d}${inner}</button>`;
+  }
+  ui.justStamp=null;
+  const todayRec=D[t];
+  return `
+  <div class="hero">
+    <div class="lbl">${m}월 무지출</div>
+    <div class="big">${okCnt}<small>일</small></div>
+    <div class="msg">${msg}</div>
+    <div class="hero-stats">
+      <div><b>🔥 ${st.streak}일</b><span>연속 기록</span></div>
+      <div><b>🏆 ${st.best}일</b><span>최장 기록</span></div>
+      <div><b>${won(saved)}</b><span>아낀 돈(추정)</span></div>
+    </div>
+  </div>
+  ${!todayRec?`<button class="btn block ok" style="margin-bottom:14px;padding:14px;font-size:16px" data-act="dayOk" data-d="${t}">🙆 오늘 무지출! 도장 쾅 <span style="opacity:.8;font-size:13px">+15 XP</span></button>`:''}
+  <div class="card">
+    <div class="cal-head"><button data-act="month" data-n="-1">‹</button><b>${y}년 ${m}월</b><button data-act="month" data-n="1">›</button></div>
+    <div class="cal">${cells}</div>
+    <p class="muted" style="margin:10px 0 0">날짜를 누르면 도장을 찍거나 쓴 돈을 적을 수 있어요.</p>
+  </div>
+  <div class="card">
+    <h2>💸 이번 달 지출 기록 <span class="r">${spendDays}일</span></h2>
+    <div class="row"><div class="grow muted">적어둔 지출 합계</div><b>${won(spend)}</b></div>
+  </div>
+  <div class="card">
+    <h2>⚙️ 아낀 돈 계산 기준</h2>
+    <form data-form="daily" class="row">
+      <div class="grow"><input type="number" inputmode="numeric" name="daily" value="${S.nospend.daily||''}" placeholder="평소 하루 지출"></div>
+      <button class="btn ghost">저장</button>
+    </form>
+    <p class="muted" style="margin:8px 0 0">무지출 하루마다 평소 하루 지출만큼 아꼈다고 계산해요.</p>
+  </div>`;
+}
+
+/* ② 구독 정리함 */
+const SUB_CATS={'영상':'#FF6B6B','음악':'#845EF7','쇼핑':'#FAB005','클라우드·앱':'#339AF0','생활·배달':'#20C997','기타':'#868E96'};
+const PRESETS=[['넷플릭스',13500,'영상'],['유튜브 프리미엄',14900,'영상'],['티빙',13900,'영상'],['디즈니+',9900,'영상'],['쿠팡 와우',7890,'쇼핑'],['네이버플러스',4900,'쇼핑'],['배민클럽',3990,'생활·배달'],['멜론',10900,'음악'],['iCloud+',4400,'클라우드·앱'],['ChatGPT Plus',29000,'클라우드·앱']];
+function nextPay(s){
+  const t=parse(today()),cl=(y,mo,d)=>new Date(y,mo,Math.min(d,new Date(y,mo+1,0).getDate()));
+  let c;
+  if(s.cycle==='y'){c=cl(t.getFullYear(),s.month-1,s.day);if(c<t)c=cl(t.getFullYear()+1,s.month-1,s.day)}
+  else{c=cl(t.getFullYear(),t.getMonth(),s.day);if(c<t)c=cl(t.getFullYear(),t.getMonth()+1,s.day)}
+  return ymd(c);
+}
+function gcalLink(s){
+  const d=nextPay(s).replace(/-/g,''),e=addDays(nextPay(s),1).replace(/-/g,'');
+  const rule=s.cycle==='y'?'RRULE:FREQ=YEARLY':(s.day>=29?'RRULE:FREQ=MONTHLY;BYMONTHDAY=-1':'RRULE:FREQ=MONTHLY');
+  const q=new URLSearchParams({action:'TEMPLATE',text:`💳 ${s.name} 결제 (${won(s.price)})`,dates:`${d}/${e}`,recur:rule,details:'살림 키트 구독 정리함에서 추가한 결제일 알림'});
+  return 'https://calendar.google.com/calendar/render?'+q.toString();
+}
+const monthly=s=>s.cycle==='y'?s.price/12:s.price;
+function vSubs(){
+  const list=S.subs.map(s=>({...s,next:nextPay(s)})).sort((a,b)=>a.next<b.next?-1:1);
+  const mTotal=S.subs.reduce((a,s)=>a+monthly(s),0);
+  const review=S.subs.filter(s=>s.review),rTotal=review.reduce((a,s)=>a+monthly(s),0);
+  const t=today(),soon=list.filter(s=>dayDiff(t,s.next)<=7);
+  return `
+  <div class="hero blue">
+    <div class="lbl">한 달 구독료</div>
+    <div class="big">${won(mTotal)}</div>
+    <div class="msg">${S.subs.length?`1년이면 <b>${won(mTotal*12)}</b> · 커피 ${Math.round(mTotal/4500)}잔/월 ☕`:'구독을 추가하면 한 달에 얼마 나가는지 계산해드려요'}</div>
+    <div class="hero-stats">
+      <div><b>${S.subs.length}개</b><span>구독 중</span></div>
+      <div><b>${soon.length}개</b><span>7일 안에 결제</span></div>
+      <div><b>${won(rTotal)}</b><span>해지 시 월 절약</span></div>
+    </div>
+  </div>
+  <button class="btn block" style="margin-bottom:14px;padding:13px" data-act="subEdit">＋ 구독 추가</button>
+  ${review.length?`<div class="card" style="background:#FFF9DB"><h2>🤔 해지 고민 중 <span class="r">${review.length}개</span></h2><p class="muted" style="margin:0">${review.map(s=>esc(s.name)).join(', ')}을(를) 정리하면 1년에 <b style="color:var(--ink)">${won(rTotal*12)}</b> 아낄 수 있어요.</p></div>`:''}
+  <div class="card">
+    <h2>📅 결제 다가오는 순</h2>
+    ${list.length?`<div class="list">${list.map(s=>{
+      const dd=dayDiff(t,s.next),c=SUB_CATS[s.cat]||'#868E96';
+      return `<button class="item" style="width:100%;text-align:left" data-act="subEdit" data-id="${s.id}">
+        <div class="logo" style="background:${c}">${esc([...s.name][0]||'?')}</div>
+        <div class="grow"><div class="t">${esc(s.name)} ${s.review?'<span class="badge b-warn">해지 고민</span>':''}</div>
+          <div class="s">${s.cycle==='y'?`매년 ${s.month}월 ${s.day}일`:`매월 ${s.day}일`} · ${esc(s.cat)}</div></div>
+        <div><div class="price">${won(s.price)}${s.cycle==='y'?'<span class="muted">/년</span>':''}</div>
+          <div style="text-align:right;margin-top:2px"><span class="badge ${dd<=3?'b-bad':dd<=7?'b-warn':'b-mute'}">${dLabel(dd)}</span></div></div>
+      </button>`}).join('')}</div>`:'<div class="empty"><b>💳</b>아직 등록한 구독이 없어요</div>'}
+  </div>
+  ${S.subs.length?`<div class="card"><h2>📊 분류별</h2>${Object.keys(SUB_CATS).map(c=>{
+    const v=S.subs.filter(s=>s.cat===c).reduce((a,s)=>a+monthly(s),0);if(!v)return '';
+    return `<div style="margin-bottom:9px"><div class="row" style="font-size:13.5px"><span class="grow">${c}</span><b>${won(v)}</b></div>
+      <div style="height:8px;background:#F3EEE8;border-radius:9px;margin-top:4px"><div style="height:100%;width:${Math.max(4,v/mTotal*100)}%;background:${SUB_CATS[c]};border-radius:9px"></div></div></div>`}).join('')}</div>`:''}`;
+}
+function subSheet(id){
+  const s=S.subs.find(x=>x.id===id)||{name:'',price:'',cycle:'m',day:new Date().getDate(),month:new Date().getMonth()+1,cat:'영상',review:false};
+  openSheet(`<h3>${id?'구독 수정':'구독 추가'}<button data-act="closeSheet">✕</button></h3>
+  ${id?'':`<div style="margin-bottom:10px">${PRESETS.map((p,i)=>`<button class="chip" data-act="preset" data-i="${i}">${p[0]}</button>`).join('')}<div class="muted">금액은 대략이에요. 실제 결제 금액으로 고쳐주세요.</div></div>`}
+  <form data-form="sub" data-id="${id||''}" id="subForm">
+    <div class="field"><label>이름</label><input type="text" name="name" value="${esc(s.name)}" required placeholder="예: 넷플릭스"></div>
+    <div class="row field"><div class="grow"><label>금액</label><input type="number" inputmode="numeric" name="price" value="${s.price}" required placeholder="원"></div>
+      <div style="width:120px"><label>주기</label><select name="cycle"><option value="m" ${s.cycle==='m'?'selected':''}>매월</option><option value="y" ${s.cycle==='y'?'selected':''}>매년</option></select></div></div>
+    <div class="row field"><div class="grow"><label>결제일</label><select name="day">${Array.from({length:31},(_,i)=>`<option ${s.day===i+1?'selected':''} value="${i+1}">${i+1}일</option>`).join('')}</select></div>
+      <div class="grow"><label>결제 월 (매년일 때)</label><select name="month">${Array.from({length:12},(_,i)=>`<option ${s.month===i+1?'selected':''} value="${i+1}">${i+1}월</option>`).join('')}</select></div></div>
+    <div class="field"><label>분류</label><select name="cat">${Object.keys(SUB_CATS).map(c=>`<option ${s.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>
+    <label class="opt-row" style="border:0"><input type="checkbox" name="review" ${s.review?'checked':''}> 🤔 해지 고민 중이에요</label>
+    <div class="stack"><button class="btn block">저장</button>
+    ${id?`<a class="btn block ghost" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(gcalLink(s))}">📅 구글 캘린더에 결제일 반복 일정 추가</a>`:''}
+    ${id?`<button type="button" class="btn block ghost" data-act="subDel" data-id="${id}">🗑️ 삭제 (해지했어요)</button>`:''}</div>
+  </form>`);
+}
+
+/* ③ 장보기 메모 */
+function vShop(){
+  const open=S.shop.filter(i=>!i.done),done=S.shop.filter(i=>i.done);
+  const inList=new Set(open.map(i=>i.name));
+  const freq=Object.entries(S.shopHist).filter(([n])=>!inList.has(n)).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  const row=i=>`<div class="item ${i.done?'done':''}">
+      <button class="check" data-act="shopToggle" data-id="${i.id}">${i.done?'✓':''}</button>
+      <button class="grow t" style="text-align:left" data-act="shopToggle" data-id="${i.id}">${esc(i.name)}</button>
+      <button class="mini" data-act="shopMenu" data-id="${i.id}">${CATS[i.cat][0]} ⋯</button></div>`;
+  let groups='';
+  for(const c of CAT_ORDER){const its=open.filter(i=>i.cat===c);if(its.length)groups+=`<div class="cat-h">${CATS[c][0]} ${CATS[c][1]}</div><div class="list">${its.map(row).join('')}</div>`}
+  return `
+  <div class="card">
+    <form data-form="shopAdd" class="row">
+      <input class="grow" type="text" name="name" placeholder="뭐 사야 해요? (쉼표로 여러 개)" autocomplete="off">
+      <button class="btn">추가</button>
+    </form>
+    ${freq.length?`<div style="margin-top:10px"><div class="muted" style="margin-bottom:6px">자주 사는 것</div>${freq.map(([n])=>`<button class="chip" data-act="shopQuick" data-n="${esc(n)}">＋ ${esc(n)}</button>`).join('')}</div>`:''}
+  </div>
+  <div class="card">
+    <h2>📝 살 것 <span class="r">${open.length}개</span></h2>
+    ${open.length?groups:'<div class="empty"><b>🛒</b>살 게 없어요! 필요한 걸 적어두세요</div>'}
+  </div>
+  ${done.length?`<div class="card">
+    <h2>🧺 장바구니에 담음 <span class="r">${done.length}개</span></h2>
+    <div class="list">${done.map(row).join('')}</div>
+    <button class="btn block ok" style="margin-top:12px" data-act="shopFinish">장보기 끝! 냉장고로 정리하기 🧊</button>
+  </div>`:''}`;
+}
+function addShop(names){
+  let added=0,dup=0;
+  for(let n of names){n=n.trim();if(!n)continue;
+    if(S.shop.some(i=>!i.done&&i.name===n)){dup++;continue}
+    S.shop.push({id:uid(),name:n,cat:guessCat(n),done:false});S.shopHist[n]=(S.shopHist[n]||0)+1;added++}
+  save();render();
+  if(added)toast(`🛒 ${added}개 추가했어요`);else if(dup)toast('이미 목록에 있어요');
+}
+
+/* ④ 냉장고 파먹기 */
+function expBadge(f){
+  if(!f.exp)return '<span class="badge b-mute">기한 없음</span>';
+  const n=dayDiff(today(),f.exp);
+  const cls=n<0?'b-bad':n<=2?'b-bad':n<=5?'b-warn':'b-ok';
+  return `<span class="badge ${cls}">${n<0?`${-n}일 지남`:n===0?'오늘까지':dLabel(n)}</span>`;
+}
+function recipeMatches(){
+  const t=today();
+  return RECIPES.map(([emo,name,need,opt,sauce])=>{
+    const have=need.filter(k=>itemsFor(k).length),miss=need.filter(k=>!itemsFor(k).length),optHave=opt.filter(k=>itemsFor(k).length);
+    const used=[...need,...opt].flatMap(itemsFor);
+    const urgent=used.some(f=>f.exp&&dayDiff(t,f.exp)<=3);
+    return {emo,name,need,opt,sauce,have,miss,optHave,urgent,used:[...new Map(used.map(f=>[f.id,f])).values()]};
+  }).filter(r=>r.have.length&&r.miss.length<=1)
+    .sort((a,b)=>a.miss.length-b.miss.length||b.urgent-a.urgent||b.optHave.length-a.optHave.length||b.have.length-a.have.length);
+}
+function vFridge(){
+  const t=today();
+  const all=[...S.fridge].sort((a,b)=>(a.exp||'9999')<(b.exp||'9999')?-1:1);
+  const list=ui.fplace==='all'?all:all.filter(f=>f.place===ui.fplace);
+  const urgent=all.filter(f=>f.exp&&dayDiff(t,f.exp)<=2);
+  const recs=recipeMatches().slice(0,10);
+  const cnt=p=>p==='all'?all.length:all.filter(f=>f.place===p).length;
+  return `
+  ${urgent.length?`<div class="card" style="background:#FFF5F5"><h2>⏰ 빨리 먹어야 해요</h2><div>${urgent.map(f=>`<span class="chip" style="background:#fff">${esc(f.name)} ${expBadge(f)}</span>`).join('')}</div></div>`:''}
+  <div class="card">
+    <form data-form="fridgeAdd">
+      <div class="row"><input class="grow" type="text" name="name" placeholder="재료 이름 (쉼표로 여러 개)" autocomplete="off" required>
+      <button class="btn">넣기</button></div>
+      <div class="row" style="margin-top:8px">
+        <select name="place" style="width:96px"><option value="">자동</option><option>냉장</option><option>냉동</option><option>실온</option></select>
+        <input class="grow" type="date" name="exp" title="유통기한 (비우면 자동)">
+      </div>
+      <div class="muted" style="margin-top:6px">유통기한을 비워두면 재료 종류에 맞춰 대략 넣어드려요.</div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>🧊 우리집 냉장고 <span class="r">먹음 ${S.fstat.eaten} · 버림 ${S.fstat.wasted}</span></h2>
+    <div class="seg">${[['all','전체'],['냉장','냉장'],['냉동','냉동'],['실온','실온']].map(([k,l])=>`<button class="${ui.fplace===k?'on':''}" data-act="fplace" data-p="${k}">${l} ${cnt(k)}</button>`).join('')}</div>
+    ${list.length?`<div class="list">${list.map(f=>`<div class="item">
+      <button class="grow" style="text-align:left" data-act="fEdit" data-id="${f.id}"><div class="t">${esc(f.name)}</div><div class="s">${f.place}${f.exp?' · '+md(f.exp)+'까지':''}</div></button>
+      ${expBadge(f)}
+      <button class="mini" data-act="fEat" data-id="${f.id}">😋 먹음</button>
+      <button class="mini" data-act="fWaste" data-id="${f.id}">🗑️</button></div>`).join('')}</div>`
+      :'<div class="empty"><b>🧊</b>냉장고가 비었어요. 재료를 넣어보세요</div>'}
+  </div>
+  <div class="card">
+    <h2>🍳 이걸로 뭐 해먹지?</h2>
+    ${recs.length?recs.map((r,i)=>`<div class="recipe ${r.miss.length?'':'ready'}">
+      <div class="nm">${r.emo} ${r.name} ${r.miss.length?`<span class="badge b-mute">${r.miss[0]}만 있으면!</span>`:'<span class="badge b-ok">바로 가능</span>'} ${r.urgent?'<span class="badge b-bad">⏰ 임박 재료 활용</span>':''}</div>
+      <div class="chips">${r.need.map(k=>`<span class="chip ${r.have.includes(k)?'have':'miss'}">${k}</span>`).join('')}${r.opt.map(k=>r.optHave.includes(k)?`<span class="chip opt">+${k}</span>`:'').join('')}${r.sauce?`<span class="muted">양념: ${r.sauce}</span>`:''}</div>
+      <div class="acts">
+        ${r.miss.length?`<button class="btn sm ghost" data-act="recShop" data-k="${esc(r.miss[0])}">🛒 ${r.miss[0]} 장보기에 추가</button>`:`<button class="btn sm ok" data-act="cook" data-name="${esc(r.name)}">👩‍🍳 만들었어요 +12 XP</button>`}
+      </div></div>`).join('')
+      :'<div class="empty"><b>🍽️</b>재료를 넣으면 만들 수 있는 요리를 찾아드려요<br><span style="font-size:12.5px">예: 계란, 김치, 대파, 두부, 양파…</span></div>'}
+  </div>`;
+}
+function fridgeSheet(id){
+  const f=S.fridge.find(x=>x.id===id);if(!f)return;
+  openSheet(`<h3>재료 수정<button data-act="closeSheet">✕</button></h3>
+  <form data-form="fridgeEdit" data-id="${id}">
+    <div class="field"><label>이름</label><input type="text" name="name" value="${esc(f.name)}" required></div>
+    <div class="row field"><div style="width:110px"><label>보관</label><select name="place">${['냉장','냉동','실온'].map(p=>`<option ${f.place===p?'selected':''}>${p}</option>`).join('')}</select></div>
+      <div class="grow"><label>유통기한</label><input type="date" name="exp" value="${f.exp||''}"></div></div>
+    <div class="row" style="margin-bottom:12px">${[3,7,14,30].map(n=>`<button type="button" class="chip" data-act="expPlus" data-n="${n}">+${n}일</button>`).join('')}</div>
+    <button class="btn block">저장</button>
+  </form>`);
+}
+
+/* ⑤ 다마고치 */
+function vPet(){
+  const x=totalXP(),lv=levelOf(x),stg=stageOf(lv),m=mood(),t=today();
+  const cur=xpFor(lv),nxt=xpFor(lv+1),pct=Math.round((x-cur)/(nxt-cur)*100);
+  const n=S.habits.length,done=doneOn(t);
+  const line=ui.petLine||(stg===0?pick(LINES.egg):pick(LINES[m]));ui.petLine=null;
+  const age=dayDiff(S.pet.born,t)+1;
+  const tlog=new Set(S.hlog[t]||[]);
+  const week=id=>Array.from({length:7},(_,i)=>{const d=addDays(t,i-6);return `<i class="${(S.hlog[d]||[]).includes(id)?'on':''}"></i>`}).join('');
+  const nsToday=S.nospend.days[t],cookToday=S.cooked.filter(c=>c.date===t).length;
+  return `
+  <div class="pet-stage">
+    <div class="bubble">${esc(line)}</div>
+    <div class="pet-wrap ${stg===0?'egg':''}" id="petWrap" data-act="petTap">${petSVG(stg,m)}</div>
+    <div class="pet-name">${esc(S.pet.name)}<small>Lv.${lv} · ${STAGES[stg][0]}</small></div>
+    <div class="xpbar"><i style="width:${pct}%"></i></div>
+    <div class="pet-meta">${x} XP · 다음 레벨까지 ${nxt-x} XP · 함께한 지 ${age}일째</div>
+    <div class="hearts">${n?Array.from({length:n},(_,i)=>i<done?'❤️':'🤍').join(''):''}</div>
+  </div>
+  <div class="card">
+    <h2>✅ 오늘의 습관 <span class="r">${done}/${n} · 하나당 +10 XP</span></h2>
+    ${S.habits.map(h=>`<div class="row"><button class="habit ${tlog.has(h.id)?'done':''}" data-act="habit" data-id="${h.id}">
+        <span class="check">${tlog.has(h.id)?'✓':''}</span><span class="ic">${esc(h.icon)}</span><span class="t grow">${esc(h.name)}</span><span class="week">${week(h.id)}</span></button>
+        ${ui.editHabits?`<button class="mini" style="margin-bottom:8px" data-act="habitDel" data-id="${h.id}">삭제</button>`:''}</div>`).join('')||'<div class="empty">습관을 추가해보세요</div>'}
+    ${ui.editHabits?`<form data-form="habitAdd" class="row" style="margin-top:6px">
+        <input type="text" name="icon" value="⭐" style="width:52px;text-align:center" maxlength="2">
+        <input class="grow" type="text" name="name" placeholder="새 습관 (예: 스트레칭)" required>
+        <button class="btn">추가</button></form>`:''}
+    <button class="btn sm ghost" style="margin-top:8px" data-act="habitEditToggle">${ui.editHabits?'완료':'✏️ 습관 편집'}</button>
+  </div>
+  <div class="card">
+    <h2>🎁 다른 탭에서 받는 먹이</h2>
+    <div class="bonus"><span>🗓️ 오늘 무지출 도장</span>${nsToday&&nsToday.t==='ok'?'<span class="badge b-ok">+15 XP 받음</span>':`<button class="btn sm ghost" data-act="tab" data-tab="nospend">+15 XP 받으러</button>`}</div>
+    <div class="bonus"><span>🍳 냉장고 재료로 요리</span>${cookToday?`<span class="badge b-ok">${cookToday}번 · +${cookToday*12} XP</span>`:`<button class="btn sm ghost" data-act="tab" data-tab="fridge">+12 XP 받으러</button>`}</div>
+  </div>
+  <div class="card">
+    <h2>🌱 성장 단계</h2>
+    <div class="row" style="justify-content:space-between;text-align:center">${STAGES.map((s,i)=>{const need=[1,2,4,7,10][i];return `<div style="opacity:${stg>=i?1:.35}"><div style="font-size:26px">${s[1]}</div><div style="font-size:12px;font-weight:700">${s[0]}</div><div class="muted" style="font-size:11px">Lv.${need}</div></div>`}).join('')}</div>
+  </div>`;
+}
+function checkLevel(){
+  const lv=levelOf(totalXP());
+  if(lv>(S.pet.maxLv||1)){
+    const before=stageOf(S.pet.maxLv||1),after=stageOf(lv);S.pet.maxLv=lv;save();
+    setTimeout(()=>openSheet(`<div class="confetti">${STAGES[after][1]}</div>
+      <h3 style="justify-content:center;margin-top:6px">${after>before?(before===0?'알에서 깨어났어요! 🎉':`${STAGES[after][0]}(으)로 자랐어요! 🎉`):`레벨 업! Lv.${lv} 🎉`}</h3>
+      <p class="muted" style="text-align:center;margin-top:-6px">${esc(S.pet.name)}이(가) 무럭무럭 크고 있어요</p>
+      <button class="btn block" data-act="petGo">보러 가기</button>`),400);
+  }
+}
+function gain(msg){toast(msg);checkLevel()}
+
+/* ───────── 시트 · 토스트 ───────── */
+function openSheet(html){$('#sheetIn').innerHTML=html;$('#sheet').classList.add('show')}
+function closeSheet(){$('#sheet').classList.remove('show')}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1900)}
+
+/* ───────── 클릭 액션 ───────── */
+const ACT={
+  tab:el=>{S.tab=el.dataset.tab;save();closeSheet();render();scrollTo(0,0)},
+  closeSheet,
+  month:el=>{const[y,m]=ui.month.split('-').map(Number);const d=new Date(y,m-1+Number(el.dataset.n),1);ui.month=ymd(d).slice(0,7);render()},
+  dayOpen:el=>{const d=el.dataset.d,r=S.nospend.days[d];
+    openSheet(`<h3>${md(d)}<button data-act="closeSheet">✕</button></h3>
+    <div class="stack">
+      <button class="btn block ok" style="padding:14px" data-act="dayOk" data-d="${d}">🙆 무지출! 도장 쾅 (+15 XP)</button>
+      <form data-form="daySpend" data-d="${d}" class="row"><input class="grow" type="number" inputmode="numeric" name="amt" placeholder="쓴 금액 (원)" value="${r&&r.t==='spend'&&r.amt?r.amt:''}"><button class="btn">💸 썼어요</button></form>
+      ${r?`<button class="btn block ghost" data-act="dayClear" data-d="${d}">기록 지우기</button>`:''}
+    </div>`)},
+  dayOk:el=>{const d=el.dataset.d,was=S.nospend.days[d];S.nospend.days[d]={t:'ok'};ui.justStamp=d;save();closeSheet();render();
+    if(!(was&&was.t==='ok'))gain('🎉 도장 쾅! +15 XP')},
+  dayClear:el=>{delete S.nospend.days[el.dataset.d];save();closeSheet();render()},
+  subEdit:el=>subSheet(el.dataset.id),
+  preset:el=>{const p=PRESETS[el.dataset.i],f=$('#subForm');f.name.value=p[0];f.price.value=p[1];f.cat.value=p[2]},
+  subDel:el=>{if(!confirm('이 구독을 삭제할까요?'))return;S.subs=S.subs.filter(s=>s.id!==el.dataset.id);save();closeSheet();render();toast('👋 정리 완료!')},
+  shopToggle:el=>{const i=S.shop.find(x=>x.id===el.dataset.id);if(i){i.done=!i.done;save();render()}},
+  shopQuick:el=>addShop([el.dataset.n]),
+  shopMenu:el=>{const i=S.shop.find(x=>x.id===el.dataset.id);if(!i)return;
+    openSheet(`<h3>${esc(i.name)}<button data-act="closeSheet">✕</button></h3>
+    <div class="muted" style="margin-bottom:8px">분류 바꾸기</div>
+    <div style="margin-bottom:12px">${CAT_ORDER.map(c=>`<button class="chip ${i.cat===c?'on':''}" data-act="shopCat" data-id="${i.id}" data-c="${c}">${CATS[c][0]} ${CATS[c][1]}</button>`).join('')}</div>
+    <button class="btn block ghost" data-act="shopDel" data-id="${i.id}">🗑️ 목록에서 지우기</button>`)},
+  shopCat:el=>{const i=S.shop.find(x=>x.id===el.dataset.id);i.cat=el.dataset.c;save();closeSheet();render()},
+  shopDel:el=>{S.shop=S.shop.filter(x=>x.id!==el.dataset.id);save();closeSheet();render()},
+  shopFinish:()=>{const done=S.shop.filter(i=>i.done);
+    openSheet(`<h3>🧺 장보기 정리<button data-act="closeSheet">✕</button></h3>
+    <p class="muted" style="margin-top:-6px">체크한 건 냉장고에 넣어둘게요. 유통기한은 대략 계산했어요.</p>
+    <form data-form="shopFinish">${done.map(i=>{const c=i.cat;return `<label class="opt-row"><input type="checkbox" name="to" value="${i.id}" ${isFood(c)?'checked':''}>
+      <span class="grow"><b>${esc(i.name)}</b><br><span class="muted">${isFood(c)?`${placeOf(c)} · ${EXP_DAYS[c]}일 뒤까지`:'생활용품'}</span></span></label>`}).join('')}
+      <button class="btn block ok" style="margin-top:12px">정리하기</button></form>`)},
+  fplace:el=>{ui.fplace=el.dataset.p;render()},
+  fEdit:el=>fridgeSheet(el.dataset.id),
+  expPlus:el=>{const inp=document.querySelector('#sheetIn input[name=exp]');inp.value=addDays(today(),Number(el.dataset.n))},
+  fEat:el=>{const f=S.fridge.find(x=>x.id===el.dataset.id);S.fridge=S.fridge.filter(x=>x.id!==el.dataset.id);S.fstat.eaten++;save();render();toast(`😋 ${f?f.name:''} 맛있게 먹었어요`)},
+  fWaste:el=>{const f=S.fridge.find(x=>x.id===el.dataset.id);if(!confirm(`${f?f.name:''}을(를) 버렸나요?`))return;S.fridge=S.fridge.filter(x=>x.id!==el.dataset.id);S.fstat.wasted++;save();render();toast('🥲 다음엔 꼭 먹어요')},
+  recShop:el=>addShop([el.dataset.k]),
+  cook:el=>{const r=recipeMatches().find(x=>x.name===el.dataset.name);if(!r)return;
+    openSheet(`<h3>👩‍🍳 ${esc(r.name)} 완성!<button data-act="closeSheet">✕</button></h3>
+    <p class="muted" style="margin-top:-6px">다 쓴 재료는 체크하면 냉장고에서 빼드려요.</p>
+    <form data-form="cook" data-name="${esc(r.name)}">${r.used.map(f=>`<label class="opt-row"><input type="checkbox" name="used" value="${f.id}"><span class="grow"><b>${esc(f.name)}</b> <span class="muted">${f.place}</span></span>${expBadge(f)}</label>`).join('')}
+    <button class="btn block ok" style="margin-top:12px">기록하기 +12 XP</button></form>`)},
+  habit:el=>{const t=today(),a=S.hlog[t]||(S.hlog[t]=[]),id=el.dataset.id,i=a.indexOf(id);
+    if(i>=0)a.splice(i,1);else a.push(id);save();ui.petLine=i>=0?'앗, 취소했어?':pick(['냠냠! 고마워 💛','우와 맛있다!','힘이 난다 💪','최고야!']);render();
+    if(i<0){gain('+10 XP');const w=$('#petWrap');w&&w.classList.add('jump')}},
+  habitDel:el=>{if(!confirm('이 습관을 지울까요?'))return;S.habits=S.habits.filter(h=>h.id!==el.dataset.id);save();render()},
+  habitEditToggle:()=>{ui.editHabits=!ui.editHabits;render()},
+  petTap:el=>{const stg=stageOf(levelOf(totalXP()));const b=document.querySelector('.bubble');
+    b.textContent=stg===0?pick(LINES.egg):pick([...LINES[mood()],'헤헤 간지러워!','나 불렀어? 👀','쓰담쓰담 좋아 ☺️']);
+    el.classList.remove('jump');void el.offsetWidth;el.classList.add('jump')},
+  petGo:()=>{S.tab='pet';save();closeSheet();render();scrollTo(0,0)},
+  settings:()=>openSheet(`<h3>⚙️ 설정<button data-act="closeSheet">✕</button></h3>
+    <form data-form="petName" class="field"><label>다마고치 이름</label><div class="row"><input class="grow" type="text" name="name" value="${esc(S.pet.name)}" maxlength="10"><button class="btn ghost">변경</button></div></form>
+    <div class="field"><label>백업</label><div class="muted" style="margin-bottom:8px">기록은 이 기기 브라우저에만 저장돼요. 폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업해두세요.</div>
+    <div class="row"><button class="btn ghost grow" data-act="export">📤 백업 파일 받기</button><button class="btn ghost grow" data-act="import">📥 백업 불러오기</button></div></div>
+    <button class="btn block ghost" style="color:var(--bad)" data-act="reset">모든 기록 지우기</button>`),
+  export:()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`살림키트-백업-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},
+  import:()=>$('#importFile').click(),
+  reset:()=>{if(!confirm('정말 모든 기록을 지울까요? 되돌릴 수 없어요.'))return;S=defaults();save();closeSheet();render();toast('처음부터 새로 시작해요 🌱')},
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f){e.preventDefault();f(el,e)}});
+$('#importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;
+  try{const d=JSON.parse(await file.text());if(typeof d!=='object'||!d.nospend)throw 0;S=Object.assign(defaults(),d);save();closeSheet();render();toast('📥 불러오기 완료!')}catch(_){alert('백업 파일을 읽지 못했어요.')}
+  e.target.value=''});
+
+/* ───────── 폼 ───────── */
+const FORMS={
+  daily:(f,d)=>{S.nospend.daily=Math.max(0,Number(d.get('daily'))||0);save();render();toast('저장했어요')},
+  daySpend:(f,d)=>{const k=f.dataset.d;S.nospend.days[k]={t:'spend',amt:Math.max(0,Number(d.get('amt'))||0)};save();closeSheet();render();toast('💸 기록했어요. 내일은 도장 찍어봐요!')},
+  sub:(f,d)=>{const id=f.dataset.id;
+    const v={name:d.get('name').trim(),price:Math.max(0,Number(d.get('price'))||0),cycle:d.get('cycle'),day:Number(d.get('day')),month:Number(d.get('month')),cat:d.get('cat'),review:!!d.get('review')};
+    if(!v.name)return;
+    if(id)Object.assign(S.subs.find(s=>s.id===id),v);else S.subs.push({id:uid(),...v});
+    save();closeSheet();render();toast(id?'수정했어요':'💳 구독을 추가했어요')},
+  shopAdd:(f,d)=>{addShop(String(d.get('name')).split(/[,，、\n]/));},
+  shopFinish:(f,d)=>{const to=new Set(d.getAll('to'));const t=today();let n=0;
+    for(const i of S.shop.filter(x=>x.done)){if(to.has(i.id)){S.fridge.push({id:uid(),name:i.name,place:placeOf(i.cat),exp:addDays(t,EXP_DAYS[i.cat]||7),added:t});n++}}
+    S.shop=S.shop.filter(x=>!x.done);save();closeSheet();render();toast(n?`🧊 ${n}개 냉장고에 넣었어요`:'정리 완료!')},
+  fridgeAdd:(f,d)=>{const t=today();const names=String(d.get('name')).split(/[,，、\n]/).map(s=>s.trim()).filter(Boolean);
+    for(const n of names){const c=guessCat(n);S.fridge.push({id:uid(),name:n,place:d.get('place')||placeOf(c),exp:d.get('exp')||(isFood(c)?addDays(t,EXP_DAYS[c]||7):''),added:t})}
+    save();render();if(names.length)toast(`🧊 ${names.length}개 넣었어요`)},
+  fridgeEdit:(f,d)=>{const x=S.fridge.find(i=>i.id===f.dataset.id);if(!x)return;x.name=d.get('name').trim()||x.name;x.place=d.get('place');x.exp=d.get('exp')||'';save();closeSheet();render()},
+  cook:(f,d)=>{const used=new Set(d.getAll('used'));S.fridge=S.fridge.filter(x=>!used.has(x.id));S.fstat.eaten+=used.size;S.cooked.push({date:today(),name:f.dataset.name});save();closeSheet();render();gain('👩‍🍳 잘 먹겠습니다! +12 XP')},
+  habitAdd:(f,d)=>{const name=d.get('name').trim();if(!name)return;S.habits.push({id:uid(),name,icon:d.get('icon').trim()||'⭐'});save();render()},
+  petName:(f,d)=>{S.pet.name=d.get('name').trim()||'몽글이';save();closeSheet();render();toast('이름을 바꿨어요')},
+};
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();FORMS[f.dataset.form](f,new FormData(f))});
+
+const VIEWS={nospend:vNospend,subs:vSubs,shop:vShop,fridge:vFridge,pet:vPet};
+render();
+// 자정이 지나거나 다시 열었을 때 날짜 갱신
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#sheet').classList.contains('show'))render()});
+</script>
+</body>
+</html>
