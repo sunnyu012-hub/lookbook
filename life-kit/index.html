@@ -50,6 +50,8 @@ input:focus,select:focus{border-color:var(--pri)}
 .b-bad{background:var(--bad-soft);color:var(--bad)} .b-warn{background:var(--warn-soft);color:#B26B00} .b-ok{background:var(--ok-soft);color:#1B7A52} .b-mute{background:var(--track);color:var(--sub)}
 .empty{text-align:center;color:var(--sub);padding:22px 8px;font-size:14px}
 .empty b{display:block;font-size:34px;margin-bottom:6px}
+.hcard{display:block;width:100%;text-align:left;color:inherit;font:inherit}
+.subnav{position:sticky;top:0;z-index:5;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 .seg{display:flex;background:var(--chip);border-radius:12px;padding:3px;margin-bottom:12px}
 .seg button{flex:1;padding:8px 4px;border-radius:9px;font-size:13.5px;font-weight:700;color:var(--sub)}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.06)}
@@ -308,7 +310,7 @@ function defaults(){return{
   hlog:{},
   ledger:[],budget:0,
   meals:{},mealInfo:null,mealsSeeded:false,myRecipes:[],barcodes:{},visits:{},badges:[],bonus:0,game:{day:'',plays:0,wins:0},
-  chores:[],chorelog:[],choresSeeded:false,inst:[],pantry:[],pantryMig:false,meds:[],medlog:{},clinic:[],salary:0,
+  flog:[],missions:{},fhist:{},askUse:true,qtyMig:false,chores:[],chorelog:[],choresSeeded:false,inst:[],pantry:[],pantryMig:false,meds:[],medlog:{},clinic:[],salary:0,
   theme:'auto',autoFixed:true,autoDone:{},shopShare:'',shopDel:{},morning:true,lastSummary:'',
   gcal:{clientId:'',connected:false,subs:true,fridge:true,chores:true,show:true,map:{}}
 }}
@@ -324,7 +326,9 @@ function migrate(s){
   for(const k of ['inst','pantry','meds','clinic','chores','chorelog'])if(!Array.isArray(s[k]))s[k]=[];
   if(!s.choresSeeded){s.choresSeeded=true;for(const c of CHORE_SEED)if(!s.chores.some(x=>x.name===c.name))s.chores.push({id:uid(),last:'',...c})}if(!s.medlog)s.medlog={};if(!s.autoDone)s.autoDone={};
   if(!s.pantryMig){s.pantryMig=true;for(const f of s.fridge.filter(f=>isSeason(f.name))){if(!s.pantry.some(p=>p.name===f.name))s.pantry.push({id:uid(),name:f.name,lv:2})}s.fridge=s.fridge.filter(f=>!isSeason(f.name))}
-  instFromLedger(s);
+  instFromLedger(s);if(!Array.isArray(s.flog))s.flog=[];if(!s.missions)s.missions={};if(!s.fhist)s.fhist={};
+  if(!s.qtyMig){s.qtyMig=true;for(const f of s.fridge){if(f.qty!=null)continue;const m=String(f.name).match(/^(.*?)\s*(\d+(?:\.\d+)?)\s*(개|모|통|팩|봉지|봉|병|캔|알|줄|장|구|입|단|포기|송이|마리|덩이|쪽|인분)$/);if(m&&m[1]){f.name=m[1].trim();f.qty=+m[2];f.unit=m[3]}}}
+  if(s.tab==='subs'||!s.tab)s.tab=s.tab||'home';
   return s;
 }
 // 명세서에서 들어온 '(할부 n/m)' 내역 → 실제 결제 달로 옮기고 할부 목록 만들기
@@ -490,25 +494,16 @@ function petSVG(stage,m,wear={}){
 }
 
 /* ───────── 탭 ───────── */
-const TABS=[
-  ['nospend','🗓️','무지출','무지출 챌린지','돈 안 쓴 날엔 도장 쾅!'],
-  ['ledger','💰','가계부','가계부','어디에 썼는지 한눈에'],
-  ['meal','🍱','식단','식단 계획','오늘 뭐 먹지 고민 끝'],
-  ['subs','💳','구독','구독 정리함','매달 새는 돈 한눈에'],
-  ['shop','🛒','장보기','장보기 메모','마트 동선 순서대로'],
-  ['fridge','🧊','냉장고','냉장고 파먹기','있는 재료로 뭐 해먹지?'],
-  ['chores','🧹','집안일','집안일 루틴','때 되면 알려드려요'],
-  ['health','💊','건강','병원·약 기록','아프지 말고 잘 챙기기'],
-  ['pet','🐣','다마고치','습관 다마고치','습관 챙기면 쑥쑥 자라요'],
-];
 function render(){
-  const T=TABS.find(t=>t[0]===S.tab)||TABS[0];
-  $('#title').innerHTML=`${T[3]}<small>${T[4]}</small>`;
-  $('#tabs').innerHTML=TABS.map(t=>`<button class="${t[0]===S.tab?'on':''}" data-act="tab" data-tab="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('');
+  if(!VINFO[S.tab])S.tab='home';
+  const g=groupOf(S.tab),V=VINFO[S.tab];ui.lastIn=ui.lastIn||{};ui.lastIn[g[0]]=S.tab;
+  $('#title').innerHTML=`${V[2]}<small>${V[3]}</small>`;
+  $('#tabs').innerHTML=GROUPS.map(x=>`<button class="${x===g?'on':''}" data-act="gtab" data-g="${x[0]}"><span>${x[1]}</span>${x[2]}</button>`).join('');
+  const subnav=g[3].length>1?`<div class="seg subnav">${g[3].map(v=>`<button class="${v===S.tab?'on':''}" data-act="tab" data-tab="${v}">${VINFO[v][0]} ${VINFO[v][1]}</button>`).join('')}</div>`:'';
   const lv=levelOf(totalXP());
   $('#hdrPet').textContent=`${STAGES[stageOf(lv)][1]} Lv.${lv}`;
   $('#hdrPet').style.display=S.tab==='pet'?'none':'';
-  $('#view').innerHTML=cloudBanner()+VIEWS[S.tab]();paintCloud();
+  $('#view').innerHTML=cloudBanner()+subnav+VIEWS[S.tab]();paintCloud();
   const gb=$('#hdrCal');gb.style.display=S.gcal.connected&&!gcOk()?'':'none';
   if(S.tab==='nospend'&&gcOk()&&S.gcal.show&&!GC.events[ui.month])gcFetchMonth(ui.month);
 }
@@ -626,7 +621,7 @@ function vSubs(){
   ${S.subs.length?`<div class="card"><h2>📊 분류별</h2>${Object.keys(SUB_CATS).map(c=>{
     const v=S.subs.filter(s=>s.cat===c).reduce((a,s)=>a+monthly(s),0);if(!v)return '';
     return `<div style="margin-bottom:9px"><div class="row" style="font-size:13.5px"><span class="grow">${c}</span><b>${won(v)}</b></div>
-      <div style="height:8px;background:var(--track);border-radius:9px;margin-top:4px"><div style="height:100%;width:${Math.max(4,v/mTotal*100)}%;background:${SUB_CATS[c]};border-radius:9px"></div></div></div>`}).join('')}</div>`:''}`;
+      <div style="height:8px;background:var(--track);border-radius:9px;margin-top:4px"><div style="height:100%;width:${Math.max(4,v/mTotal*100)}%;background:${SUB_CATS[c]};border-radius:9px"></div></div></div>`}).join('')}</div>`:''}${vInst()}`;
 }
 function subSheet(id){
   const s=S.subs.find(x=>x.id===id)||{name:'',price:'',cycle:'m',day:new Date().getDate(),month:new Date().getMonth()+1,cat:'영상',review:false};
@@ -663,6 +658,7 @@ function vShop(){
       <input class="grow" type="text" name="name" placeholder="뭐 사야 해요? (쉼표로 여러 개)" autocomplete="off">
       <button class="btn">추가</button>
     </form>
+    <button class="btn block ghost" style="margin-top:10px" data-act="shopFromMeals">📅 식단 보고 부족한 재료 채우기</button>
     ${freq.length?`<div style="margin-top:10px"><div class="muted" style="margin-bottom:6px">자주 사는 것</div>${freq.map(([n])=>`<button class="chip" data-act="shopQuick" data-n="${esc(n)}">＋ ${esc(n)}</button>`).join('')}</div>`:''}
   </div>
   <div class="card">
@@ -709,10 +705,10 @@ function vFridge(){
   const all=[...S.fridge].sort((a,b)=>(a.exp||'9999')<(b.exp||'9999')?-1:1);
   const list=ui.fplace==='all'?all:all.filter(f=>f.place===ui.fplace);
   const urgent=all.filter(f=>f.exp&&dayDiff(t,f.exp)<=2);
-  const recs=recipeMatches().slice(0,10);
+  const recs=recFilter(recipeMatches()).slice(0,10);
   const cnt=p=>p==='all'?all.length:all.filter(f=>f.place===p).length;
   return `
-  ${urgent.length?`<div class="card" style="background:var(--tint-red)"><h2>⏰ 빨리 먹어야 해요</h2><div>${urgent.map(f=>`<span class="chip" style="background:var(--card)">${esc(f.name)} ${expBadge(f)}</span>`).join('')}</div></div>`:''}
+  ${vUseFirst()}
   <div class="card">
     <form data-form="fridgeAdd">
       <div class="row"><input class="grow" type="text" name="name" placeholder="재료 이름 (쉼표로 여러 개)" autocomplete="off" required>
@@ -721,26 +717,36 @@ function vFridge(){
         <select name="place" style="width:96px"><option value="">자동</option><option>냉장</option><option>냉동</option><option>실온</option></select>
         <input class="grow" type="date" name="exp" title="유통기한 (비우면 자동)">
       </div>
-      <div class="muted" style="margin-top:6px">유통기한을 비워두면 재료 종류에 맞춰 대략 넣어드려요.</div>
+      <div class="muted" style="margin-top:6px">"계란 10개", "두부 1모"처럼 적으면 개수도 챙겨요. 유통기한은 비워두면 대략 넣어드려요.</div>
     </form>
+    <button class="btn block ghost" style="margin-top:10px" data-act="rcOpen">🧾 장 본 영수증 찍어서 넣기</button>
+    ${freqFood().length?`<div style="margin-top:10px"><div class="muted" style="margin-bottom:6px">자주 사는 재료 · 누르면 바로 넣기</div>${freqFood().map(n=>`<button class="chip" data-act="fQuick" data-n="${esc(n)}">＋ ${esc(n)}</button>`).join('')}</div>`:''}
+  </div>
+  <div class="card">
+    <h2>✂️ 재료 썼어요</h2>
+    <form data-form="useText" class="row"><input class="grow" type="text" name="t" placeholder="예: 계란 2개, 두부 반 모 썼어" autocomplete="off"><button class="btn">빼기</button></form>
+    <p class="muted" style="margin:6px 0 0;font-size:12.5px">🎤 키보드 마이크로 말해도 돼요. "양배추 다 썼어"처럼 말하면 목록에서 빠져요.</p>
   </div>
   <div class="card">
     <h2>🧊 우리집 냉장고 <span class="r">먹음 ${S.fstat.eaten} · 버림 ${S.fstat.wasted}</span></h2>
     <div class="seg">${[['all','전체'],['냉장','냉장'],['냉동','냉동'],['실온','실온']].map(([k,l])=>`<button class="${ui.fplace===k?'on':''}" data-act="fplace" data-p="${k}">${l} ${cnt(k)}</button>`).join('')}</div>
     ${list.length?`<div class="list">${list.map(f=>`<div class="item">
-      <button class="grow" style="text-align:left" data-act="fEdit" data-id="${f.id}"><div class="t">${esc(f.name)}</div><div class="s">${f.place}${f.exp?' · '+md(f.exp)+'까지':''}</div></button>
+      <button class="grow" style="text-align:left" data-act="fEdit" data-id="${f.id}"><div class="t">${esc(f.name)}${qtyLabel(f)}</div><div class="s">${f.place}${f.exp?' · '+md(f.exp)+'까지':''}</div></button>
       ${expBadge(f)}
-      <button class="mini" data-act="fEat" data-id="${f.id}">😋 먹음</button>
+      ${f.qty!=null?`<button class="mini" data-act="fUse1" data-id="${f.id}">−1</button>`:''}<button class="mini" data-act="fEat" data-id="${f.id}">😋 다 씀</button>
       <button class="mini" data-act="fWaste" data-id="${f.id}">🗑️</button></div>`).join('')}</div>`
       :'<div class="empty"><b>🧊</b>냉장고가 비었어요. 재료를 넣어보세요</div>'}
   </div>
   ${vPantry()}
+  ${vMissions()}
+  <div class="card"><label class="opt-row" style="border:0;padding:0"><input type="checkbox" data-act="askUseOn" ${S.askUse!==false?'checked':''}><span class="grow">🍱 식단 '먹었어요' 체크하면 쓴 재료 물어보기</span></label></div>
   <div class="card">
     <h2>🍳 이걸로 뭐 해먹지? <button class="mini" style="margin-left:auto" data-act="recipeAdd">📒 내 레시피 등록</button></h2>
-    <p class="muted" style="margin:-4px 0 10px">유통기한 임박 재료를 쓰는 요리를 먼저 보여드려요. 📅 버튼으로 바로 식단에 넣을 수 있어요.</p>
+    <p class="muted" style="margin:-4px 0 10px">유통기한 임박 재료를 쓰는 요리를 먼저 보여드려요. 📅 식단에 넣으면 없는 재료는 장보기에 자동으로 들어가요.</p>
+    ${rfChips()}
     ${S.myRecipes.length?`<div style="margin-bottom:10px">${S.myRecipes.map(r=>`<button class="chip" data-act="recipeEdit" data-id="${r.id}">${esc(r.emo||'⭐')} ${esc(r.name)}</button>`).join('')}</div>`:''}
     ${recs.length?recs.map((r,i)=>`<div class="recipe ${r.miss.length?'':'ready'}">
-      <div class="nm">${r.emo} ${r.name} ${r.miss.length?`<span class="badge b-mute">${r.miss[0]}만 있으면!</span>`:'<span class="badge b-ok">바로 가능</span>'} ${r.urgent?`<span class="badge b-bad">⏰ ${esc(r.urgentNames.slice(0,2).join('·'))} 임박</span>`:''}${r.rid?`<span class="badge b-mute">📒 내 레시피</span><button class="mini" data-act="recipeEdit" data-id="${r.rid}">✏️</button>`:''}</div>
+      <div class="nm">${r.emo} ${r.name} ${metaTxt(r)} ${r.miss.length?`<span class="badge b-mute">${r.miss[0]}만 있으면!</span>`:'<span class="badge b-ok">바로 가능</span>'} ${r.urgent?`<span class="badge b-bad">⏰ ${esc(r.urgentNames.slice(0,2).join('·'))} 임박</span>`:''}${r.rid?`<span class="badge b-mute">📒 내 레시피</span><button class="mini" data-act="recipeEdit" data-id="${r.rid}">✏️</button>`:''}</div>
       ${r.steps?`<details style="margin:6px 0;font-size:13.5px"><summary style="cursor:pointer;font-weight:700">📖 만드는 법</summary><div style="white-space:pre-wrap;margin-top:4px">${esc(r.steps)}</div></details>`:''}
       <div class="chips">${r.need.map(k=>`<span class="chip ${r.have.includes(k)?'have':'miss'}">${k}</span>`).join('')}${r.opt.map(k=>r.optHave.includes(k)?`<span class="chip opt">+${k}</span>`:'').join('')}${r.sauce?`<span class="muted">양념: ${r.sauce}${inPantry(r.sauce)?' ✓':''}</span>`:''}</div>
       <div class="acts">
@@ -757,6 +763,8 @@ function fridgeSheet(id){
     <div class="field"><label>이름</label><input type="text" name="name" value="${esc(f.name)}" required></div>
     <div class="row field"><div style="width:110px"><label>보관</label><select name="place">${['냉장','냉동','실온'].map(p=>`<option ${f.place===p?'selected':''}>${p}</option>`).join('')}</select></div>
       <div class="grow"><label>유통기한</label><input type="date" name="exp" value="${f.exp||''}"></div></div>
+    <div class="row field"><div class="grow"><label>남은 양 (비우면 안 셈)</label><input type="number" name="qty" step="0.5" min="0" value="${f.qty??''}"></div>
+      <div style="width:100px"><label>단위</label><input type="text" name="unit" value="${esc(f.unit||'개')}"></div></div>
     <div class="row" style="margin-bottom:12px">${[3,7,14,30].map(n=>`<button type="button" class="chip" data-act="expPlus" data-n="${n}">+${n}일</button>`).join('')}</div>
     <button class="btn block">저장</button>
   </form>`);
@@ -832,7 +840,7 @@ function vLedger(){
       <div><b>${ok}일</b><span>무지출</span></div>
     </div>
   </div>
-  ${vInst()}
+  ${vFixedMini()}
   <div class="card"><div class="cal-head" style="margin:0"><button data-act="month" data-n="-1">‹</button><b>${y}년 ${m}월</b><button data-act="month" data-n="1">›</button></div></div>
   <div class="card">
     <h2>✍️ 지출 적기</h2>
@@ -846,6 +854,7 @@ function vLedger(){
   </div>
   ${cats.length?`<div class="card"><h2>📊 어디에 많이 썼을까</h2>${cats.map(([k,v])=>{const c=LCATS[k];return `<div style="margin-bottom:10px"><div class="row" style="font-size:14px"><span class="grow">${c[0]} ${c[1]}</span><span class="muted">${Math.round(v/total*100)}%</span><b style="min-width:84px;text-align:right">${won(v)}</b></div>
     <div style="height:8px;background:var(--track);border-radius:9px;margin-top:4px"><div style="height:100%;width:${Math.max(3,v/maxv*100)}%;background:${c[2]};border-radius:9px"></div></div></div>`}).join('')}</div>`:''}
+  ${vFoodLink()}
   <div class="card">
     <h2>🧾 내역 <span class="r">${ents.length}건</span></h2>
     ${ents.length?Object.entries(groups).map(([d,es])=>`<div class="cat-h"><span class="grow">${md(d)}</span><span>${won(es.reduce((a,e)=>a+e.amt,0))}</span></div><div class="list">${es.map(ledgerRow).join('')}</div>`).join('')
@@ -946,7 +955,7 @@ function mealShopSheet(dates,title){
   const ings=new Map();
   for(const d of dates){const m=S.meals[d];if(!m)continue;for(const k of ['b','l','d','prep'])for(const w of extractIngs(m[k]))ings.set(w,(ings.get(w)||0)+1)}
   const onList=new Set(S.shop.filter(i=>!i.done).map(i=>i.name));
-  const rows=[...ings.keys()].map(w=>{const have=itemsFor(w).length>0||S.fridge.some(f=>f.name.includes(w));return {w,have,listed:onList.has(w)}});
+  const rows=[...ings.keys()].map(w=>{const have=itemsFor(w).length>0||S.fridge.some(f=>f.name.includes(w))||inPantry(w);return {w,have,listed:onList.has(w)}});
   openSheet(`<h3>🛒 ${title}<button data-act="closeSheet">✕</button></h3>
   <p class="muted" style="margin-top:-6px">식단에 나온 재료예요. 냉장고에 없는 것만 체크해뒀어요.</p>
   ${rows.length?`<form data-form="mealToShop">${rows.map(r=>`<label class="opt-row"><input type="checkbox" name="w" value="${esc(r.w)}" ${!r.have&&!r.listed?'checked':''}><span class="grow"><b>${esc(r.w)}</b></span>${r.have?'<span class="badge b-ok">냉장고에 있음</span>':r.listed?'<span class="badge b-mute">이미 목록에</span>':'<span class="badge b-warn">없음</span>'}</label>`).join('')}
@@ -955,10 +964,10 @@ function mealShopSheet(dates,title){
 
 /* 다마고치 꾸미기 */
 const ITEMS={
-  hat:[['ribbon','🎀','리본',40],['flower','🌸','꽃핀',40],['beanie','🧶','털모자',80],['party','🥳','파티 모자',80],['chef','👨‍🍳','셰프 모자',120],['crown','👑','반짝 왕관',300],['star','⭐','별 머리핀',-1]],
+  hat:[['ribbon','🎀','리본',40],['flower','🌸','꽃핀',40],['beanie','🧶','털모자',80],['party','🥳','파티 모자',80],['chef','👨‍🍳','셰프 모자',120],['crown','👑','반짝 왕관',300],['star','⭐','별 머리핀',-1],['sprout','🌱','새싹 머리핀',-2]],
   face:[['glasses','👓','동그란 안경',60],['sun','🕶️','선글라스',80],['heart','💗','하트 볼터치',50]],
-  neck:[['bow','🎗️','나비넥타이',50],['scarf','🧣','목도리',70],['pearl','📿','진주 목걸이',120],['medal','🏅','금메달',-1]],
-  bg:[['sea','🌊','바닷가',100],['night','🌙','밤하늘',100],['garden','🌷','꽃밭',100],['snow','❄️','눈 오는 날',120],['gold','🏆','황금 무대',-1]]
+  neck:[['bow','🎗️','나비넥타이',50],['scarf','🧣','목도리',70],['pearl','📿','진주 목걸이',120],['medal','🏅','금메달',-1],['apron','🧑‍🍳','앞치마',-2]],
+  bg:[['sea','🌊','바닷가',100],['night','🌙','밤하늘',100],['garden','🌷','꽃밭',100],['snow','❄️','눈 오는 날',120],['gold','🏆','황금 무대',-1],['kitchen','🍲','아늑한 부엌',-2]]
 };
 const SLOTS=[['hat','모자'],['face','얼굴'],['neck','목'],['bg','배경']];
 const pearls=()=>Array.from({length:11},(_,i)=>{const k=i-5;return `<circle cx="${100+k*9}" cy="${141+.32*k*k}" r="5" fill="#FFF9F0" stroke="#E9DCCB" stroke-width="1.5"/>`}).join('');
@@ -970,6 +979,7 @@ const DECO={
     party:'<path d="M82 62L100 12L118 62Z" fill="#FF922B"/><path d="M88 46l24 0M93 32l14 0" stroke="#FFE066" stroke-width="5"/><circle cx="100" cy="12" r="7" fill="#FF6B6B"/>',
     chef:'<rect x="70" y="46" width="60" height="18" rx="5" fill="#fff" stroke="#E5DDD3" stroke-width="2"/><circle cx="78" cy="38" r="15" fill="#fff" stroke="#E5DDD3" stroke-width="2"/><circle cx="122" cy="38" r="15" fill="#fff" stroke="#E5DDD3" stroke-width="2"/><circle cx="100" cy="28" r="18" fill="#fff" stroke="#E5DDD3" stroke-width="2"/><rect x="72" y="40" width="56" height="20" fill="#fff"/>',
     star:'<path d="M132 40l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#FFD43B" stroke="#F59F00" stroke-width="2.5" stroke-linejoin="round"/>',
+    sprout:'<path d="M100 64V40" stroke="#2F9E44" stroke-width="4" stroke-linecap="round"/><path d="M100 44q-20-16-30 2q16 10 30-2z" fill="#69DB7C"/><path d="M100 40q18-18 30-2q-16 12-30 2z" fill="#51CF66"/>',
     crown:'<path d="M70 60l6-30 15 17 9-25 9 25 15-17 6 30z" fill="#FFD43B" stroke="#F59F00" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="24" r="4.5" fill="#FF6B6B"/><circle cx="76" cy="31" r="3.5" fill="#4DABF7"/><circle cx="124" cy="31" r="3.5" fill="#69DB7C"/>'
   },
   face:{
@@ -981,6 +991,7 @@ const DECO={
     bow:'<g transform="translate(100 144)"><path d="M0 0L-17-10V10Z" fill="#E03131"/><path d="M0 0L17-10V10Z" fill="#E03131"/><circle r="5" fill="#C92A2A"/></g>',
     scarf:'<path d="M48 136q52 20 104 0v13q-52 20-104 0z" fill="#E8590C"/><path d="M60 142v10M80 147v10M100 149v10M120 147v10M140 142v10" stroke="#FFD8A8" stroke-width="3"/><path d="M118 152l8 26h-17z" fill="#D9480F"/>',
     pearl:'PEARL',
+    apron:'<path d="M74 138h52l-5 44H79z" fill="#FFA8A8"/><path d="M74 138q-8-14-2-22M126 138q8-14 2-22" stroke="#FA5252" stroke-width="3" fill="none"/><rect x="88" y="154" width="24" height="14" rx="3" fill="#fff" opacity=".7"/>',
     medal:'<path d="M86 132l14 16 14-16" stroke="#4DABF7" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="100" cy="156" r="11" fill="#FFD43B" stroke="#F59F00" stroke-width="3"/><path d="M100 150v12" stroke="#B26B00" stroke-width="3" stroke-linecap="round"/>'
   }
 };
@@ -989,6 +1000,7 @@ const BGS={
   night:{bg:'linear-gradient(#3B4CCA,#7B5CE6)',ground:'#5F4BB6',dark:1,deco:[['🌙',80,8],['⭐',10,14],['✨',86,42],['⭐',20,46]]},
   garden:{bg:'linear-gradient(#E6FCF5,#FFF0F6)',ground:'#B2F2BB',deco:[['🦋',78,14],['🌸',10,22],['🌷',6,58],['🌼',86,56]]},
   gold:{bg:'linear-gradient(#FFF3BF,#FFD8A8)',ground:'#FFC078',deco:[['🏆',8,10],['✨',84,16],['🎉',6,58],['⭐',86,56]]},
+  kitchen:{bg:'linear-gradient(#FFF4E6,#FFE8CC)',ground:'#E9C9A3',deco:[['🍳',8,10],['🥕',84,14],['🧊',6,58],['🍅',86,56]]},
   snow:{bg:'linear-gradient(#DDEBFF,#F8FBFF)',ground:'#FFFFFF',deco:[['❄️',10,14],['❄️',84,26],['❄️',30,6],['⛄',84,56]]}
 };
 const coins=()=>totalXP()-(S.pet.spent||0)+(S.bonus||0)+S.badges.length*BADGE_COIN;
@@ -1030,7 +1042,7 @@ function vPet(){
     <h2>🎨 꾸미기 <span class="r" style="color:#B26B00">🪙 ${cn} 코인</span></h2>
     <div class="seg">${SLOTS.map(([k,l])=>`<button class="${ui.decoSlot===k?'on':''}" data-act="decoSlot" data-k="${k}">${l}</button>`).join('')}</div>
     <div class="deco-grid">${slotItems.map(([k,e,n,price])=>{const id=ui.decoSlot+':'+k,has=own.has(id),on=W[ui.decoSlot]===k;
-      return `<button class="deco-item ${on?'on':''} ${!has&&cn<price?'poor':''}" data-act="deco" data-k="${id}"><span>${e}</span><b>${n}</b><small>${on?'착용 중':has?'보유':price<0?'🔒 챌린지':'🪙 '+price}</small></button>`}).join('')}</div>
+      return `<button class="deco-item ${on?'on':''} ${!has&&cn<price?'poor':''}" data-act="deco" data-k="${id}"><span>${e}</span><b>${n}</b><small>${on?'착용 중':has?'보유':price===-2?'🔒 미션':price<0?'🔒 챌린지':'🪙 '+price}</small></button>`}).join('')}</div>
     <p class="muted" style="margin:8px 0 0">XP를 얻은 만큼 코인이 쌓여요. 코인을 써도 레벨은 그대로예요.${stg===0?' 모자·얼굴·목 아이템은 알에서 깨어나면 쓸 수 있어요.':''}</p>
   </div>
   <div class="card">
@@ -1152,6 +1164,8 @@ function mergeState(L,Rraw){
   R.badges=[...new Set([...L.badges,...R.badges])];R.bonus=Math.max(L.bonus||0,R.bonus||0);R.game.wins=Math.max(L.game.wins||0,R.game.wins||0);
   R.nospend.won=Object.assign({},L.nospend.won,R.nospend.won);R.autoDone=Object.assign({},L.autoDone,R.autoDone);
   for(const [k,v] of Object.entries(L.shopDel||{}))R.shopDel[k]=Math.max(R.shopDel[k]||0,v);if(!R.mealInfo)R.mealInfo=L.mealInfo;if(!R.shopShare)R.shopShare=L.shopShare;
+  R.flog=byId(L.flog,R.flog);for(const [w,v] of Object.entries(L.missions||{}))R.missions[w]={c:[...new Set([...(R.missions[w]?R.missions[w].c:[]),...v.c])]};
+  for(const [n,c] of Object.entries(L.fhist||{}))R.fhist[n]=Math.max(c,R.fhist[n]||0);
   R.chores=byId(L.chores,R.chores);R.chorelog=byId(L.chorelog,R.chorelog);
   R.pantry=byId(L.pantry,R.pantry);R.meds=byId(L.meds,R.meds);R.clinic=byId(L.clinic,R.clinic);
   {const seen=new Set();R.inst=byId(L.inst,R.inst).filter(g=>{const k=g.name+'|'+g.amt+'|'+g.orig;if(seen.has(k))return false;seen.add(k);return true})}
@@ -1679,7 +1693,7 @@ const ACT={
   decoSlot:el=>{ui.decoSlot=el.dataset.k;render()},
   deco:el=>{const [slot,k]=el.dataset.k.split(':'),it=ITEMS[slot].find(i=>i[0]===k),own=S.pet.owned||(S.pet.owned=[]),W=S.pet.wear||(S.pet.wear={});
     if(slot!=='bg'&&stageOf(levelOf(totalXP()))===0){toast('🥚 알에서 깨어나면 쓸 수 있어요');return}
-    if(!own.includes(el.dataset.k)&&it[3]<0){toast('🏆 무지출 한 달 목표를 채우면 받아요');return}
+    if(!own.includes(el.dataset.k)&&it[3]<0){toast(it[3]===-2?'🎯 냉장고 털기 주간 미션을 다 깨면 받아요':'🏆 무지출 한 달 목표를 채우면 받아요');return}
     if(!own.includes(el.dataset.k)){const c=coins();if(c<it[3]){toast(`🪙 코인이 ${it[3]-c}개 모자라요`);return}
       if(!confirm(`${it[2]}을(를) 🪙 ${it[3]}에 살까요?`))return;own.push(el.dataset.k);S.pet.spent=(S.pet.spent||0)+it[3];W[slot]=k;ui.petLine=pick(['우와 선물이야? 💝','어때, 잘 어울려?','최고의 선물이야!']);save();render();toast(`✨ ${it[2]} 장착!`);return}
     W[slot]=W[slot]===k?null:k;save();render()},
@@ -2069,7 +2083,245 @@ Object.assign(FORMS2,{
   chore:(f,d)=>{const id=f.dataset.id,v={name:d.get('name').trim(),icon:d.get('icon').trim()||'🧹',every:Math.max(1,Number(d.get('every'))||1),unit:d.get('unit'),last:d.get('last')||'',memo:d.get('memo').trim()};
     if(!v.name)return;if(id)Object.assign(S.chores.find(x=>x.id===id),v);else S.chores.push({id:uid(),...v});save();closeSheet();render();toast(id?'수정했어요':'🧹 루틴을 추가했어요')},
 });
-const VIEWS={nospend:vNospend,ledger:vLedger,meal:vMeal,subs:vSubs,shop:vShop,fridge:vFridge,health:vHealth,chores:vChores,pet:vPet};
+
+/* ───────── 탭 묶음 · 홈 ───────── */
+const VINFO={home:['🏠','홈','살림 키트','오늘 한눈에 보기'],ledger:['📒','가계부','가계부','어디에 썼는지 한눈에'],nospend:['🗓️','무지출','무지출 챌린지','돈 안 쓴 날엔 도장 쾅!'],subs:['💳','고정비','구독·할부','매달 나가는 돈 한눈에'],
+  meal:['🍱','식단','식단 계획','오늘 뭐 먹지 고민 끝'],fridge:['🧊','냉장고','냉장고 파먹기','있는 재료로 뭐 해먹지?'],shop:['🛒','장보기','장보기 메모','마트 동선 순서대로'],
+  chores:['🧹','집안일','집안일 루틴','때 되면 알려드려요'],health:['💊','건강','병원·약 기록','아프지 말고 잘 챙기기'],pet:['🐣','다마고치','습관 다마고치','습관 챙기면 쑥쑥 자라요']};
+const GROUPS=[['home','🏠','홈',['home']],['money','💰','돈',['ledger','nospend','subs']],['kitchen','🍳','부엌',['meal','fridge','shop']],['chores','🧹','집안일',['chores']],['health','💊','건강',['health']],['pet','🐣','다마고치',['pet']]];
+const groupOf=v=>GROUPS.find(g=>g[3].includes(v))||GROUPS[0];
+function vHome(){
+  const t=today(),h=new Date().getHours(),pre=t.slice(0,7),[y,mo]=pre.split('-').map(Number);
+  const spent=S.ledger.filter(e=>e.date.startsWith(pre)).reduce((a,e)=>a+e.amt,0),B=S.budget||0,dl=new Date(y,mo,0).getDate()-new Date().getDate()+1;
+  const ns=Object.keys(S.nospend.days).filter(k=>k.startsWith(pre)&&S.nospend.days[k].t==='ok').length;
+  const pays=[...S.subs.map(s=>({n:s.name,a:s.price,d:nextPay(s)})),...S.inst.flatMap(g=>instPays(g).filter(d=>d>t).slice(0,1).map(d=>({n:g.name+' 할부',a:g.amt,d})))].filter(p=>dayDiff(t,p.d)<=7).sort((a,b)=>a.d<b.d?-1:1);
+  const meal=S.meals[t],urg=S.fridge.filter(f=>f.exp&&dayDiff(t,f.exp)<=3).sort((a,b)=>a.exp<b.exp?-1:1);
+  const rec=recipeMatches().find(r=>!r.miss.length&&r.urgent)||recipeMatches().find(r=>!r.miss.length);
+  const shopN=S.shop.filter(i=>!i.done).length,ch=S.chores.filter(c=>{const d=choreDue(c);return !d||d<=t});
+  const doses=medsToday().flatMap(x=>x.times.map(tm=>x.id+'@'+tm)),dn=doses.filter(k=>(S.medlog[t]||[]).includes(k)).length;
+  const x=totalXP(),lv=levelOf(x),hn=S.habits.length,hd=doneOn(t);
+  const ms=weekMissions(),mdone=ms.filter(id=>missionProg(id)>=MISSIONS[id][2]).length;
+  const card=(tab,icon,title,body,right='')=>`<button class="card hcard" data-act="tab" data-tab="${tab}"><div class="row" style="margin-bottom:6px"><b class="grow" style="font-size:15px">${icon} ${title}</b>${right}<span class="muted">›</span></div>${body}</button>`;
+  return `
+  <div class="hero" style="background:linear-gradient(135deg,#FF8A65,#FF6B9A);box-shadow:0 8px 24px rgba(255,107,154,.25)">
+    <div class="row"><div class="grow"><div class="lbl">${md(t)}</div><div class="big" style="font-size:24px;line-height:1.3">${h<11?'좋은 아침이에요 ☀️':h<17?'오늘도 화이팅 🌤️':'오늘 하루 수고했어요 🌙'}</div>
+      <div class="msg">${esc(S.pet.name)} Lv.${lv} · 습관 ${hd}/${hn}${mdone?` · 이번 주 미션 ${mdone}/3`:''}</div></div>
+      <button data-act="tab" data-tab="pet" style="width:78px;height:78px;background:rgba(255,255,255,.25);border-radius:22px;padding:4px">${petSVG(stageOf(lv),mood(),S.pet.wear||{})}</button></div>
+  </div>
+  ${card('ledger','💰','이번 달 돈',`<div class="row" style="align-items:baseline"><b style="font-size:22px">${won(spent)}</b><span class="grow"></span>${B?`<span class="muted">예산 ${won(B)}</span>`:''}</div>
+    ${B?`<div style="height:8px;background:var(--track);border-radius:9px;margin:6px 0"><div style="height:100%;width:${Math.min(100,spent/B*100)}%;background:${spent>B?'var(--bad)':'#20C997'};border-radius:9px"></div></div>
+    <div class="muted" style="font-size:13px">${spent<=B?`남은 ${dl}일 동안 하루 <b style="color:var(--ink)">${won((B-spent)/dl)}</b>씩 · 무지출 ${ns}일`:`예산을 ${won(spent-B)} 넘었어요 · 무지출 ${ns}일`}</div>`:`<div class="muted" style="font-size:13px">무지출 ${ns}일</div>`}
+    ${pays.length?`<div style="margin-top:8px;font-size:13.5px">${pays.slice(0,3).map(p=>`<div class="row"><span class="grow">💳 ${esc(p.n)}</span><span>${won(p.a)}</span><span class="badge ${dayDiff(t,p.d)<=2?'b-bad':'b-warn'}" style="margin-left:6px">${dLabel(dayDiff(t,p.d))}</span></div>`).join('')}</div>`:''}`)}
+  ${card('meal','🍱','오늘 식단',meal?MEAL_SLOTS.map(([k,e,l])=>`<div class="row" style="font-size:13.5px;padding:2px 0"><span style="width:50px" class="muted">${e} ${l}</span><span class="grow" style="${meal.done&&meal.done[k]?'text-decoration:line-through;opacity:.5':''}">${esc(meal[k]||'—')}</span></div>`).join(''):'<div class="muted">오늘 식단이 비어 있어요</div>')}
+  ${card('fridge','🧊','이 재료부터 써요',urg.length?`<div>${urg.slice(0,6).map(f=>`<span class="chip">${esc(f.name)} ${expBadge(f)}</span>`).join('')}</div>${rec?`<div style="font-size:13.5px;margin-top:4px">👉 추천: <b>${rec.emo} ${esc(rec.name)}</b></div>`:''}`:`<div class="muted">급한 재료 없어요 👍${rec?` · 추천: ${rec.emo} ${esc(rec.name)}`:''}</div>`)}
+  <div class="row" style="gap:10px;align-items:stretch">
+    ${card('shop','🛒','장보기',`<b style="font-size:20px">${shopN}</b><span class="muted"> 개 남음</span>`)}
+    ${card('chores','🧹','집안일',ch.length?`<div style="font-size:13.5px">${ch.slice(0,2).map(c=>`${c.icon} ${esc(c.name)}`).join('<br>')}</div>`:'<div class="muted" style="font-size:13.5px">오늘은 없어요 ✨</div>')}
+  </div>
+  <div class="row" style="gap:10px;align-items:stretch">
+    ${card('health','💊','오늘 약',doses.length?`<b style="font-size:20px">${dn}/${doses.length}</b><span class="muted"> 먹음</span>`:'<div class="muted" style="font-size:13.5px">없어요</div>')}
+    ${card('fridge','🎯','이번 주 미션',`<b style="font-size:20px">${mdone}/3</b><span class="muted"> 완료</span>`)}
+  </div>`}
+
+/* ───────── 재고 수량 ───────── */
+const QUNIT='개|모|통|팩|봉지|봉|병|캔|알|줄|장|구|입|단|포기|송이|마리|덩이|쪽|인분';
+const fmtQ=n=>Number.isInteger(n)?String(n):String(Math.round(n*10)/10);
+function parseQtyName(raw){const m=String(raw).trim().match(new RegExp(`^(.*?)\\s*(\\d+(?:\\.\\d+)?)\\s*(${QUNIT})$`));return m&&m[1]?{name:m[1].trim(),qty:+m[2],unit:m[3]}:{name:String(raw).trim()}}
+const qtyLabel=f=>f.qty!=null?` <span style="color:var(--pri,#FF6B6B);font-weight:800">${fmtQ(f.qty)}${esc(f.unit||'개')}</span>`:'';
+function logUse(f,all){const t=today();if(f.place==='냉동')S.flog.push({id:uid(),date:t,t:'frozen'});if(f.exp&&dayDiff(t,f.exp)<=3)S.flog.push({id:uid(),date:t,t:'urgentUse'});if(all)S.flog.push({id:uid(),date:t,t:'eat'})}
+function useItem(f,amt){
+  if(amt==='all'||(f.qty==null&&amt==null)){S.fridge=S.fridge.filter(x=>x.id!==f.id);S.fstat.eaten++;logUse(f,true);return `${f.name} 다 씀`}
+  if(f.qty==null){logUse(f,false);return `${f.name}(남은 양 몰라서 그대로)`}
+  f.qty=Math.round((f.qty-(amt??1))*100)/100;
+  if(f.qty<=0){S.fridge=S.fridge.filter(x=>x.id!==f.id);S.fstat.eaten++;logUse(f,true);return `${f.name} 다 씀`}
+  logUse(f,false);return `${f.name} ${fmtQ(f.qty)}${f.unit||'개'} 남음`}
+const KNUM={'반':0.5,'하나':1,'한':1,'둘':2,'두':2,'셋':3,'세':3,'넷':4,'네':4,'다섯':5,'여섯':6};
+function parseUse(text){const out=[];
+  for(let seg of String(text).split(/[,，、\n]|그리고|하고|이랑/)){
+    seg=seg.replace(/\s*(다\s*)?(썼어요?|썼다|썼음|씀|사용했어요?|사용|먹었어요?|먹음|소진|요리했어요?)\s*[.!~]*\s*$/,m=>/다/.test(m)?' 다':'').trim();if(!seg)continue;
+    let amt=null,all=false,m;
+    if(/(^|\s)(다|전부|모두|싹)(\s|$)/.test(seg)){all=true;seg=seg.replace(/(^|\s)(다|전부|모두|싹)(?=\s|$)/g,' ')}
+    if((m=seg.match(new RegExp(`(\\d+(?:\\.\\d+)?)\\s*(${QUNIT}|g|kg|ml|컵|큰술|스푼)?`)))){amt=+m[1];seg=seg.replace(m[0],' ')}
+    else if((m=seg.match(new RegExp(`(^|\\s)(반|하나|한|둘|두|셋|세|넷|네|다섯|여섯)\\s*(${QUNIT}|컵)?(?=\\s|$)`)))){amt=KNUM[m[2]];seg=seg.replace(m[0],' ')}
+    const name=seg.replace(/\s+/g,' ').trim().replace(/(을|를|은|는|이|가|도|만)$/,'').trim();if(!name)continue;
+    out.push({name,amt:all?'all':amt})}
+  return out}
+function findItem(name){const n=name.replace(/\s/g,''),al=[n,...(ALIAS[n]||[]).map(a=>a.replace(/^=/,''))];
+  const sc=f=>{const fn=f.name.replace(/\(.*?\)|\s/g,'');if(al.includes(fn))return 4;if(al.some(a=>fn.startsWith(a)))return 3;if(al.some(a=>fn.includes(a))||fn.length>=2&&n.includes(fn))return 1;return 0};
+  return S.fridge.map(f=>[f,sc(f)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||((a[0].exp||'9')<(b[0].exp||'9')?-1:1)).map(x=>x[0])[0]}
+function useText(text){const res=[],miss=[];for(const u of parseUse(text)){const f=findItem(u.name);if(!f){miss.push(u.name);continue}res.push(useItem(f,u.amt))}
+  save();render();toast(res.length?`✂️ ${res.join(' · ')}${miss.length?` · 못 찾음: ${miss.join(', ')}`:''}`:miss.length?`냉장고에서 ${miss.join(', ')}을(를) 못 찾았어요`:'어떤 재료를 썼는지 알려주세요');return res.length}
+
+/* ───────── 요리 조건 · 이 재료부터 ───────── */
+const RMETA={'김치볶음밥':[15,1,1],'계란말이':[10,1,0],'계란찜':[10,1,1],'된장찌개':[20,1,1],'김치찌개':[25,1,1],'참치김치찌개':[20,1,1],'제육볶음':[20,1,0],'소불고기':[20,1,0],'닭볶음탕':[40,1,0],'감자조림':[25,1,1],'감자채볶음':[15,1,0],'애호박볶음':[10,1,1],'시금치나물':[10,2,1],'콩나물무침':[10,2,1],'콩나물국':[15,1,1],'미역국':[25,1,1],'어묵볶음':[10,1,1],'소시지야채볶음':[10,1,1],'참치마요덮밥':[5,0,1],'두부부침':[10,1,1],'마파두부':[20,1,0],'떡볶이':[20,1,1],'업그레이드 라면':[7,1,1],'토마토 계란볶음':[10,1,1],'크림파스타':[20,2,0],'알리오올리오':[15,2,0],'오므라이스':[20,1,0],'김치전':[15,1,1],'부추전':[15,1,1],'카레라이스':[30,1,1],'에그 샌드위치':[10,1,1],'프렌치토스트':[10,1,1],'버섯볶음':[10,1,1],'잔치국수':[20,2,0],'비빔밥':[15,1,1],'오이무침':[5,0,1],'만둣국':[15,1,1],'배추 된장국':[20,1,1],'베이컨 에그':[10,1,1],'고구마 맛탕':[25,1,0],'두부 들깨탕':[15,1,1],'들기름 두부구이':[10,1,1],'토마토 스파게티':[20,2,1],'닭가슴살 토마토 리조또':[15,1,1],'양배추전':[15,1,1],'양배추 계란볶음':[10,1,1],'소고기뭇국':[30,1,1],'맑은 뭇국':[20,1,1],'무생채':[10,0,1],'닭가슴살 김치볶음밥':[15,1,1],'치즈 계란 토스트':[10,1,1],'김치 주먹밥':[10,0,1]};
+const RFILT=[['quick','⏱️ 10분 이내',m=>m[0]<=10],['dish','🧽 설거지 적게',m=>m[1]<=1],['easy','🙂 간단하게',m=>m[2]===1]];
+const rmeta=r=>{if(RMETA[r.name])return RMETA[r.name];const my=(S.myRecipes||[]).find(x=>x.id===r.rid);return my&&my.min?[+my.min,1,+my.min<=15?1:0]:null};
+function recFilter(list){const on=RFILT.filter(f=>(ui.rf||{})[f[0]]);if(!on.length)return list;return list.filter(r=>{const m=rmeta(r);return m&&on.every(f=>f[2](m))})}
+const metaTxt=r=>{const m=rmeta(r);return m?`<span class="muted" style="font-size:12px">⏱️${m[0]}분 · 🍳${m[1]||'불 없이'}${m[1]?'개':''}</span>`:''};
+function vUseFirst(){const t=today(),urg=S.fridge.filter(f=>f.exp&&dayDiff(t,f.exp)<=3).sort((a,b)=>a.exp<b.exp?-1:1);if(!urg.length)return '';
+  const recs=recFilter(recipeMatches()).filter(r=>r.urgent).slice(0,3);
+  return `<div class="card" style="background:var(--tint-red)"><h2>⏰ 이 재료부터 써요</h2>
+    <div style="margin-bottom:8px">${urg.map(f=>`<span class="chip" style="background:var(--card)">${esc(f.name)}${qtyLabel(f)} ${expBadge(f)}</span>`).join('')}</div>
+    ${recs.length?recs.map(r=>`<div class="row" style="background:var(--card);border-radius:12px;padding:8px 10px;margin-top:6px;gap:6px"><span class="grow"><b>${r.emo} ${esc(r.name)}</b> ${r.miss.length?`<span class="badge b-mute">${r.miss[0]} 필요</span>`:''}<br>${metaTxt(r)}</span>
+      ${r.miss.length?'':`<button class="mini" data-act="cook" data-name="${esc(r.name)}">👩‍🍳</button>`}<button class="mini" data-act="recMeal" data-name="${esc(r.name)}">📅</button></div>`).join('')
+      :'<div class="muted" style="font-size:13px">조건에 맞는 요리가 없어요. 아래에서 조건을 바꿔보세요</div>'}</div>`}
+const rfChips=()=>`<div style="margin:-2px 0 10px">${RFILT.map(f=>`<button class="chip ${(ui.rf||{})[f[0]]?'on':''}" data-act="rf" data-k="${f[0]}">${f[1]}</button>`).join('')}</div>`;
+
+/* ───────── 냉장고 털기 미션 ───────── */
+const MISSIONS={
+  frozen:['❄️','냉동실 재료 하나 쓰기',1,ws=>flogIn('frozen',ws)],
+  urgent:['⏰','임박 재료로 한 끼 만들기',1,ws=>S.cooked.filter(c=>c.urgent&&inWeek(c.date,ws)).length+flogIn('urgentMeal',ws)],
+  cook3:['👩‍🍳','집밥 3번 해먹기',3,ws=>S.cooked.filter(c=>inWeek(c.date,ws)).length],
+  meal5:['🍱','식단대로 5끼 먹기',5,ws=>{let n=0;for(let i=0;i<7;i++){const m=S.meals[addDays(ws,i)];if(m&&m.done)n+=Object.values(m.done).filter(Boolean).length}return n}],
+  eat3:['🥕','냉장고 재료 3개 다 쓰기',3,ws=>flogIn('eat',ws)]};
+const MISSION_REWARDS=['hat:sprout','neck:apron','bg:kitchen'];
+const inWeek=(d,ws)=>d>=ws&&d<=addDays(ws,6);
+const flogIn=(t,ws)=>S.flog.filter(x=>x.t===t&&inWeek(x.date,ws)).length;
+function weekMissions(ws=weekStart(today())){const n=Math.round(parse(ws)/6048e5);return ['frozen','urgent',['cook3','meal5','eat3'][((n%3)+3)%3]]}
+const missionProg=(id,ws=weekStart(today()))=>Math.min(MISSIONS[id][2],MISSIONS[id][3](ws));
+function vMissions(){const ws=weekStart(today()),ms=weekMissions(ws),st=S.missions[ws]||{c:[]};const all=ms.every(id=>st.c.includes(id));
+  const nextR=MISSION_REWARDS.find(r=>!(S.pet.owned||[]).includes(r));const it=nextR&&ITEMS[nextR.split(':')[0]].find(i=>i[0]===nextR.split(':')[1]);
+  return `<div class="card"><h2>🎯 이번 주 냉장고 털기 미션 <span class="r">${parse(ws).getMonth()+1}/${parse(ws).getDate()}~</span></h2>
+    ${ms.map(id=>{const M=MISSIONS[id],p=missionProg(id),done=p>=M[2],cl=st.c.includes(id);return `<div class="row" style="gap:8px;padding:6px 0">
+      <span style="font-size:20px">${M[0]}</span><span class="grow"><span style="font-size:14px;font-weight:700;${cl?'text-decoration:line-through;opacity:.55':''}">${M[1]}</span>
+      <div style="height:6px;background:var(--track);border-radius:9px;margin-top:4px"><div style="height:100%;width:${p/M[2]*100}%;background:#FCC419;border-radius:9px"></div></div></span>
+      ${cl?'<span class="badge b-ok">완료</span>':done?`<button class="btn sm ok" data-act="mClaim" data-id="${id}">🎁 받기</button>`:`<span class="muted" style="font-size:13px">${p}/${M[2]}</span>`}</div>`}).join('')}
+    <p class="muted" style="font-size:12.5px;margin:6px 0 0">${all?'이번 주 미션 끝! 다음 주 월요일에 새 미션이 나와요 🎉':`하나 깰 때마다 🪙 20, 셋 다 깨면 ${it?`특별 아이템 <b>${it[1]} ${it[2]}</b>`:'🪙 50 보너스'}!`}</p></div>`}
+
+/* ───────── 장 본 영수증 → 냉장고 (+가계부) ───────── */
+const RC={rows:[],total:0,store:'',date:''};
+function stmtDate(s){const t=today(),Y=+t.slice(0,4);let m=s.match(/(20\d\d)\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/);if(m)return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
+  m=s.match(/(?:^|\s)(\d{2})[.\-\/](\d{1,2})[.\-\/](\d{1,2})(?=\s|$)/);if(m)return `20${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;return ''}
+function parseReceipt(text){
+  const raw=String(text).split('\n').map(l=>l.replace(/[|｜]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean),lines=[];
+  for(let i=0;i<raw.length;i++){const l=raw[i],nx=raw[i+1]||'';
+    if(/[가-힣]{2,}/.test(l)&&/^[\d,\s]+원?$/.test(nx)&&/[\d,]{3,}/.test(nx)&&(!/[\d,]{3,}\s*원?$/.test(l)||nx.trim().split(/\s+/).length>=2)){lines.push(l.replace(/\s+[\d,]+$/,'')+' '+nx);i++}else lines.push(l)}
+  const SK=/합\s*계|총\s*(액|금액|결제|구매)|결제|카드|승인|부가|과세|면세|할인|포인트|봉투|거스름|받을|받은|매출|일시불|사업자|대표|전화|TEL|주소|영수증|POS|계산|교환|환불|바코드|단가|수량|상품명|품목|회원|적립|잔여|신용|체크|현금|번호|가맹|공급|VAT|합 계/i;
+  let date='',store='',total=0,seenItem=false;const items=[];
+  for(const l of lines){if(!date)date=stmtDate(l);
+    if(/(합\s*계|총\s*(액|금액|결제|구매)|결제\s*금액|받을\s*금액|판매\s*금액)/.test(l)){const m=l.match(/([\d,]{3,})\s*원?\s*$/);if(m)total=Math.max(total,+m[1].replace(/,/g,''));continue}
+    if(SK.test(l)||/[가-힣]+(시|도|구|군)\s+[가-힣]+(동|로|길|읍|면|구)/.test(l))continue;
+    const m=l.match(/^(.*?[가-힣A-Za-z].*?)\s+((?:[\d,]+\s+){0,2}[\d,]{3,})\s*원?$/);
+    if(m){const nums=m[2].trim().split(/\s+/).map(x=>+x.replace(/,/g,''));
+      let name=m[1].replace(/^[\dP*#\s.\-]+/,'').replace(/\d+(\.\d+)?\s*(g|kg|ml|mL|L|l|입|개입|EA|ea|구)(?=\s|$|\))/gi,'').replace(/[()\[\]*]/g,' ').replace(/\s+/g,' ').trim();
+      if(!/[가-힣]{2,}|[A-Za-z]{3,}/.test(name))continue;
+      let qty=1;if(nums.length===3&&nums[1]>0&&nums[1]<50)qty=nums[1];else if(nums.length===2&&nums[0]>0&&nums[0]<50)qty=nums[0];
+      items.push({name,qty,price:nums.at(-1)});seenItem=true}
+    else if(!store&&!seenItem&&/[가-힣]{2,}/.test(l)&&!/\d{2}:\d{2}/.test(l))store=l.replace(/[^가-힣A-Za-z0-9 ]/g,'').trim().slice(0,20)}
+  if(!total)total=items.reduce((a,i)=>a+i.price,0);
+  const d=date||today();
+  return {date:d,store,total,rows:items.map(i=>{const c=guessCat(i.name),pan=isSeason(i.name);return {...i,cat:c,on:c!=='life',place:pan?'양념':placeOf(c),exp:pan?'':addDays(d,EXP_DAYS[c]||7)}})}}
+function rcSheet(){RC.rows=[];
+  openSheet(`<h3>🧾 장 본 영수증으로 넣기<button data-act="closeSheet">✕</button></h3>
+  <p class="muted" style="margin-top:-6px">마트 영수증 사진을 올리면 식품 이름을 읽어 냉장고에 넣고, 쓴 돈은 가계부에도 적어드려요.</p>
+  <label class="btn block" style="display:flex;justify-content:center;cursor:pointer">📷 영수증 사진 고르기<input type="file" id="rcFile" accept="image/*" style="display:none"></label>
+  <div id="rcOut" style="margin-top:12px"></div>`)}
+async function rcRun(file){if(OCR.busy||!file)return;OCR.busy=true;const say=h=>{if($('#rcOut'))$('#rcOut').innerHTML=h};
+  try{say('<div class="empty"><b>⏳</b>글자 인식 준비 중… (처음 한 번은 10초쯤 걸려요)</div>');
+    const w=await ocrWorker(m=>{if(m.status==='recognizing text')say(`<div class="empty"><b>🔍</b>읽는 중… ${Math.round(m.progress*100)}%</div>`)});
+    const r=await w.recognize(file);Object.assign(RC,parseReceipt(r.data.text));rcReview()}
+  catch(e){say(`<div class="empty"><b>😢</b>${esc(e.message||'읽지 못했어요')}</div>`)}finally{OCR.busy=false}}
+function rcReview(){const el=$('#rcOut');if(!el)return;const R=RC.rows;
+  el.innerHTML=`<form data-form="rcSave">
+    ${R.length?`<p style="font-size:13.5px;margin:0 0 8px"><b>${R.length}개</b>를 찾았어요. <span style="color:var(--bad)">영수증엔 유통기한이 없어서 대략 넣었어요 — 포장 날짜를 한 번 확인해주세요.</span></p>
+    ${R.map((r,i)=>`<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px">
+      <div class="row" style="gap:6px"><input type="checkbox" name="on${i}" ${r.on?'checked':''} style="width:20px;height:20px"><input type="text" name="nm${i}" value="${esc(r.name)}" class="grow" style="padding:6px 8px"><input type="number" name="q${i}" value="${r.qty}" min="0" step="0.5" style="width:56px;padding:6px" title="개수"></div>
+      <div class="row" style="gap:6px;margin-top:6px"><select name="p${i}" style="width:86px;padding:6px 4px">${['냉장','냉동','실온','양념'].map(p=>`<option ${r.place===p?'selected':''}>${p}</option>`).join('')}</select>
+        <input type="date" name="e${i}" value="${r.exp}" class="grow" style="padding:6px 8px"><span class="muted" style="font-size:12px">${won(r.price)}</span></div></div>`).join('')}`
+    :'<div class="empty"><b>🤔</b>식품 이름을 찾지 못했어요. 영수증이 잘 보이게 다시 찍어주세요</div>'}
+    <div style="background:var(--soft);border-radius:12px;padding:10px;margin:8px 0">
+      <label class="row" style="gap:8px"><input type="checkbox" name="toLedger" ${RC.total?'checked':''} style="width:20px;height:20px"><b class="grow">💰 가계부에 장보기로 기록</b></label>
+      <div class="row" style="gap:6px;margin-top:6px"><input type="text" name="store" value="${esc(RC.store||'장보기')}" class="grow" style="padding:6px 8px"><input type="number" name="total" value="${RC.total||''}" style="width:110px;padding:6px 8px"><input type="date" name="date" value="${RC.date||today()}" style="width:auto;padding:6px"></div></div>
+    <button class="btn block">냉장고에 넣기</button></form>`}
+document.addEventListener('change',e=>{if(e.target.id==='rcFile')rcRun(e.target.files[0])});
+
+/* ───────── 식단 · 냉장고 · 가계부 연결 ───────── */
+function addFridgeItem(raw,o={}){const q=parseQtyName(raw),name=q.name;if(!name)return;if(o.place==='양념'||isSeason(name)){pantryFill(name);return}
+  const c=guessCat(name),t=today(),qty=o.qty!=null?o.qty:q.qty,unit=q.unit||o.unit;
+  const ex=S.fridge.find(f=>f.name===name&&f.qty!=null&&qty!=null&&(f.unit||'개')===(unit||'개'));
+  if(ex){ex.qty+=qty;if(o.exp&&(!ex.exp||o.exp<ex.exp))ex.exp=o.exp}
+  else S.fridge.push({id:uid(),name,place:o.place||placeOf(c),exp:o.exp!==undefined?o.exp:(isFood(c)?addDays(t,EXP_DAYS[c]||7):''),added:t,...(qty!=null?{qty,unit:unit||'개'}:{})});
+  S.fhist[name]=(S.fhist[name]||0)+1}
+const freqFood=()=>Object.entries(S.fhist).filter(([n])=>!S.fridge.some(f=>f.name===n)&&!isSeason(n)).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0]);
+function useSheet(items,title,mealKey){
+  openSheet(`<h3>${title}<button data-act="closeSheet">✕</button></h3>
+  <p class="muted" style="margin-top:-6px">쓴 만큼 고르면 냉장고에서 빼드려요.</p>
+  <form data-form="useMany" ${mealKey?`data-meal="${mealKey}"`:''}>${items.map(f=>`<div class="opt-row"><span class="grow"><b>${esc(f.name)}</b>${qtyLabel(f)} <span class="muted">${f.place}</span> ${expBadge(f)}</span>
+    <select name="u_${f.id}" style="width:auto;padding:6px">${['','1',...(f.qty>1?Array.from({length:Math.min(5,Math.ceil(f.qty))-1},(_,i)=>String(i+2)):[]),...(f.qty&&f.qty>=1?['0.5']:[]),'all'].filter((v,i,a)=>a.indexOf(v)===i).map(v=>`<option value="${v}">${v===''?'안 씀':v==='all'?'다 씀':f.qty!=null?`${v}${f.unit||'개'} 씀`:'조금 씀'}</option>`).join('')}</select></div>`).join('')}
+    <div class="stack" style="margin-top:12px"><button class="btn block">확인</button>${mealKey?'<button type="button" class="btn block ghost" data-act="askUseOff">다음부터 묻지 않기</button>':''}</div></form>`)}
+function vFoodLink(){const pre=ui.month,ents=S.ledger.filter(e=>e.date.startsWith(pre));
+  const gro=ents.filter(e=>e.cat==='grocery').reduce((a,e)=>a+e.amt,0),out=ents.filter(e=>e.cat==='food').reduce((a,e)=>a+e.amt,0);
+  let home=S.cooked.filter(c=>c.date.startsWith(pre)).length;for(const [d,m] of Object.entries(S.meals))if(d.startsWith(pre)&&m.done)home+=Object.values(m.done).filter(Boolean).length;
+  if(!gro&&!out&&!home)return '';
+  return `<div class="card"><h2>🍚 식비 한눈에 <span class="r">식단·냉장고 연결</span></h2>
+    <div class="hero-stats" style="background:var(--soft);border-radius:14px;padding:10px;color:var(--ink)">
+      <div><b>${shortWon(gro)}</b><span>🛒 장보기</span></div><div><b>${shortWon(out)}</b><span>🍚 외식·배달</span></div><div><b>${home}끼</b><span>🏠 집밥</span></div></div>
+    ${home&&gro?`<p class="muted" style="margin:8px 0 0;font-size:13px">집밥 한 끼에 약 <b style="color:var(--ink)">${won(gro/home)}</b> · 외식·배달 비중 ${Math.round(out/(gro+out||1)*100)}%</p>`:''}</div>`}
+function vFixedMini(){const subM=S.subs.reduce((a,s)=>a+monthly(s),0),t=today(),nm=addMonths(t.slice(0,7)+'-01',1).slice(0,7),ni=S.inst.reduce((a,g)=>a+instPays(g).filter(d=>d.startsWith(nm)).length*g.amt,0);
+  if(!subM&&!ni)return '';return `<button class="card hcard" data-act="tab" data-tab="subs"><div class="row"><b class="grow">💳 고정비</b><span class="muted">구독 ${shortWon(Math.round(subM))}/월${ni?` · 다음 달 할부 ${shortWon(ni)}`:''} ›</span></div></button>`}
+
+Object.assign(ACT2,{
+  gtab:el=>{const g=GROUPS.find(x=>x[0]===el.dataset.g);if(!g)return;S.tab=(ui.lastIn&&ui.lastIn[g[0]])||g[3][0];save();closeSheet();render();scrollTo(0,0)},
+  rf:el=>{ui.rf=ui.rf||{};ui.rf[el.dataset.k]=!ui.rf[el.dataset.k];render()},
+  fUse1:el=>{const f=S.fridge.find(x=>x.id===el.dataset.id);if(!f)return;const r=useItem(f,1);save();render();toast('✂️ '+r)},
+  fEat:el=>{const f=S.fridge.find(x=>x.id===el.dataset.id);if(!f)return;useItem(f,'all');save();render();toast(`😋 ${f.name} 맛있게 먹었어요`)},
+  rcOpen:()=>rcSheet(),
+  fQuick:el=>{addFridgeItem(el.dataset.n);save();render();toast(`🧊 ${el.dataset.n} 넣었어요`)},
+  askUseOff:()=>{S.askUse=false;save();closeSheet();toast('이제 묻지 않을게요 (설정은 냉장고 탭 아래에)')},
+  askUseOn:el=>{S.askUse=el.checked;save()},
+  mClaim:el=>{const ws=weekStart(today()),st=S.missions[ws]=S.missions[ws]||{c:[]},id=el.dataset.id;if(st.c.includes(id)||missionProg(id)<MISSIONS[id][2])return;
+    st.c.push(id);S.bonus=(S.bonus||0)+20;let msg='🎁 미션 완료! 🪙 +20';
+    if(weekMissions(ws).every(x=>st.c.includes(x))){const own=S.pet.owned||(S.pet.owned=[]),r=MISSION_REWARDS.find(x=>!own.includes(x));
+      if(r){own.push(r);const [sl,k]=r.split(':'),it=ITEMS[sl].find(i=>i[0]===k);msg=`🎉 이번 주 미션 올클리어! 특별 아이템 ${it[1]} ${it[2]}을(를) 받았어요`}else{S.bonus+=50;msg='🎉 올클리어! 🪙 +50 보너스'}}
+    save();render();toast(msg);checkBadges()},
+  cook:el=>{const r=recipeMatches().find(x=>x.name===el.dataset.name);if(!r)return;
+    openSheet(`<h3>👩‍🍳 ${esc(r.name)} 완성!<button data-act="closeSheet">✕</button></h3>
+    <p class="muted" style="margin-top:-6px">쓴 만큼 고르면 냉장고에서 빼드려요.</p>
+    <form data-form="cook" data-name="${esc(r.name)}" data-urgent="${r.urgent?1:''}">${r.used.map(f=>`<div class="opt-row"><span class="grow"><b>${esc(f.name)}</b>${qtyLabel(f)} <span class="muted">${f.place}</span> ${expBadge(f)}</span>
+      <select name="u_${f.id}" style="width:auto;padding:6px">${['','1',...(f.qty>1?['2','3']:[]),'all'].map(v=>`<option value="${v}">${v===''?'안 씀':v==='all'?'다 씀':f.qty!=null?`${v}${f.unit||'개'} 씀`:'조금 씀'}</option>`).join('')}</select></div>`).join('')}
+      <button class="btn block ok" style="margin-top:12px">잘 먹겠습니다! +12 XP</button></form>`)},
+  mealDone:el=>{const d=el.dataset.d,k=el.dataset.k,m=S.meals[d]||(S.meals[d]={b:'',l:'',d:'',prep:'',done:{}});m.done=m.done||{};m.done[k]=!m.done[k];save();render();
+    if(!m.done[k])return;gain('🍱 잘 먹었어요! +5 XP');
+    if(S.askUse===false||d!==today())return;const ws=extractIngs(m[k]),its=[...new Map(ws.flatMap(w=>itemsFor(w)).map(f=>[f.id,f])).values()];
+    if(its.length)setTimeout(()=>useSheet(its,'🍳 이 끼니에 재료 썼나요?',d+'|'+k),500)},
+  shopFinish:()=>{const done=S.shop.filter(i=>i.done);
+    openSheet(`<h3>🧺 장보기 정리<button data-act="closeSheet">✕</button></h3>
+    <p class="muted" style="margin-top:-6px">체크한 건 냉장고에 넣어둘게요. 유통기한은 대략 계산했어요.</p>
+    <form data-form="shopFinish">${done.map(i=>{const c=i.cat,pan=isSeason(i.name)||S.pantry.some(p=>p.name===i.name);return `<label class="opt-row"><input type="checkbox" name="to" value="${i.id}" ${isFood(c)?'checked':''}>
+      <span class="grow"><b>${esc(i.name)}</b><br><span class="muted">${pan?'🧂 양념 칸 채우기':isFood(c)?`${placeOf(c)} · ${EXP_DAYS[c]}일 뒤까지`:'생활용품'}</span></span></label>`}).join('')}
+      <div style="background:var(--soft);border-radius:12px;padding:10px;margin-top:10px"><b>💰 얼마 썼어요?</b> <span class="muted" style="font-size:12.5px">적으면 가계부에 장보기로 들어가요</span>
+        <div class="row" style="gap:6px;margin-top:6px"><input type="number" inputmode="numeric" name="amt" placeholder="금액" class="grow"><input type="text" name="store" placeholder="어디서 (예: 이마트)" class="grow"></div></div>
+      <button class="btn block ok" style="margin-top:12px">정리하기</button></form>`)},
+});
+Object.assign(FORMS2,{
+  fridgeAdd:(f,d)=>{const names=String(d.get('name')).split(/[,，、\n]/).map(s=>s.trim()).filter(Boolean);
+    for(const n of names)addFridgeItem(n,{place:d.get('place')||undefined,exp:d.get('exp')||undefined});save();render();if(names.length)toast(`🧊 ${names.length}개 넣었어요`)},
+  fridgeEdit:(f,d)=>{const x=S.fridge.find(i=>i.id===f.dataset.id);if(!x)return;x.name=d.get('name').trim()||x.name;x.place=d.get('place');x.exp=d.get('exp')||'';
+    const q=d.get('qty');if(q===''||q==null){delete x.qty;delete x.unit}else{x.qty=Math.max(0,+q);x.unit=d.get('unit').trim()||'개'}save();closeSheet();render()},
+  useText:(f,d)=>{if(useText(d.get('t')))f.reset()},
+  useMany:(f,d)=>{let n=0,urg=false;const t=today();for(const [k,v] of d.entries()){if(!k.startsWith('u_')||!v)continue;const it=S.fridge.find(x=>x.id===k.slice(2));if(!it)continue;
+      if(it.exp&&dayDiff(t,it.exp)<=3)urg=true;useItem(it,v==='all'?'all':+v);n++}
+    if(urg&&f.dataset.meal)S.flog.push({id:uid(),date:t,t:'urgentMeal'});save();closeSheet();render();toast(n?`✂️ 재료 ${n}개 정리했어요`:'그대로 둘게요')},
+  cook:(f,d)=>{let urg=!!f.dataset.urgent;for(const [k,v] of d.entries()){if(!k.startsWith('u_')||!v)continue;const it=S.fridge.find(x=>x.id===k.slice(2));if(it)useItem(it,v==='all'?'all':+v)}
+    S.cooked.push({date:today(),name:f.dataset.name,urgent:urg});save();closeSheet();render();gain('👩‍🍳 잘 먹겠습니다! +12 XP')},
+  rcSave:(f,d)=>{let n=0;RC.rows.forEach((r,i)=>{if(!d.get('on'+i))return;const name=String(d.get('nm'+i)||'').trim();if(!name)return;const q=+d.get('q'+i);
+      addFridgeItem(name,{place:d.get('p'+i),exp:d.get('e'+i)||'',qty:q>1?q:undefined});n++});
+    let led=0;const amt=+d.get('total');if(d.get('toLedger')&&amt>0)led=addStmt({date:d.get('date')||today(),amt,cat:'grocery',name:String(d.get('store')||'장보기').trim()||'장보기',n:0,m:0});
+    save();closeSheet();render();toast(`🧊 ${n}개 넣었어요${led?` · 💰 가계부에 ${won(amt)} 기록`:''}`)},
+  shopFinish:(f,d)=>{const to=new Set(d.getAll('to'));let n=0;
+    for(const i of S.shop.filter(x=>x.done)){if(!to.has(i.id))continue;if(isSeason(i.name)||S.pantry.some(p=>p.name===i.name))pantryFill(i.name);else addFridgeItem(i.name,{place:placeOf(i.cat),exp:isFood(i.cat)?addDays(today(),EXP_DAYS[i.cat]||7):''});n++}
+    S.shop=S.shop.filter(x=>!x.done);const amt=+d.get('amt');let led=0;if(amt>0)led=addStmt({date:today(),amt,cat:'grocery',name:String(d.get('store')||'').trim()||'장보기',n:0,m:0});
+    save();closeSheet();render();toast(`${n?`🧊 ${n}개 냉장고에 넣었어요`:'정리 완료!'}${led?` · 💰 ${won(amt)} 가계부 기록`:''}`)},
+  recMeal:(f,d)=>{const day=d.get('d'),k=d.get('k')||'d',name=f.dataset.name;const m=S.meals[day]=S.meals[day]||{b:'',l:'',d:'',prep:'',done:{}};
+    const cur=(m[k]||'').trim();m[k]=d.get('add')&&cur&&!/^(자유식|—)$/.test(cur)?cur+' + '+name:name;
+    const r=recipeMatches().find(x=>x.name===name)||allRecipes().map(([emo,nm,need])=>({name:nm,miss:need.filter(x=>!gotIt(x))})).find(x=>x.name===name);
+    const miss=(r&&r.miss||[]).filter(w=>!S.shop.some(i=>!i.done&&i.name===w));
+    for(const w of miss)S.shop.push({id:uid(),name:w,cat:guessCat(w),done:false});
+    save();closeSheet();render();toast(`📅 ${md(day)} ${MEAL_SLOTS.find(s=>s[0]===k)[2]}에 넣었어요${miss.length?` · 🛒 ${miss.join(', ')} 장보기 추가`:''}`)},
+});
+
+ACT2.shopFromMeals=()=>{const t=today();mealShopSheet(Array.from({length:7},(_,i)=>addDays(t,i)),'앞으로 7일 식단 재료')};
+const VIEWS={home:vHome,nospend:vNospend,ledger:vLedger,meal:vMeal,subs:vSubs,shop:vShop,fridge:vFridge,health:vHealth,chores:vChores,pet:vPet};
 Object.assign(ACT,ACT2);Object.assign(FORMS,FORMS2);
 function handleHash(){
   if(location.hash==='#summary'){history.replaceState(null,'',location.pathname+location.search);summarySheet();return}
@@ -2091,7 +2343,7 @@ function handleHash(){
       const iso=/^\d{4}-\d{2}-\d{2}$/.test(days),ex=S.fridge.find(x=>x.name===name);
       if(isSeason(name)){pantryFill(name);n++;continue}
       if(ex){if(iso){ex.exp=days;if(['냉장','냉동','실온'].includes(place))ex.place=place;up++}else dup++;continue}
-      S.fridge.push({id:uid(),name:String(name).slice(0,40),place:['냉장','냉동','실온'].includes(place)?place:'냉장',exp:iso?days:+days?addDays(t,+days):'',added:t});n++}
+      addFridgeItem(String(name).slice(0,40),{place:['냉장','냉동','실온'].includes(place)?place:'냉장',exp:iso?days:+days?addDays(t,+days):''});n++}
     S.tab='fridge';save();render();toast(n||up?[n?`🧊 재료 ${n}개 넣었어요`:'',up?`📅 ${up}개 유통기한 고쳤어요`:'',dup?`이미 있는 ${dup}개 건너뜀`:''].filter(Boolean).join(' · '):dup?'이미 다 들어 있어요':'재료 정보를 읽지 못했어요');return}
   if(location.hash.startsWith('#subs=')){let arr=[];try{arr=JSON.parse(decodeURIComponent(location.hash.slice(6)))}catch(_){}
     history.replaceState(null,'',location.pathname+location.search);
@@ -2107,7 +2359,7 @@ function handleHash(){
   toast(r.n?`📩 카드 문자 ${r.n}건 자동 기록!`:r.dup?'이미 기록된 문자예요':'결제 문자를 읽지 못했어요');
 }
 window.addEventListener('hashchange',handleHash);
-applyTheme();S.visits[today()]=1;autoFixed();autoInst();localStorage.setItem(KEY,JSON.stringify(S));
+if(!location.hash)S.tab='home';applyTheme();S.visits[today()]=1;autoFixed();autoInst();localStorage.setItem(KEY,JSON.stringify(S));
 render();checkBadges();
 const bootHash=location.hash;handleHash();cloudInit();
 if(!bootHash&&S.morning!==false&&S.lastSummary!==today()&&new Date().getHours()>=5){S.lastSummary=today();localStorage.setItem(KEY,JSON.stringify(S));setTimeout(()=>{if(!$('#sheet').classList.contains('show'))summarySheet()},700)}
