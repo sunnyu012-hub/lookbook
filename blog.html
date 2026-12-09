@@ -509,6 +509,7 @@
             <input type="text" id="title" placeholder="글 제목">
             <input type="date" id="pdate">
             <select id="status"><option>초안</option><option>예정</option><option>발행</option></select>
+            <input type="url" id="purl" placeholder="글 주소 (발행 후 붙여넣기)" style="grid-column:1/-1">
           </div>
           <textarea id="txt" style="height:360px" placeholder="여기에 원고를 붙여넣으세요."></textarea>
           <div class="actions">
@@ -881,7 +882,7 @@ $('#save').onclick=()=>{
   const rec={
     id, title:name,
     kw:kwOf($('#kw').value,title,body), ch:activeCh,
-    date:$('#pdate').value||TODAY, status:$('#status').value,
+    date:$('#pdate').value||TODAY, status:$('#status').value, url:$('#purl').value.trim(),
     body, len:noSpaceLen(body)
   };
   const i=posts.findIndex(p=>p.id===rec.id);
@@ -895,7 +896,7 @@ $('#save').onclick=()=>{
 
 $('#newPost').onclick=()=>{
   setEditing(null);
-  $('#txt').value='';$('#title').value='';$('#kw').value='';
+  $('#txt').value='';$('#title').value='';$('#kw').value='';$('#purl').value='';
   $('#pdate').value=TODAY;$('#status').value='초안';
   msg('#saveMsg','새 글을 시작합니다.'); run();
 };
@@ -905,7 +906,7 @@ function loadPost(id){
   setEditing(p.id);
   if(cfgOf(p.ch)) setChannel(p.ch);
   $('#title').value=p.title==='(제목 없음)'?'':p.title;
-  $('#kw').value=p.kw||''; $('#txt').value=p.body||'';
+  $('#kw').value=p.kw||''; $('#txt').value=p.body||''; $('#purl').value=p.url||'';
   $('#pdate').value=p.date||TODAY; $('#status').value=p.status||'초안';
   msg('#saveMsg','불러왔습니다. 저장하면 이 글이 갱신됩니다.');
   show('check'); run();
@@ -933,6 +934,7 @@ function renderArchive(){
       '<span class="pill '+(p.status==='발행'?'done':p.status==='예정'?'plan':'')+'">'+esc(p.status)+'</span>'+
       (p.kw?'<span>키워드 '+esc(p.kw)+'</span>':'')+
       '<span class="num">'+p.len+'자</span><span class="num">'+esc(p.date||'')+'</span>'+
+      (/^https?:\/\//.test(p.url||'')?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">글 보기</a>':'')+
     '</div></div><div class="btns">'+
       '<button class="ghost" data-load="'+p.id+'" type="button">불러오기</button>'+
       '<button class="danger" data-del="'+p.id+'" type="button">삭제</button>'+
