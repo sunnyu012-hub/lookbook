@@ -7,8 +7,10 @@
   이미 url 로 이어진 네이버 글, 이미 '발행'인 글과 제목이 같은 네이버 글은 다시 쓰지 않는다.
 작업대 서버 저장소(Cloudflare Worker /data)는 버전으로 충돌을 막는다. 바뀐 게 있을 때만 올린다.
 시크릿: BLOG_PROXY, BLOG_SYNC_KEY(업무 작업대), BLOG_SYNC_KEY_YURING(개인 작업대, 선택)
+      환경 변수가 없으면 %LOCALAPPDATA%/blog-autopub/config.json {"proxy","key","key_yuring"} 을 읽는다 (사무실 PC 예약 작업, install.ps1).
 사용: python blog/autopub/run.py          맞춰 보고 올림
       python blog/autopub/run.py --dry    맞춰 보기만 (올리지 않음)
+      pythonw run.py --log 파일           창 없이 돌고 기록은 파일에 (사무실 PC 10분 예약 작업)
 """
 from __future__ import annotations
 
@@ -45,8 +47,10 @@ def blog_id(url: str) -> str:
 def naver_posts(blog: str) -> list[dict]:
     """최근 글 30개: [{logNo, title, date(YYYY-MM-DD, KST), url}]. 한국 PC에선 curl 이어야 막히지 않는다(serp/run.py)."""
     url = f"https://m.blog.naver.com/api/blogs/{blog}/post-list?categoryNo=0&itemCount=30&page=1"
+    # 창 없이 도는 예약 작업(pythonw)에서 curl 콘솔 창이 깜빡이지 않게
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     p = subprocess.run(["curl", "-s", "--max-time", "30", "-A", UA_MO, "-H", f"Referer: https://m.blog.naver.com/{blog}", url],
-                       capture_output=True)
+                       capture_output=True, creationflags=flags)
     items = json.loads(p.stdout.decode("utf-8", "ignore"))["result"]["items"]
     out = []
     for it in items:
@@ -166,12 +170,42 @@ def run_workspace(name: str, proxy: str, key: str, dry: bool) -> int:
     raise RuntimeError("작업대 서버 저장이 계속 충돌합니다")
 
 
+LOG_MAX = 200_000  # 기록 파일이 이보다 커지면 뒤쪽 절반만 남긴다
+
+
+def open_log(path: str) -> None:
+    """pythonw 는 출력할 곳이 없다 → 파일에 이어 쓴다."""
+    try:
+        if os.path.getsize(path) > LOG_MAX:
+            with open(path, encoding="utf-8", errors="ignore") as f:
+                tail = f.read()[-LOG_MAX // 2:]
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(tail)
+    except OSError:
+        pass
+    sys.stdout = sys.stderr = open(path, "a", encoding="utf-8", buffering=1)
+    print(f"── {datetime.now(KST):%Y-%m-%d %H:%M}")
+
+
+def config() -> dict:
+    path = os.path.join(os.environ.get("LOCALAPPDATA", ""), "blog-autopub", "config.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
 def main() -> int:
     dry = "--dry" in sys.argv
-    proxy = os.environ.get("BLOG_PROXY", "").rstrip("/")
+    if "--log" in sys.argv:
+        open_log(sys.argv[sys.argv.index("--log") + 1])
+    cfg = {} if os.environ.get("BLOG_SYNC_KEY") else config()
+    proxy = (os.environ.get("BLOG_PROXY") or cfg.get("proxy", "")).strip().rstrip("/")
     if proxy and not proxy.startswith("http"):
         proxy = "https://" + proxy
-    spaces = [(n, os.environ.get(k, "")) for n, k in (("업무", "BLOG_SYNC_KEY"), ("개인", "BLOG_SYNC_KEY_YURING"))]
+    spaces = [(n, os.environ.get(k) or cfg.get(c, "")) for n, k, c in
+              (("업무", "BLOG_SYNC_KEY", "key"), ("개인", "BLOG_SYNC_KEY_YURING", "key_yuring"))]
     spaces = [(n, k) for n, k in spaces if k]
     if not proxy or not spaces:
         print("BLOG_PROXY 와 BLOG_SYNC_KEY 시크릿이 필요합니다")
