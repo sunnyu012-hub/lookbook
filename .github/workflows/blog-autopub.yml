@@ -1,0 +1,39 @@
+name: blog-autopub
+# 블로그 작업대 '예정' 글을 네이버에 실제로 올라온 글과 맞춰 자동으로 '발행' 처리한다 (blog/autopub/run.py).
+#   제목이 (거의) 같거나, 메인키워드가 제목에 들어 있고 그 키워드 예정 글이 하나뿐일 때만 바꾼다. 날짜는 실제 발행일로.
+#   네이버 글 목록은 한국 사무실 PC(self-hosted, chehumdan-kr)에서 받는다 (blog-serp 와 같은 이유). PC가 꺼져 있으면 켜질 때 돈다.
+#   바뀐 게 있을 때만 작업대 서버에 올린다. 작업대는 창을 다시 볼 때 받아온다.
+# 시크릿: BLOG_PROXY, BLOG_SYNC_KEY(업무), BLOG_SYNC_KEY_YURING(개인 작업대, 선택)
+on:
+  schedule:
+    # KST 11:23, 15:23, 19:23, 23:23 — GitHub 예약은 몇 시간씩 늦게 뜬다. 정각·30분은 더 밀려서 피함
+    - cron: "23 2,6,10,14 * * *"
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "맞춰 보기만 하고 작업대에 올리지 않기"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: blog-autopub
+  cancel-in-progress: false
+jobs:
+  match:
+    runs-on: [self-hosted, chehumdan-kr]
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: cmd
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: 네이버 발행 글과 맞춰 작업대 발행 처리
+        env:
+          BLOG_PROXY: ${{ secrets.BLOG_PROXY }}
+          BLOG_SYNC_KEY: ${{ secrets.BLOG_SYNC_KEY }}
+          BLOG_SYNC_KEY_YURING: ${{ secrets.BLOG_SYNC_KEY_YURING }}
+        run: python -u blog\autopub\run.py ${{ inputs.dry && '--dry' || '' }}
