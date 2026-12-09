@@ -231,6 +231,10 @@ const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today=()=>ymd(new Date());
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const addMonths=(s,n)=>{const d=parse(s),day=d.getDate(),x=new Date(d.getFullYear(),d.getMonth()+n,1);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return ymd(x)};
+const INST_RE=/\(할부\s*(\d+)\s*\/\s*(\d+)\)/;
+const SEASON=['간장','들기름','참기름','식용유','올리브유','카놀라유','포도씨유','소금','설탕','후추','식초','고추장','된장','쌈장','고춧가루','들깨가루','깨소금','통깨','참깨','코인육수','다시다','치킨스톡','굴소스','케첩','케찹','마요네즈','머스타드','맛술','미림','물엿','올리고당','조청','꿀','액젓','새우젓','카레가루','전분','부침가루','튀김가루','밀가루','연두','쯔유','스리라차','핫소스','마라소스','칠리소스','데리야끼소스','시오다레','허브솔트','맛소금','바질페스토','오일'];
+const isSeason=name=>{const n=String(name).replace(/\s/g,'');return SEASON.some(w=>n===w||n.endsWith(w))};
 const dayDiff=(from,to)=>Math.round((parse(to)-parse(from))/864e5);
 const won=n=>Math.round(n||0).toLocaleString('ko-KR')+'원';
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -300,6 +304,7 @@ function defaults(){return{
   hlog:{},
   ledger:[],budget:0,
   meals:{},mealInfo:null,mealsSeeded:false,myRecipes:[],barcodes:{},visits:{},badges:[],bonus:0,game:{day:'',plays:0,wins:0},
+  inst:[],pantry:[],pantryMig:false,meds:[],medlog:{},clinic:[],salary:0,
   theme:'auto',autoFixed:true,autoDone:{},shopShare:'',shopDel:{},morning:true,lastSummary:'',
   gcal:{clientId:'',connected:false,subs:true,fridge:true,show:true,map:{}}
 }}
@@ -312,8 +317,18 @@ function migrate(s){
   for(const [d,r] of Object.entries(s.nospend.days||{})){
     if(r.t==='spend'){if(r.amt)s.ledger.push({id:uid(),date:d,amt:r.amt,cat:'etc',memo:'무지출 달력에서 옮김'});delete s.nospend.days[d]}
   }
+  for(const k of ['inst','pantry','meds','clinic'])if(!Array.isArray(s[k]))s[k]=[];if(!s.medlog)s.medlog={};if(!s.autoDone)s.autoDone={};
+  if(!s.pantryMig){s.pantryMig=true;for(const f of s.fridge.filter(f=>isSeason(f.name))){if(!s.pantry.some(p=>p.name===f.name))s.pantry.push({id:uid(),name:f.name,lv:2})}s.fridge=s.fridge.filter(f=>!isSeason(f.name))}
+  instFromLedger(s);
   return s;
 }
+// 명세서에서 들어온 '(할부 n/m)' 내역 → 실제 결제 달로 옮기고 할부 목록 만들기
+function ensureInst(s,name,amt,n,m,orig,cat){if(n>=m)return null;
+  let g=s.inst.find(x=>x.name===name&&x.amt===amt&&x.orig===orig);if(!g){g={id:uid(),name,amt,m,orig,cat:cat||'etc'};s.inst.push(g)}
+  for(let k=1;k<=n;k++)s.autoDone['inst-'+g.id+'#'+k]=1;return g}
+function instFromLedger(s){for(const e of s.ledger){if(e.instChk||e.auto)continue;e.instChk=1;const mm=(e.memo||'').match(INST_RE);if(!mm||!e.src||!e.src.startsWith('stmt:'))continue;
+  const n=+mm[1],m=+mm[2],orig=e.src.slice(5,15);if(!/^\d{4}-\d{2}-\d{2}$/.test(orig))continue;
+  e.date=addMonths(orig,n-1);ensureInst(s,e.memo.replace(INST_RE,'').trim(),e.amt,n,m,orig,e.cat)}}
 let S;
 try{S=migrate(Object.assign(defaults(),JSON.parse(localStorage.getItem(KEY)||'{}')))}catch(e){S=migrate(defaults())}
 let saveTimer;
@@ -338,7 +353,7 @@ function guessCat(name){const n=name.replace(/\s/g,'');for(const k of GUESS_ORDE
 const isFood=c=>c!=='life';
 const placeOf=c=>c==='frozen'?'냉동':c==='snack'?'실온':'냉장';
 
-const ALIAS={계란:['계란','달걀'],대파:['대파','쪽파','실파'],돼지고기:['돼지','삼겹','목살','앞다리','제육','항정','다짐육'],소고기:['소고기','쇠고기','불고기','차돌','양지','우둔','등심','안심'],닭:['닭'],밥:['밥','햇반'],우유:['우유','생크림'],부침가루:['부침가루','밀가루','튀김가루'],버섯:['버섯','표고','팽이','새송이','느타리','양송이'],파스타:['파스타','스파게티','펜네','링귀니'],햄:['햄','스팸'],소시지:['소시지','비엔나','후랑크'],소면:['소면','국수'],김:['=김','조미김','구운김','김가루','파래김'],식빵:['식빵','빵'],양배추:['양배추'],배추:['=배추','알배추']};
+const ALIAS={계란:['계란','달걀'],대파:['대파','쪽파','실파'],돼지고기:['돼지','삼겹','목살','앞다리','제육','항정','다짐육'],소고기:['소고기','쇠고기','불고기','차돌','양지','우둔','등심','안심'],닭:['닭'],밥:['밥','햇반'],우유:['우유','생크림'],부침가루:['부침가루','밀가루','튀김가루'],버섯:['버섯','표고','팽이','새송이','느타리','양송이'],파스타:['파스타','스파게티','펜네','링귀니'],햄:['햄','스팸'],소시지:['소시지','비엔나','후랑크'],소면:['소면','국수'],김:['=김','조미김','구운김','김가루','파래김'],식빵:['식빵','빵'],양배추:['양배추'],토마토:['=토마토','방울토마토','완숙토마토','대추토마토'],토마토소스:['토마토소스','파스타소스'],무:['=무','=조선무','=무우'],닭:['닭'],배추:['=배추','알배추']};
 // [이모지, 이름, 꼭 필요한 재료, 있으면 좋은 재료, 기본 양념]
 const RECIPES=[
 ['🍳','김치볶음밥',['김치','밥'],['계란','햄','대파'],''],
@@ -381,6 +396,18 @@ const RECIPES=[
 ['🥬','배추 된장국',['배추'],['두부','대파'],'된장'],
 ['🥓','베이컨 에그',['베이컨','계란'],['식빵'],''],
 ['🍠','고구마 맛탕',['고구마'],[],'설탕'],
+['🍲','두부 들깨탕',['두부','들깨가루'],['무','대파','버섯'],'국간장'],
+['🧈','들기름 두부구이',['두부'],['대파','김치'],'들기름'],
+['🍝','토마토 스파게티',['파스타','토마토소스'],['닭','양파','버섯','치즈'],''],
+['🍗','닭가슴살 토마토 리조또',['밥','토마토소스'],['닭','치즈','양파'],''],
+['🥬','양배추전',['양배추','계란'],['부침가루','치즈'],''],
+['🥬','양배추 계란볶음',['양배추','계란'],['대파'],'간장'],
+['🍲','소고기뭇국',['무','소고기'],['대파'],'국간장'],
+['🍲','맑은 뭇국',['무'],['대파','두부'],'국간장'],
+['🥗','무생채',['무'],[],'고춧가루'],
+['🍳','닭가슴살 김치볶음밥',['닭','김치','밥'],['계란','대파','치즈'],''],
+['🧀','치즈 계란 토스트',['식빵','치즈'],['계란'],''],
+['🍙','김치 주먹밥',['김치','밥'],['김','참치'],'참기름'],
 ];
 function itemsFor(key){
   const al=ALIAS[key]||[key];
@@ -391,7 +418,8 @@ function itemsFor(key){
 function totalXP(){
   let h=0;for(const k in S.hlog)h+=S.hlog[k].length;
   const ns=Object.values(S.nospend.days).filter(r=>r.t==='ok').length;
-  return h*10+ns*15+S.cooked.length*12+mealsDoneCount()*5;
+  let md0=0;for(const k in S.medlog)md0+=S.medlog[k].length;
+  return h*10+ns*15+S.cooked.length*12+mealsDoneCount()*5+md0*3;
 }
 const levelOf=x=>Math.floor(Math.sqrt(x/20))+1;
 const xpFor=l=>20*(l-1)*(l-1);
@@ -464,6 +492,7 @@ const TABS=[
   ['subs','💳','구독','구독 정리함','매달 새는 돈 한눈에'],
   ['shop','🛒','장보기','장보기 메모','마트 동선 순서대로'],
   ['fridge','🧊','냉장고','냉장고 파먹기','있는 재료로 뭐 해먹지?'],
+  ['health','💊','건강','병원·약 기록','아프지 말고 잘 챙기기'],
   ['pet','🐣','다마고치','습관 다마고치','습관 챙기면 쑥쑥 자라요'],
 ];
 function render(){
@@ -656,15 +685,18 @@ function expBadge(f){
   const cls=n<0?'b-bad':n<=2?'b-bad':n<=5?'b-warn':'b-ok';
   return `<span class="badge ${cls}">${n<0?`${-n}일 지남`:n===0?'오늘까지':dLabel(n)}</span>`;
 }
+function inPantry(k){const al=ALIAS[k]||[k];return S.pantry.some(p=>p.lv>0&&al.some(a=>{const n=p.name.replace(/\s/g,'');return a[0]==='='?n===a.slice(1):n.includes(a)}))}
+const gotIt=k=>itemsFor(k).length||inPantry(k);
 function recipeMatches(){
   const t=today();
   return allRecipes().map(([emo,name,need,opt,sauce,rid,steps])=>{
-    const have=need.filter(k=>itemsFor(k).length),miss=need.filter(k=>!itemsFor(k).length),optHave=opt.filter(k=>itemsFor(k).length);
+    const have=need.filter(gotIt),miss=need.filter(k=>!gotIt(k)),optHave=opt.filter(gotIt);
     const used=[...need,...opt].flatMap(itemsFor);
     const urgent=used.some(f=>f.exp&&dayDiff(t,f.exp)<=3);
-    return {emo,name,need,opt,sauce,rid,steps,have,miss,optHave,urgent,used:[...new Map(used.map(f=>[f.id,f])).values()]};
+    const urgentNames=[...new Set(used.filter(f=>f.exp&&dayDiff(t,f.exp)<=3).map(f=>f.name))];
+    return {emo,name,need,opt,sauce,rid,steps,have,miss,optHave,urgent,urgentNames,used:[...new Map(used.map(f=>[f.id,f])).values()]};
   }).filter(r=>r.have.length&&r.miss.length<=1)
-    .sort((a,b)=>a.miss.length-b.miss.length||b.urgent-a.urgent||b.optHave.length-a.optHave.length||b.have.length-a.have.length);
+    .sort((a,b)=>(a.miss.length>0)-(b.miss.length>0)||b.urgent-a.urgent||a.miss.length-b.miss.length||b.optHave.length-a.optHave.length||b.have.length-a.have.length);
 }
 function vFridge(){
   const t=today();
@@ -696,15 +728,18 @@ function vFridge(){
       <button class="mini" data-act="fWaste" data-id="${f.id}">🗑️</button></div>`).join('')}</div>`
       :'<div class="empty"><b>🧊</b>냉장고가 비었어요. 재료를 넣어보세요</div>'}
   </div>
+  ${vPantry()}
   <div class="card">
     <h2>🍳 이걸로 뭐 해먹지? <button class="mini" style="margin-left:auto" data-act="recipeAdd">📒 내 레시피 등록</button></h2>
+    <p class="muted" style="margin:-4px 0 10px">유통기한 임박 재료를 쓰는 요리를 먼저 보여드려요. 📅 버튼으로 바로 식단에 넣을 수 있어요.</p>
     ${S.myRecipes.length?`<div style="margin-bottom:10px">${S.myRecipes.map(r=>`<button class="chip" data-act="recipeEdit" data-id="${r.id}">${esc(r.emo||'⭐')} ${esc(r.name)}</button>`).join('')}</div>`:''}
     ${recs.length?recs.map((r,i)=>`<div class="recipe ${r.miss.length?'':'ready'}">
-      <div class="nm">${r.emo} ${r.name} ${r.miss.length?`<span class="badge b-mute">${r.miss[0]}만 있으면!</span>`:'<span class="badge b-ok">바로 가능</span>'} ${r.urgent?'<span class="badge b-bad">⏰ 임박 재료 활용</span>':''}${r.rid?`<span class="badge b-mute">📒 내 레시피</span><button class="mini" data-act="recipeEdit" data-id="${r.rid}">✏️</button>`:''}</div>
+      <div class="nm">${r.emo} ${r.name} ${r.miss.length?`<span class="badge b-mute">${r.miss[0]}만 있으면!</span>`:'<span class="badge b-ok">바로 가능</span>'} ${r.urgent?`<span class="badge b-bad">⏰ ${esc(r.urgentNames.slice(0,2).join('·'))} 임박</span>`:''}${r.rid?`<span class="badge b-mute">📒 내 레시피</span><button class="mini" data-act="recipeEdit" data-id="${r.rid}">✏️</button>`:''}</div>
       ${r.steps?`<details style="margin:6px 0;font-size:13.5px"><summary style="cursor:pointer;font-weight:700">📖 만드는 법</summary><div style="white-space:pre-wrap;margin-top:4px">${esc(r.steps)}</div></details>`:''}
-      <div class="chips">${r.need.map(k=>`<span class="chip ${r.have.includes(k)?'have':'miss'}">${k}</span>`).join('')}${r.opt.map(k=>r.optHave.includes(k)?`<span class="chip opt">+${k}</span>`:'').join('')}${r.sauce?`<span class="muted">양념: ${r.sauce}</span>`:''}</div>
+      <div class="chips">${r.need.map(k=>`<span class="chip ${r.have.includes(k)?'have':'miss'}">${k}</span>`).join('')}${r.opt.map(k=>r.optHave.includes(k)?`<span class="chip opt">+${k}</span>`:'').join('')}${r.sauce?`<span class="muted">양념: ${r.sauce}${inPantry(r.sauce)?' ✓':''}</span>`:''}</div>
       <div class="acts">
         ${r.miss.length?`<button class="btn sm ghost" data-act="recShop" data-k="${esc(r.miss[0])}">🛒 ${r.miss[0]} 장보기에 추가</button>`:`<button class="btn sm ok" data-act="cook" data-name="${esc(r.name)}">👩‍🍳 만들었어요 +12 XP</button>`}
+        <button class="btn sm ghost" data-act="recMeal" data-name="${esc(r.name)}">📅 식단에 넣기</button>
       </div></div>`).join('')
       :'<div class="empty"><b>🍽️</b>재료를 넣으면 만들 수 있는 요리를 찾아드려요<br><span style="font-size:12.5px">예: 계란, 김치, 대파, 두부, 양파…</span></div>'}
   </div>`;
@@ -724,14 +759,14 @@ function fridgeSheet(id){
 /* ⑥ 가계부 */
 const LCATS={food:['🍚','식비','#FF922B'],cafe:['☕','카페·간식','#C08457'],grocery:['🛒','장보기','#40C057'],trans:['🚌','교통','#339AF0'],shop:['🛍️','쇼핑','#F06595'],life:['🏠','생활·고정','#20C997'],fun:['🎬','문화·여가','#845EF7'],health:['💊','의료·건강','#FA5252'],etc:['📦','기타','#ADB5BD']};
 const MERCHANT=[
- ['cafe',['스타벅스','커피','카페','투썸','메가엠지씨','메가커피','빽다방','이디야','컴포즈','베이커리','파리바게','뚜레쥬르','배스킨','던킨','설빙','이마트24','GS25','CU','씨유','세븐일레븐','편의점','디저트']],
- ['food',['배달의민족','배민','우아한형제','요기요','쿠팡이츠','식당','김밥','치킨','피자','맥도날드','버거','롯데리아','한솥','분식','국밥','반점','고기','횟집','초밥','마라','떡볶이']],
- ['grocery',['이마트','홈플러스','롯데마트','코스트코','트레이더스','컬리','하나로','노브랜드','식자재','더프레시','정육','농협','마트','슈퍼']],
+ ['cafe',['간식','스타벅스','커피','카페','투썸','메가엠지씨','메가커피','빽다방','이디야','컴포즈','베이커리','파리바게','뚜레쥬르','배스킨','던킨','설빙','이마트24','GS25','CU','씨유','세븐일레븐','편의점','디저트']],
+ ['food',['꼬치','이자카야','포차','술집','주점','배달의민족','배민','우아한형제','요기요','쿠팡이츠','식당','김밥','치킨','피자','맥도날드','버거','롯데리아','한솥','분식','국밥','반점','고기','횟집','초밥','마라','떡볶이']],
+ ['grocery',['THE FRESH','GS더프레시','이마트','홈플러스','롯데마트','코스트코','트레이더스','컬리','하나로','노브랜드','식자재','더프레시','정육','농협','마트','슈퍼']],
  ['trans',['택시','카카오T','카카오모빌','코레일','KTX','SRT','주유','칼텍스','SK에너지','에쓰오일','현대오일','티머니','버스','지하철','고속도로','주차']],
- ['shop',['쿠팡','무신사','올리브영','지그재그','29CM','에이블리','다이소','11번가','G마켓','지마켓','옥션','유니클로','자라','SSG','신세계','현대백화점','롯데백화점']],
- ['health',['병원','의원','약국','치과','한의원','안과','피부과','내과','소아과']],
+ ['shop',['네이버페이','데일리샷','쿠팡','무신사','올리브영','지그재그','29CM','에이블리','다이소','11번가','G마켓','지마켓','옥션','유니클로','자라','SSG','신세계','현대백화점','롯데백화점']],
+ ['health',['서플라이스','SUPP','영양제','병원','의원','약국','치과','한의원','안과','피부과','내과','소아과']],
  ['fun',['CGV','메가박스','롯데시네마','YES24','예스24','교보','알라딘','노래','PC방','볼링','티켓','인터파크']],
- ['life',['관리비','통신','SKT','KT ','LG유플','전기','도시가스','보험','세탁']]];
+ ['life',['크린토피아','코인워시','빨래','관리비','통신','SKT','KT ','LG유플','전기','도시가스','보험','세탁']]];
 function guessLcat(t){const u=(t||'').toUpperCase();for(const [c,ws] of MERCHANT)if(ws.some(w=>u.includes(w.toUpperCase())))return c;return 'etc'}
 const shortWon=n=>Math.abs(n)>=10000?(Math.round(n/1000)/10)+'만':n.toLocaleString();
 function daySums(pre){const o={};for(const e of S.ledger)if(e.date.startsWith(pre)&&e.amt)o[e.date]=(o[e.date]||0)+e.amt;for(const k in o)if(o[k]<=0)delete o[k];return o}
@@ -791,6 +826,7 @@ function vLedger(){
       <div><b>${ok}일</b><span>무지출</span></div>
     </div>
   </div>
+  ${vInst()}
   <div class="card"><div class="cal-head" style="margin:0"><button data-act="month" data-n="-1">‹</button><b>${y}년 ${m}월</b><button data-act="month" data-n="1">›</button></div></div>
   <div class="card">
     <h2>✍️ 지출 적기</h2>
@@ -800,7 +836,7 @@ function vLedger(){
       <div style="margin:10px 0 4px" id="lcatChips">${Object.entries(LCATS).map(([k,c])=>`<button type="button" class="chip ${ui.lcat===k?'on':''}" data-act="lcat" data-k="${k}">${c[0]} ${c[1]}</button>`).join('')}</div>
       <div class="row"><input type="date" name="date" value="${isCur?t:pre+'-01'}" style="width:auto" class="grow"><button class="btn">기록</button></div>
     </form>
-    <div class="row" style="margin-top:10px"><button class="btn ghost grow" data-act="smsOpen">📩 카드 문자 붙여넣기</button><button class="btn ghost grow" data-act="report">📊 월말 리포트</button></div>
+    <button class="btn block" style="margin-top:10px" data-act="ocrOpen">📸 명세서·영수증 캡처로 넣기</button><div class="row" style="margin-top:8px"><button class="btn ghost grow" data-act="smsOpen">📩 카드 문자</button><button class="btn ghost grow" data-act="report">📊 월말 리포트</button></div>
   </div>
   ${cats.length?`<div class="card"><h2>📊 어디에 많이 썼을까</h2>${cats.map(([k,v])=>{const c=LCATS[k];return `<div style="margin-bottom:10px"><div class="row" style="font-size:14px"><span class="grow">${c[0]} ${c[1]}</span><span class="muted">${Math.round(v/total*100)}%</span><b style="min-width:84px;text-align:right">${won(v)}</b></div>
     <div style="height:8px;background:var(--track);border-radius:9px;margin-top:4px"><div style="height:100%;width:${Math.max(3,v/maxv*100)}%;background:${c[2]};border-radius:9px"></div></div></div>`}).join('')}</div>`:''}
@@ -1110,6 +1146,9 @@ function mergeState(L,Rraw){
   R.badges=[...new Set([...L.badges,...R.badges])];R.bonus=Math.max(L.bonus||0,R.bonus||0);R.game.wins=Math.max(L.game.wins||0,R.game.wins||0);
   R.nospend.won=Object.assign({},L.nospend.won,R.nospend.won);R.autoDone=Object.assign({},L.autoDone,R.autoDone);
   for(const [k,v] of Object.entries(L.shopDel||{}))R.shopDel[k]=Math.max(R.shopDel[k]||0,v);if(!R.mealInfo)R.mealInfo=L.mealInfo;if(!R.shopShare)R.shopShare=L.shopShare;
+  R.pantry=byId(L.pantry,R.pantry);R.meds=byId(L.meds,R.meds);R.clinic=byId(L.clinic,R.clinic);
+  {const seen=new Set();R.inst=byId(L.inst,R.inst).filter(g=>{const k=g.name+'|'+g.amt+'|'+g.orig;if(seen.has(k))return false;seen.add(k);return true})}
+  for(const [d,a] of Object.entries(L.medlog||{}))R.medlog[d]=[...new Set([...(R.medlog[d]||[]),...a])];if(!R.salary)R.salary=L.salary;
   if(!R.budget)R.budget=L.budget;if(!R.gcal.clientId)R.gcal.clientId=L.gcal.clientId;R.gcal.map=Object.assign({},L.gcal.map,R.gcal.map);
   return R;
 }
@@ -1459,6 +1498,7 @@ function summarySheet(){
   ${m?`<div class="sum-sec"><b>🍱 오늘 식단</b>${MEAL_SLOTS.map(([k,e,l])=>`<div>${e} ${esc(m[k]||'—')}</div>`).join('')}${m.prep?`<div class="muted">🍳 미리 만들기: ${esc(m.prep)}</div>`:''}</div>`:''}
   <div class="sum-sec"><b>⏰ 유통기한 임박</b>${exp.length?exp.map(f=>`<div>${esc(f.name)} ${expBadge(f)}</div>`).join(''):'<div class="muted">없어요 👍</div>'}</div>
   <div class="sum-sec"><b>💳 3일 안에 결제</b>${pays.length?pays.map(s=>`<div>${esc(s.name)} ${won(s.price)} <span class="badge b-warn">${dLabel(dayDiff(t,s.next))}</span></div>`).join(''):'<div class="muted">없어요</div>'}</div>
+  ${medsToday().length?`<div class="sum-sec"><b>💊 오늘 약</b>${medsToday().map(x=>`<div>${esc(x.name)} · ${x.times.join(', ')}</div>`).join('')}</div>`:''}
   <div class="sum-sec"><b>✅ 오늘 습관</b><div>${hd}/${hn} 완료 ${hn&&hd<hn?'· '+esc(S.pet.name)+'이(가) 기다려요 🥺':''}</div></div>
   ${S.budget?`<div class="sum-sec"><b>💰 이번 달 예산</b><div>${won(Math.max(0,S.budget-spent))} 남음</div></div>`:''}
   <div class="stack" style="margin-top:12px"><button class="btn block" data-act="closeSheet">오늘도 화이팅!</button></div>
@@ -1651,10 +1691,10 @@ const FORMS={
     autoFixed();save();closeSheet();render();toast(id?'수정했어요':'💳 구독을 추가했어요')},
   shopAdd:(f,d)=>{addShop(String(d.get('name')).split(/[,，、\n]/));},
   shopFinish:(f,d)=>{const to=new Set(d.getAll('to'));const t=today();let n=0;
-    for(const i of S.shop.filter(x=>x.done)){if(to.has(i.id)){S.fridge.push({id:uid(),name:i.name,place:placeOf(i.cat),exp:addDays(t,EXP_DAYS[i.cat]||7),added:t});n++}}
+    for(const i of S.shop.filter(x=>x.done)){if(to.has(i.id)&&(isSeason(i.name)||S.pantry.some(p=>p.name===i.name))){pantryFill(i.name);n++;continue}if(to.has(i.id)){S.fridge.push({id:uid(),name:i.name,place:placeOf(i.cat),exp:addDays(t,EXP_DAYS[i.cat]||7),added:t});n++}}
     S.shop=S.shop.filter(x=>!x.done);save();closeSheet();render();toast(n?`🧊 ${n}개 냉장고에 넣었어요`:'정리 완료!')},
   fridgeAdd:(f,d)=>{const t=today();const names=String(d.get('name')).split(/[,，、\n]/).map(s=>s.trim()).filter(Boolean);
-    for(const n of names){const c=guessCat(n);S.fridge.push({id:uid(),name:n,place:d.get('place')||placeOf(c),exp:d.get('exp')||(isFood(c)?addDays(t,EXP_DAYS[c]||7):''),added:t})}
+    for(const n of names){if(isSeason(n)){pantryFill(n);continue}const c=guessCat(n);S.fridge.push({id:uid(),name:n,place:d.get('place')||placeOf(c),exp:d.get('exp')||(isFood(c)?addDays(t,EXP_DAYS[c]||7):''),added:t})}
     save();render();if(names.length)toast(`🧊 ${names.length}개 넣었어요`)},
   fridgeEdit:(f,d)=>{const x=S.fridge.find(i=>i.id===f.dataset.id);if(!x)return;x.name=d.get('name').trim()||x.name;x.place=d.get('place');x.exp=d.get('exp')||'';save();closeSheet();render()},
   cook:(f,d)=>{const used=new Set(d.getAll('used'));S.fridge=S.fridge.filter(x=>!used.has(x.id));S.fstat.eaten+=used.size;S.cooked.push({date:today(),name:f.dataset.name});save();closeSheet();render();gain('👩‍🍳 잘 먹겠습니다! +12 XP')},
@@ -1698,24 +1738,290 @@ const FORMS={
 };
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();FORMS[f.dataset.form](f,new FormData(f),e)});
 
-const VIEWS={nospend:vNospend,ledger:vLedger,meal:vMeal,subs:vSubs,shop:vShop,fridge:vFridge,pet:vPet};
+/* ───────── 할부 관리 ───────── */
+function addStmt(e){ // e:{date(원래 날짜),amt,cat,name,n,m,src}
+  const inst=e.m>1&&e.n>=1,date=inst?addMonths(e.date,e.n-1):e.date,memo=inst?`${e.name} (할부 ${e.n}/${e.m})`:e.name;
+  const src=e.src||('stmt:'+e.date+':'+e.amt+':'+memo);
+  if(S.ledger.some(x=>x.src===src))return 0;
+  if(inst){const g=S.inst.find(x=>x.name===e.name&&x.amt===e.amt&&x.orig===e.date);
+    if(g){const k='inst-'+g.id+'#'+e.n,ai=S.ledger.findIndex(x=>x.id===k);if(ai>=0)S.ledger.splice(ai,1);S.autoDone[k]=1}
+    else if(S.ledger.some(x=>!x.auto&&x.date===date&&x.amt===e.amt&&INST_RE.test(x.memo||'')))return 0}
+  else{if(S.ledger.some(x=>!x.auto&&x.date===date&&x.amt===e.amt))return 0;
+    const au=S.ledger.findIndex(x=>x.auto&&!x.inst&&x.amt===e.amt&&Math.abs(dayDiff(x.date,date))<=3);if(au>=0)S.ledger.splice(au,1)}
+  S.ledger.push({id:uid(),date,amt:e.amt,cat:LCATS[e.cat]?e.cat:'etc',memo:memo.slice(0,60),src,instChk:1});
+  if(inst)ensureInst(S,e.name,e.amt,e.n,e.m,e.date,e.cat);
+  if(e.amt>0&&S.nospend.days[date]&&S.nospend.days[date].t==='ok')delete S.nospend.days[date];
+  return 1}
+const instPays=g=>Array.from({length:g.m},(_,k)=>addMonths(g.orig,k));
+const instPaid=(g,t=today())=>instPays(g).filter(d=>d<=t).length;
+function autoInst(){const t=today();let n=0;
+  for(const g of S.inst)instPays(g).forEach((d,k)=>{const key='inst-'+g.id+'#'+(k+1);if(d>t||S.autoDone[key])return;S.autoDone[key]=1;
+    const memo=`${g.name} (할부 ${k+1}/${g.m})`;if(S.ledger.some(x=>x.date===d&&x.amt===g.amt&&x.memo===memo))return;
+    S.ledger.push({id:key,date:d,amt:g.amt,cat:g.cat||'etc',memo,auto:true,inst:g.id,instChk:1});n++});
+  if(n)localStorage.setItem(KEY,JSON.stringify(S));return n}
+function vInst(){
+  const t=today(),act=S.inst.filter(g=>instPaid(g)<g.m).sort((a,b)=>instPays(a).at(-1)<instPays(b).at(-1)?-1:1);
+  const nm=addMonths(t.slice(0,7)+'-01',1).slice(0,7);
+  const nextInst=S.inst.reduce((a,g)=>a+instPays(g).filter(d=>d.startsWith(nm)).length*g.amt,0);
+  const subM=S.subs.reduce((a,s)=>a+monthly(s),0),left=act.reduce((a,g)=>a+(g.m-instPaid(g))*g.amt,0);
+  return `<div class="card">
+    <h2>💳 할부 <span class="r">${act.length?`진행 중 ${act.length}개`:''}</span></h2>
+    ${act.length?`<div class="hero-stats" style="background:var(--soft);border-radius:14px;padding:10px;margin-bottom:10px;color:var(--ink)">
+      <div><b>${shortWon(nextInst)}</b><span>다음 달 할부</span></div>
+      <div><b>${shortWon(Math.round(nextInst+subM))}</b><span>할부+구독</span></div>
+      <div><b>${shortWon(left)}</b><span>남은 할부 총액</span></div></div>
+      ${act.map(g=>{const p=instPaid(g),end=parse(instPays(g).at(-1));return `<button class="item" style="width:100%;text-align:left;display:block" data-act="instEdit" data-id="${g.id}">
+        <div class="row"><span class="grow t">${esc(g.name)}</span><b>${won(g.amt)}<span class="muted" style="font-weight:600">/월</span></b></div>
+        <div style="height:7px;background:var(--track);border-radius:9px;margin:6px 0 4px"><div style="height:100%;width:${p/g.m*100}%;background:#F06595;border-radius:9px"></div></div>
+        <div class="s">${p}/${g.m}회 냈어요 · 남은 ${won((g.m-p)*g.amt)} · ${end.getFullYear()}년 ${end.getMonth()+1}월 끝</div></button>`}).join('')}`
+      :'<div class="muted" style="margin-bottom:8px">진행 중인 할부가 없어요. 명세서를 캡처해서 넣으면 할부도 자동으로 정리돼요.</div>'}
+    <button class="btn sm ghost block" data-act="instEdit">＋ 할부 직접 추가</button>
+    ${act.length?'<p class="muted" style="margin:8px 0 0;font-size:12.5px">남은 회차는 결제 달마다 가계부에 자동으로 기록돼요.</p>':''}
+  </div>`}
+function instSheet(id){
+  const g=S.inst.find(x=>x.id===id)||{name:'',amt:'',m:3,orig:today(),cat:'shop'};
+  openSheet(`<h3>${id?'할부 수정':'할부 추가'}<button data-act="closeSheet">✕</button></h3>
+  <form data-form="inst" data-id="${id||''}">
+    <div class="field"><label>어디서·무엇</label><input type="text" name="name" value="${esc(g.name)}" placeholder="예: 무신사 패딩" required></div>
+    <div class="row field"><div class="grow"><label>한 달에 내는 돈</label><input type="number" inputmode="numeric" name="amt" value="${g.amt}" required></div>
+      <div style="width:100px"><label>개월 수</label><input type="number" inputmode="numeric" name="m" value="${g.m}" min="2" max="60" required></div></div>
+    <div class="row field"><div class="grow"><label>첫 결제일</label><input type="date" name="orig" value="${g.orig}" required></div>
+      <div class="grow"><label>분류</label><select name="cat">${Object.entries(LCATS).map(([k,c])=>`<option value="${k}" ${g.cat===k?'selected':''}>${c[0]} ${c[1]}</option>`).join('')}</select></div></div>
+    <p class="muted" style="margin-top:-4px">첫 결제일부터 매달 같은 날짜로 가계부에 기록돼요. 이미 지난 회차도 들어가요.</p>
+    <div class="stack"><button class="btn block">저장</button>${id?`<button type="button" class="btn block ghost" data-act="instDel" data-id="${id}">🗑️ 할부 삭제 (기록된 내역은 남아요)</button>`:''}</div>
+  </form>`)}
+
+/* ───────── 명세서·영수증 캡처 → 가계부 ───────── */
+const OCR={rows:[],busy:false,worker:null};
+function loadTess(){return new Promise((res,rej)=>{if(window.Tesseract)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=res;s.onerror=()=>rej(new Error('글자 인식 도구를 불러오지 못했어요'));document.head.appendChild(s)})}
+async function ocrWorker(onp){await loadTess();if(!OCR.worker)OCR.worker=await Tesseract.createWorker(['kor','eng'],1,{logger:m=>onp&&onp(m)});return OCR.worker}
+function parseStmt(text){
+  const lines=String(text).split('\n').map(l=>l.replace(/[|｜]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+  const t=today(),Y=+t.slice(0,4),out=[];
+  const AMT=/(-?[\d?][\d,.?]{0,12})\s*원\s*$/,
+        DATE=/(20\d\d)\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/,DATE2=/(?:^|\s)(\d{1,2})[.\/](\d{1,2})(?=\s|$)/,
+        INST=/할부\s*\(?\s*(\d{1,2})\s*\/\s*(\d{1,2})/,SKIP=/합계|총\s*(액|합|금액|결제)|결제\s*(예정|하실)|청구\s*금액|이용\s*금액\s*합|포인트|잔액|한도|명세서|할인\s*금액|부가세|과세|면세|공급가|거스름|받은\s*금액/;
+  const toDate=s=>{let m=s.match(DATE);if(m)return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;m=s.match(DATE2);if(m&&+m[1]>=1&&+m[1]<=12&&+m[2]>=1&&+m[2]<=31){let d=`${Y}-${pad(+m[1])}-${pad(+m[2])}`;if(d>addDays(t,1))d=`${Y-1}-${pad(+m[1])}-${pad(+m[2])}`;return d}return ''};
+  const clean=n=>n.replace(DATE,' ').replace(/^\s*\d{1,2}[.\/]\d{1,2}\s/,' ').replace(/^분할납부\s*\((.*)\)?$/,'$1').replace(/\)$/,s=>/\(/.test(n.replace(/^분할납부\s*\(/,''))?s:'')
+    .replace(/주식회사|\(주\)|㈜/g,'').replace(/\([^)]*$/,'').replace(/^6525(?=\s|$)/,'GS25').replace(/^씨유\(\d*\)/,'CU ').replace(/[·•ㆍ*]+/g,' ').replace(/\s+/g,' ').trim();
+  // 영수증: 합계 줄이 있고 날짜 붙은 줄이 적으면 한 건으로
+  const totalLines=lines.filter(l=>/(합\s*계|총\s*(액|금액|결제)|결제\s*금액|받을\s*금액|판매\s*금액)/.test(l)&&/\d/.test(l));
+  const dated=lines.filter(l=>DATE.test(l)||DATE2.test(l)).length;
+  if(totalLines.length&&dated<=2){
+    const amts=totalLines.map(l=>Number((l.match(/([\d,]{3,})\s*원?\s*$/)||[])[1]?.replace(/,/g,'')||0)).filter(Boolean);
+    if(amts.length){const name=clean(lines.find(l=>/[가-힣A-Za-z]{2,}/.test(l)&&!/영수증|receipt|\d{2}:\d{2}/i.test(l))||'영수증');
+      const d=lines.map(toDate).find(Boolean)||t;return [{date:d,amt:Math.max(...amts),name:name.slice(0,30),cat:guessLcat(name),n:0,m:0,warn:false,receipt:true}]}}
+  let pendDate='',prevText='';
+  for(let i=0;i<lines.length;i++){const l=lines[i];
+    if(/^\d{1,2}:\d{2}/.test(l)&&l.length<25){continue}
+    const am=l.match(AMT);
+    if(am){const raw=am[1];let name=l.slice(0,am.index).trim();
+      if(SKIP.test(name)||SKIP.test(l)){prevText='';continue}
+      let date=toDate(name);if(!name.replace(DATE,'').replace(/^\s*\d{1,2}[.\/]\d{1,2}\s/,'').trim()&&prevText)name=prevText+' '+name;
+      name=clean(name);
+      const it={date,amt:Math.abs(Number(raw.replace(/[^\d]/g,''))),name,warn:!/^-?\d{1,3}(,\d{3})*$|^-?\d{1,7}$/.test(raw),n:0,m:0,neg:raw.startsWith('-')||/취소/.test(l)};
+      const nx=lines[i+1]||'';const im=(l+' '+nx).match(INST);if(im&&+im[2]>1){it.n=+im[1];it.m=+im[2]}
+      if(!it.date&&(DATE.test(nx)||DATE2.test(nx))&&!AMT.test(nx)){it.date=toDate(nx);i++}
+      if(!it.date)it.date=pendDate||(out.at(-1)||{}).date||t;
+      if(it.neg)it.amt=-it.amt;
+      if(it.amt&&it.name)out.push(it);pendDate='';prevText='';continue}
+    const d=toDate(l);if(d&&l.replace(DATE,'').replace(DATE2,'').replace(/[^가-힣A-Za-z]/g,'').length<3){pendDate=d;continue}
+    if(/[가-힣A-Za-z]{2,}/.test(l)&&!SKIP.test(l))prevText=l.slice(0,40);
+  }
+  const seen=new Set();return out.filter(x=>{const k=x.date+'|'+x.amt+'|'+x.name;if(seen.has(k))return false;seen.add(k);return true})
+    .map(x=>({...x,cat:guessLcat(x.name)}));
+}
+function ocrDup(r){const inst=r.m>1&&r.n>=1,date=inst?addMonths(r.date,r.n-1):r.date;
+  return S.ledger.some(x=>!x.auto&&x.date===date&&x.amt===r.amt&&(!inst||INST_RE.test(x.memo||'')))}
+function ocrSheet(){OCR.rows=[];
+  openSheet(`<h3>📸 명세서·영수증 캡처<button data-act="closeSheet">✕</button></h3>
+  <p class="muted" style="margin-top:-6px">카드 앱 이용내역·명세서 캡처나 영수증 사진을 올리면 글자를 읽어서 가계부에 넣어드려요. 여러 장도 한 번에 돼요.</p>
+  <label class="btn block" style="display:flex;justify-content:center;cursor:pointer">🖼️ 사진 고르기<input type="file" id="ocrFile" accept="image/*" multiple style="display:none"></label>
+  <p class="muted" style="text-align:center;font-size:12.5px;margin:6px 0 0">PC에서는 캡처한 뒤 여기서 Ctrl+V로 붙여넣어도 돼요</p>
+  <div id="ocrOut" style="margin-top:12px"></div>`)}
+async function ocrRun(files){if(OCR.busy)return;files=[...files].filter(f=>f.type.startsWith('image/'));if(!files.length)return;OCR.busy=true;
+  const out=$('#ocrOut');const say=h=>{if($('#ocrOut'))$('#ocrOut').innerHTML=h};
+  try{say('<div class="empty"><b>⏳</b>글자 인식 준비 중… (처음 한 번은 10초쯤 걸려요)</div>');
+    const w=await ocrWorker(m=>{if(m.status==='recognizing text')say(`<div class="empty"><b>🔍</b>읽는 중… ${Math.round(m.progress*100)}%</div>`)});
+    let rows=[];for(let i=0;i<files.length;i++){say(`<div class="empty"><b>🔍</b>${i+1}/${files.length}장 읽는 중…</div>`);const r=await w.recognize(files[i]);rows=rows.concat(parseStmt(r.data.text))}
+    const seen=new Set();OCR.rows=rows.filter(x=>{const k=x.date+'|'+x.amt+'|'+x.name+'|'+x.n;if(seen.has(k))return false;seen.add(k);return true}).map(x=>({...x,dup:ocrDup(x)}));
+    ocrReview()}
+  catch(e){say(`<div class="empty"><b>😢</b>${esc(e.message||'읽지 못했어요')}<br>인터넷 연결을 확인하고 다시 시도해주세요</div>`)}
+  finally{OCR.busy=false}}
+function ocrReview(){const R=OCR.rows,el=$('#ocrOut');if(!el)return;
+  if(!R.length){el.innerHTML='<div class="empty"><b>🤔</b>금액을 찾지 못했어요<br>금액(○○원)이 잘 보이게 다시 캡처해주세요</div>';return}
+  const warnN=R.filter(r=>r.warn).length,dupN=R.filter(r=>r.dup).length;
+  el.innerHTML=`<form data-form="ocrSave">
+    <p style="font-size:13.5px;margin:0 0 8px"><b>${R.length}건</b>을 찾았어요. 틀린 곳은 고쳐서 넣어주세요.${warnN?`<br><span style="color:var(--bad)">⚠️ 빨간 금액 ${warnN}건은 글자가 흐려서 꼭 확인해주세요.</span>`:''}${dupN?`<br><span class="muted">이미 가계부에 있는 ${dupN}건은 빼 두었어요.</span>`:''}</p>
+    ${R.map((r,i)=>`<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;${r.dup?'opacity:.55':''}">
+      <div class="row" style="gap:6px"><input type="checkbox" name="on${i}" ${r.dup?'':'checked'} style="width:20px;height:20px"><input type="text" name="nm${i}" value="${esc(r.name)}" class="grow" style="padding:6px 8px">
+        ${r.m>1?`<span class="badge b-warn">할부 ${r.n}/${r.m}</span>`:''}${r.dup?'<span class="badge b-mute">이미 있음</span>':''}</div>
+      <div class="row" style="gap:6px;margin-top:6px"><input type="date" name="d${i}" value="${r.date}" style="width:auto;padding:6px 8px" class="grow">
+        <input type="number" inputmode="numeric" name="a${i}" value="${r.amt}" style="width:110px;padding:6px 8px;${r.warn?'border-color:var(--bad);color:var(--bad)':''}">
+        <select name="c${i}" style="width:96px;padding:6px 4px">${Object.entries(LCATS).map(([k,c])=>`<option value="${k}" ${r.cat===k?'selected':''}>${c[0]} ${c[1]}</option>`).join('')}</select></div></div>`).join('')}
+    ${R.some(r=>r.m>1)?'<p class="muted" style="font-size:12.5px">할부는 이번에 낼 금액만 그 회차의 결제 달에 들어가고, 남은 회차는 💳 할부에서 자동으로 챙겨요.</p>':''}
+    <button class="btn block">선택한 내역 가계부에 넣기</button></form>`}
+document.addEventListener('change',e=>{if(e.target.id==='ocrFile')ocrRun(e.target.files)});
+document.addEventListener('paste',e=>{if(!$('#ocrOut')||!$('#sheet').classList.contains('show'))return;const fs=[...(e.clipboardData||{}).items||[]].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile());if(fs.length){e.preventDefault();ocrRun(fs)}});
+
+/* ───────── 양념·상비품 ───────── */
+const PLV=[['🔴','다 씀'],['🟡','조금'],['🟢','넉넉']];
+function pantryFill(name){const p=S.pantry.find(x=>x.name===name);if(p)p.lv=2;else S.pantry.push({id:uid(),name,lv:2})}
+function vPantry(){const P=[...S.pantry].sort((a,b)=>a.lv-b.lv||a.name.localeCompare(b.name));const low=P.filter(p=>p.lv===0);
+  return `<div class="card">
+    <h2>🧂 양념·상비품 <button class="mini" style="margin-left:auto" data-act="pEdit">${ui.pEdit?'완료':'✏️ 편집'}</button></h2>
+    <p class="muted" style="margin:-4px 0 10px">오래 두고 쓰는 건 유통기한 대신 남은 양만 표시해요. 누를 때마다 🟢 넉넉 → 🟡 조금 → 🔴 다 씀, 다 쓰면 장보기에 자동으로 들어가요.</p>
+    ${P.length?`<div>${P.map(p=>`<button class="chip" style="${p.lv===0?'background:var(--tint-red)':p.lv===1?'background:var(--tint-yellow,#FFF3BF)':''}" data-act="${ui.pEdit?'pDel':'pLv'}" data-id="${p.id}">${ui.pEdit?'✕':PLV[p.lv][0]} ${esc(p.name)}${ui.pEdit?'':` <span class="muted" style="font-size:11.5px">${PLV[p.lv][1]}</span>`}</button>`).join('')}</div>`:'<div class="muted">간장, 참기름, 소금 같은 양념을 넣어보세요</div>'}
+    <form data-form="pAdd" class="row" style="margin-top:10px"><input class="grow" type="text" name="name" placeholder="양념 추가 (쉼표로 여러 개)" autocomplete="off"><button class="btn ghost">추가</button></form>
+    ${low.length?`<p class="muted" style="margin:8px 0 0;font-size:12.5px">🛒 다 쓴 ${low.map(p=>esc(p.name)).join(', ')}은(는) 장보기 목록에 있어요</p>`:''}
+  </div>`}
+
+/* ───────── 요리 → 식단 ───────── */
+function recMealSheet(name){const t=today(),h=new Date().getHours(),d=h>=20?addDays(t,1):t,slot=h<10?'l':'d';
+  openSheet(`<h3>📅 ${esc(name)} 식단에 넣기<button data-act="closeSheet">✕</button></h3>
+  <form data-form="recMeal" data-name="${esc(name)}">
+    <div class="field"><label>날짜</label><input type="date" name="d" value="${d}" required></div>
+    <div class="field"><label>언제</label><div class="seg">${MEAL_SLOTS.map(([k,e,l])=>`<label style="flex:1;text-align:center"><input type="radio" name="k" value="${k}" ${k===slot?'checked':''}> ${e} ${l}</label>`).join('')}</div></div>
+    <div id="recMealNow" class="muted" style="margin:-4px 0 10px"></div>
+    <label class="opt-row" style="border:0"><input type="checkbox" name="add" checked><span class="grow">이미 적힌 메뉴가 있으면 뒤에 붙이기<br><span class="muted">끄면 바꿔치기해요</span></span></label>
+    <button class="btn block">식단에 넣기</button></form>`)}
+
+/* ───────── ⑧ 건강: 병원·약 ───────── */
+const MED_TIMES=['아침','점심','저녁','자기 전'];
+const NO_DED=/서플|영양제|비타민|오메가|유산균|프로바이오|홍삼|헬스|피트니스|필라테스|요가|PT|마사지|건강기능/i;
+function medsToday(d=today()){return S.meds.filter(x=>x.start<=d&&(!x.days||d<=addDays(x.start,x.days-1)))}
+function medYear(y){return S.ledger.filter(e=>e.cat==='health'&&e.date.startsWith(y)&&e.amt)}
+const isDed=e=>e.ded!==undefined?e.ded:!NO_DED.test(e.memo||'');
+function vHealth(){
+  const t=today(),Y=t.slice(0,4),ms=medsToday(),log=new Set(S.medlog[t]||[]);
+  const doses=ms.flatMap(x=>x.times.map(tm=>[x,tm])),doneN=doses.filter(([x,tm])=>log.has(x.id+'@'+tm)).length;
+  const ys=medYear(Y),yTot=ys.reduce((a,e)=>a+e.amt,0),dTot=ys.filter(isDed).reduce((a,e)=>a+e.amt,0);
+  const mTot=ys.filter(e=>e.date.startsWith(t.slice(0,7))).reduce((a,e)=>a+e.amt,0);
+  const thr=S.salary?S.salary*0.03:0,ded=Math.max(0,dTot-thr),back=ded*0.15;
+  const cl=[...S.clinic].sort((a,b)=>a.date<b.date?1:-1);
+  const past=S.meds.filter(x=>x.days&&addDays(x.start,x.days-1)<t);
+  return `
+  <div class="hero" style="background:linear-gradient(135deg,#FF8787,#F06595);box-shadow:0 8px 24px rgba(240,101,149,.25)">
+    <div class="lbl">${Y}년 병원·약값 (가계부 💊 의료·건강)</div>
+    <div class="big">${won(yTot)}</div>
+    <div class="msg">${doses.length?(doneN>=doses.length?'오늘 약 다 챙겼어요 👏':`오늘 약 ${doses.length-doneN}번 남았어요 · 챙길 때마다 +3 XP`):'건강하게 지내는 중 💪'}</div>
+    <div class="hero-stats">
+      <div><b>${shortWon(mTot)}</b><span>이번 달</span></div>
+      <div><b>${S.clinic.filter(c=>c.date.startsWith(Y)).length}번</b><span>올해 진료</span></div>
+      <div><b>${doneN}/${doses.length}</b><span>오늘 약</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>💊 오늘 먹을 약 <button class="mini" style="margin-left:auto" data-act="medEdit">＋ 약 추가</button></h2>
+    ${ms.length?ms.map(x=>`<div style="margin-bottom:10px"><div class="row"><button class="grow" style="text-align:left" data-act="medEdit" data-id="${x.id}"><b>${esc(x.name)}</b> <span class="muted" style="font-size:12.5px">${esc(x.memo||'')}${x.days?` · ${dayDiff(x.start,t)+1}/${x.days}일째`:''}</span></button></div>
+      <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${x.times.map(tm=>{const on=log.has(x.id+'@'+tm);return `<button class="habit ${on?'done':''}" style="flex:1;min-width:70px;padding:8px 10px;margin:0" data-act="medTake" data-id="${x.id}" data-tm="${tm}"><span class="check">${on?'✓':''}</span><span class="t" style="font-size:13.5px">${tm}</span></button>`}).join('')}</div></div>`).join('')
+      :'<div class="empty"><b>💊</b>지금 먹는 약이 없어요<br><span style="font-size:12.5px">처방약·영양제를 넣으면 매일 체크할 수 있어요</span></div>'}
+    ${past.length?`<details style="margin-top:6px"><summary class="muted" style="cursor:pointer">다 먹은 약 ${past.length}개</summary>${past.map(x=>`<button class="chip" data-act="medEdit" data-id="${x.id}">${esc(x.name)} · ${x.start.slice(5).replace('-','/')}</button>`).join('')}</details>`:''}
+    <details style="margin-top:8px"><summary class="muted" style="cursor:pointer">🔔 먹을 시간에 알림 받기</summary>
+      <p style="font-size:13.5px;line-height:1.7">아이폰 <b>단축어</b> → <b>자동화</b> → <b>＋</b> → <b>특정 시간</b>(예: 아침 8시, 저녁 7시 · 즉시 실행) → 동작 <b>알림 보기</b>(예: "약 먹을 시간!") 다음에 <b>URL 열기</b>로 아래 주소를 넣으면 알림이 오고 바로 약 체크 화면이 열려요. 아침 요약에도 오늘 약이 나와요.
+      <input type="text" readonly value="${esc(location.origin+location.pathname+'#meds')}" onclick="this.select()" style="margin-top:6px"></p></details>
+  </div>
+  <div class="card">
+    <h2>🏥 진료 기록 <button class="mini" style="margin-left:auto" data-act="clinicEdit">＋ 기록</button></h2>
+    ${cl.length?`<div class="list">${cl.slice(0,ui.clAll?999:8).map(c=>`<button class="item" style="width:100%;text-align:left" data-act="clinicEdit" data-id="${c.id}">
+      <div class="logo" style="background:#FA525222;font-size:19px">${{병원:'🏥',약국:'💊',치과:'🦷',한의원:'🌿',검진:'🩺'}[c.kind]||'📋'}</div>
+      <div class="grow"><div class="t">${esc(c.place)}</div><div class="s">${md(c.date)}${c.memo?' · '+esc(c.memo):''}</div></div>
+      ${c.cost?`<div class="price">${won(c.cost)}</div>`:''}</button>`).join('')}</div>${cl.length>8&&!ui.clAll?'<button class="btn sm ghost block" style="margin-top:8px" data-act="clAll">전체 보기</button>':''}`
+      :'<div class="empty"><b>🏥</b>언제 어디서 진료받았는지 적어두면<br>다음 진료 때 증상·처방을 바로 볼 수 있어요</div>'}
+  </div>
+  <div class="card">
+    <h2>🧾 연말정산 의료비</h2>
+    <div class="row" style="font-size:14px;margin-bottom:6px"><span class="grow">공제 대상으로 보이는 의료비</span><b>${won(dTot)}</b></div>
+    ${S.salary?`<div class="row" style="font-size:14px;margin-bottom:6px"><span class="grow">총급여의 3% (이만큼은 공제 안 돼요)</span><span>${won(thr)}</span></div>
+      <div class="row" style="font-size:15px;margin:8px 0"><span class="grow"><b>돌려받을 세금 (추정)</b></span><b style="color:var(--ok)">약 ${won(Math.round(back/10)*10)}</b></div>
+      ${ded<=0?`<p class="muted" style="margin:0 0 8px;font-size:12.5px">아직 ${won(thr-dTot)} 더 써야 공제가 시작돼요. 가족 의료비를 한 사람에게 몰아주면 유리할 수 있어요.</p>`:''}`:''}
+    <form data-form="salary" class="row" style="margin-top:6px"><input class="grow" type="number" inputmode="numeric" name="salary" value="${S.salary||''}" placeholder="올해 총급여 (세전 연봉)"><button class="btn ghost">계산</button></form>
+    <details style="margin-top:10px"><summary class="muted" style="cursor:pointer">올해 내역 ${ys.length}건 · 공제 안 되는 건 눌러서 빼기</summary>
+      <div class="list" style="margin-top:6px">${ys.sort((a,b)=>a.date<b.date?1:-1).map(e=>`<button class="item" style="width:100%;text-align:left;${isDed(e)?'':'opacity:.5'}" data-act="dedTog" data-id="${e.id}">
+        <div class="grow"><div class="t">${esc(e.memo||'의료·건강')}</div><div class="s">${md(e.date)} · ${isDed(e)?'✅ 공제 대상':'➖ 제외 (영양제·운동 등)'}</div></div><div class="price">${won(e.amt)}</div></button>`).join('')||'<div class="muted">없어요</div>'}</div></details>
+    <p class="muted" style="font-size:12px;margin:10px 0 0">본인 의료비 기준 대략 계산이에요. 실손보험으로 돌려받은 돈은 빼야 하고, 정확한 금액은 홈택스 연말정산 간소화 자료로 확인하세요.</p>
+  </div>`}
+function medSheet(id){const x=S.meds.find(m=>m.id===id)||{name:'',times:['아침','저녁'],start:today(),days:'',memo:''};
+  openSheet(`<h3>${id?'약 수정':'약 추가'}<button data-act="closeSheet">✕</button></h3>
+  <form data-form="med" data-id="${id||''}">
+    <div class="field"><label>약 이름</label><input type="text" name="name" value="${esc(x.name)}" placeholder="예: 감기약, 유산균" required></div>
+    <div class="field"><label>먹는 시간</label><div class="row" style="flex-wrap:wrap;gap:6px">${MED_TIMES.map(tm=>`<label class="chip" style="cursor:pointer"><input type="checkbox" name="times" value="${tm}" ${x.times.includes(tm)?'checked':''}> ${tm}</label>`).join('')}</div></div>
+    <div class="row field"><div class="grow"><label>시작일</label><input type="date" name="start" value="${x.start}" required></div>
+      <div style="width:110px"><label>며칠치</label><input type="number" inputmode="numeric" name="days" value="${x.days||''}" placeholder="계속"></div></div>
+    <div class="field"><label>메모</label><input type="text" name="memo" value="${esc(x.memo||'')}" placeholder="예: 식후 30분, 바른내과 처방"></div>
+    <div class="stack"><button class="btn block">저장</button>${id?`<button type="button" class="btn block ghost" data-act="medDel" data-id="${id}">🗑️ 삭제</button>`:''}</div>
+  </form>`)}
+function clinicSheet(id){const c=S.clinic.find(x=>x.id===id)||{date:today(),place:'',kind:'병원',memo:'',cost:''};
+  openSheet(`<h3>${id?'진료 기록 수정':'진료 기록'}<button data-act="closeSheet">✕</button></h3>
+  <form data-form="clinic" data-id="${id||''}">
+    <div class="row field"><div class="grow"><label>날짜</label><input type="date" name="date" value="${c.date}" required></div>
+      <div style="width:110px"><label>종류</label><select name="kind">${['병원','약국','치과','한의원','검진','기타'].map(k=>`<option ${c.kind===k?'selected':''}>${k}</option>`).join('')}</select></div></div>
+    <div class="field"><label>어디서</label><input type="text" name="place" value="${esc(c.place)}" placeholder="예: 서면 바른내과" required></div>
+    <div class="field"><label>증상·진단·처방</label><textarea name="memo" rows="3" placeholder="예: 목감기, 항생제 3일치">${esc(c.memo||'')}</textarea></div>
+    <div class="field"><label>낸 돈</label><input type="number" inputmode="numeric" name="cost" value="${c.cost||''}" placeholder="0"></div>
+    ${id?'':'<label class="opt-row" style="border:0"><input type="checkbox" name="toLedger" checked><span class="grow">가계부에도 기록<br><span class="muted">카드 문자로 이미 들어왔다면 끄세요</span></span></label>'}
+    <div class="stack"><button class="btn block">저장</button>${id?`<button type="button" class="btn block ghost" data-act="clinicDel" data-id="${id}">🗑️ 삭제</button>`:''}</div>
+  </form>`)}
+
+const ACT2={
+  instEdit:el=>instSheet(el.dataset.id),
+  instDel:el=>{if(!confirm('이 할부를 목록에서 지울까요? 이미 기록된 가계부 내역은 남아요.'))return;S.inst=S.inst.filter(g=>g.id!==el.dataset.id);save();closeSheet();render();toast('지웠어요')},
+  ocrOpen:()=>ocrSheet(),
+  pLv:el=>{const p=S.pantry.find(x=>x.id===el.dataset.id);if(!p)return;p.lv=(p.lv+2)%3;
+    if(p.lv===0){if(!S.shop.some(i=>i.name===p.name&&!i.done)){addShop([p.name]);return}}save();render();if(p.lv===1)toast(`🟡 ${p.name} 조금 남았어요`)},
+  pDel:el=>{S.pantry=S.pantry.filter(x=>x.id!==el.dataset.id);save();render()},
+  pEdit:()=>{ui.pEdit=!ui.pEdit;render()},
+  recMeal:el=>recMealSheet(el.dataset.name),
+  medEdit:el=>medSheet(el.dataset.id),
+  medDel:el=>{if(!confirm('이 약을 지울까요?'))return;S.meds=S.meds.filter(x=>x.id!==el.dataset.id);save();closeSheet();render()},
+  medTake:el=>{const t=today(),k=el.dataset.id+'@'+el.dataset.tm,a=S.medlog[t]=S.medlog[t]||[];const i=a.indexOf(k);
+    if(i>=0){a.splice(i,1);save();render()}else{a.push(k);save();render();gain('💊 잘 챙겼어요! +3 XP')}},
+  clinicEdit:el=>clinicSheet(el.dataset.id),
+  clinicDel:el=>{const c=S.clinic.find(x=>x.id===el.dataset.id);if(!c||!confirm('이 진료 기록을 지울까요?'))return;
+    if(c.lid&&confirm('가계부에 같이 적힌 내역도 지울까요?'))S.ledger=S.ledger.filter(e=>e.id!==c.lid);
+    S.clinic=S.clinic.filter(x=>x.id!==c.id);save();closeSheet();render()},
+  clAll:()=>{ui.clAll=1;render()},
+  dedTog:el=>{const e=S.ledger.find(x=>x.id===el.dataset.id);if(!e)return;e.ded=!isDed(e);save();render();const dt=[...document.querySelectorAll('#view details')].at(-1);if(dt)dt.open=true},
+};
+const FORMS2={
+  inst:(f,d)=>{const id=f.dataset.id,v={name:d.get('name').trim(),amt:Math.abs(Number(d.get('amt'))||0),m:Math.max(2,Math.min(60,Number(d.get('m'))||2)),orig:d.get('orig'),cat:d.get('cat')};
+    if(!v.name||!v.amt)return;if(id)Object.assign(S.inst.find(g=>g.id===id),v);else S.inst.push({id:uid(),...v});
+    const n=autoInst();save();closeSheet();render();toast(id?'수정했어요':`💳 할부를 추가했어요${n?` · 지난 ${n}회 기록`:''}`)},
+  ocrSave:(f,d)=>{let n=0,skip=0;OCR.rows.forEach((r,i)=>{if(!d.get('on'+i))return;const amt=Number(d.get('a'+i))||0,date=d.get('d'+i),name=String(d.get('nm'+i)||'').trim()||'카드 결제';if(!amt||!date)return;
+      if(addStmt({date,amt,cat:d.get('c'+i),name,n:r.n,m:r.m,src:'ocr:'+date+':'+amt+':'+name+':'+r.n}))n++;else skip++});
+    autoInst();save();closeSheet();S.tab='ledger';render();toast(n?`💳 ${n}건 넣었어요${skip?` · 이미 있는 ${skip}건 건너뜀`:''}`:'넣은 내역이 없어요')},
+  pAdd:(f,d)=>{const ns=String(d.get('name')).split(/[,，、\n]/).map(x=>x.trim()).filter(Boolean);for(const n of ns)pantryFill(n);save();render();if(ns.length)toast(`🧂 ${ns.length}개 넣었어요`)},
+  recMeal:(f,d)=>{const day=d.get('d'),k=d.get('k')||'d',name=f.dataset.name;const m=S.meals[day]=S.meals[day]||{b:'',l:'',d:'',prep:'',done:{}};
+    const cur=(m[k]||'').trim();m[k]=d.get('add')&&cur&&!/^(자유식|—)$/.test(cur)?cur+' + '+name:name;save();closeSheet();render();
+    toast(`📅 ${md(day)} ${MEAL_SLOTS.find(s=>s[0]===k)[2]}에 넣었어요`)},
+  med:(f,d)=>{const id=f.dataset.id,v={name:d.get('name').trim(),times:d.getAll('times'),start:d.get('start'),days:Number(d.get('days'))||0,memo:d.get('memo').trim()};
+    if(!v.name)return;if(!v.times.length)v.times=['아침'];if(id)Object.assign(S.meds.find(x=>x.id===id),v);else S.meds.push({id:uid(),...v});save();closeSheet();render();toast(id?'수정했어요':'💊 약을 추가했어요')},
+  clinic:(f,d)=>{const id=f.dataset.id,v={date:d.get('date'),kind:d.get('kind'),place:d.get('place').trim(),memo:d.get('memo').trim(),cost:Math.abs(Number(d.get('cost'))||0)};if(!v.place)return;
+    if(id){const c=S.clinic.find(x=>x.id===id);Object.assign(c,v);const e=c.lid&&S.ledger.find(x=>x.id===c.lid);if(e){e.date=v.date;e.amt=v.cost;e.memo=v.place}}
+    else{const c={id:uid(),...v};if(v.cost&&d.get('toLedger')){c.lid='cl-'+c.id;S.ledger.push({id:c.lid,date:v.date,amt:v.cost,cat:'health',memo:v.place})}S.clinic.push(c)}
+    save();closeSheet();render();toast(id?'수정했어요':'🏥 기록했어요')},
+  salary:(f,d)=>{S.salary=Math.max(0,Number(d.get('salary'))||0);save();render()},
+};
+const VIEWS={nospend:vNospend,ledger:vLedger,meal:vMeal,subs:vSubs,shop:vShop,fridge:vFridge,health:vHealth,pet:vPet};
+Object.assign(ACT,ACT2);Object.assign(FORMS,FORMS2);
 function handleHash(){
   if(location.hash==='#summary'){history.replaceState(null,'',location.pathname+location.search);summarySheet();return}
   if(location.hash.startsWith('#shop=')){const c=location.hash.slice(6).replace(/[^a-z0-9]/gi,'');history.replaceState(null,'',location.pathname+location.search);
     if(c.length>=12){S.shopShare=c;S.tab='shop';save();render();toast('👨‍👩‍👧 가족 장보기 목록에 연결했어요');if(CL.sb)shopSync()}return}
+  if(location.hash==='#meds'){history.replaceState(null,'',location.pathname+location.search);S.tab='health';save();render();return}
+  if(location.hash.startsWith('#budget=')){const b=parseInt(location.hash.slice(8),10);history.replaceState(null,'',location.pathname+location.search);
+    if(b>0){S.budget=b;S.tab='ledger';save();render();toast(`🎯 한 달 예산 ${won(b)}으로 정했어요`)}return}
   if(location.hash.startsWith('#ledger=')){let arr=[];try{arr=JSON.parse(decodeURIComponent(location.hash.slice(8)))}catch(_){}
     history.replaceState(null,'',location.pathname+location.search);let n=0,dup=0;const have=new Set(S.ledger.map(e=>e.src).filter(Boolean));
     for(const a of Array.isArray(arr)?arr:[]){const [date,amt,cat,memo]=a;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!(+amt))continue;
-      const src='stmt:'+date+':'+amt+':'+memo;
-      if(have.has(src)||S.ledger.some(x=>!x.auto&&x.date===date&&x.amt===+amt)){dup++;continue}
-      const au=S.ledger.findIndex(x=>x.auto&&x.amt===+amt&&Math.abs(dayDiff(x.date,date))<=3);if(au>=0)S.ledger.splice(au,1);
-      S.ledger.push({id:uid(),date,amt:+amt,cat:LCATS[cat]?cat:'etc',memo:String(memo||'').slice(0,60),src});have.add(src);n++;
-      if(S.nospend.days[date]&&S.nospend.days[date].t==='ok')delete S.nospend.days[date]}
+      const mm=String(memo||'').match(INST_RE),src='stmt:'+date+':'+amt+':'+memo;if(have.has(src)){dup++;continue}
+      if(addStmt({date,amt:+amt,cat,name:String(memo||'').replace(INST_RE,'').trim(),n:mm?+mm[1]:0,m:mm?+mm[2]:0,src})){n++;have.add(src)}else dup++}
     S.tab='ledger';save();render();toast(n?`💳 ${n}건 넣었어요${dup?` · 이미 있는 ${dup}건 건너뜀`:''}`:dup?'이미 다 들어 있어요':'내역을 읽지 못했어요');return}
   if(location.hash.startsWith('#fridge=')){let arr=[];try{arr=JSON.parse(decodeURIComponent(location.hash.slice(8)))}catch(_){}
     history.replaceState(null,'',location.pathname+location.search);const t=today();let n=0,dup=0,up=0;
     for(const a of Array.isArray(arr)?arr:[]){const [name,place,days]=a;if(!name)continue;
       const iso=/^\d{4}-\d{2}-\d{2}$/.test(days),ex=S.fridge.find(x=>x.name===name);
+      if(isSeason(name)){pantryFill(name);n++;continue}
       if(ex){if(iso){ex.exp=days;if(['냉장','냉동','실온'].includes(place))ex.place=place;up++}else dup++;continue}
       S.fridge.push({id:uid(),name:String(name).slice(0,40),place:['냉장','냉동','실온'].includes(place)?place:'냉장',exp:iso?days:+days?addDays(t,+days):'',added:t});n++}
     S.tab='fridge';save();render();toast(n||up?[n?`🧊 재료 ${n}개 넣었어요`:'',up?`📅 ${up}개 유통기한 고쳤어요`:'',dup?`이미 있는 ${dup}개 건너뜀`:''].filter(Boolean).join(' · '):dup?'이미 다 들어 있어요':'재료 정보를 읽지 못했어요');return}
@@ -1733,7 +2039,7 @@ function handleHash(){
   toast(r.n?`📩 카드 문자 ${r.n}건 자동 기록!`:r.dup?'이미 기록된 문자예요':'결제 문자를 읽지 못했어요');
 }
 window.addEventListener('hashchange',handleHash);
-applyTheme();S.visits[today()]=1;autoFixed();localStorage.setItem(KEY,JSON.stringify(S));
+applyTheme();S.visits[today()]=1;autoFixed();autoInst();localStorage.setItem(KEY,JSON.stringify(S));
 render();checkBadges();
 const bootHash=location.hash;handleHash();cloudInit();
 if(!bootHash&&S.morning!==false&&S.lastSummary!==today()&&new Date().getHours()>=5){S.lastSummary=today();localStorage.setItem(KEY,JSON.stringify(S));setTimeout(()=>{if(!$('#sheet').classList.contains('show'))summarySheet()},700)}
