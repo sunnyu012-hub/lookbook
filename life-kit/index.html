@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>살림 키트</title>
 <meta name="description" content="무지출 달력 · 구독 정리함 · 장보기 메모 · 냉장고 파먹기 · 습관 다마고치를 한곳에">
-<meta name="theme-color" content="#FFF6EC">
+<meta name="theme-color" content="#EDF5FB">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="살림 키트">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='18' rx='13' ry='12' fill='%23FFD43B'/%3E%3Ccircle cx='11.5' cy='16' r='2' fill='%23333'/%3E%3Ccircle cx='20.5' cy='16' r='2' fill='%23333'/%3E%3Cpath d='M13 21q3 3 6 0' stroke='%23333' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Jua&display=swap">
 <style>
 :root{
   --bg:#FFF6EC; --card:#fff; --ink:#2B2622; --sub:#8A7F76; --line:#F1E6DA;
@@ -65,8 +67,8 @@ input:focus,select:focus{border-color:var(--pri)}
 .tabs button.on span{filter:none;opacity:1;transform:translateY(-2px) scale(1.08)}
 
 /* hero */
-.hero{background:linear-gradient(135deg,#FF8A65,#FF6F91);color:#fff;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px rgba(255,111,145,.25)}
-.hero.blue{background:linear-gradient(135deg,#5C7CFA,#845EF7);box-shadow:0 8px 24px rgba(92,124,250,.25)}
+.hero{background:linear-gradient(180deg,#EA6A42,#C9431E);color:#fff;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px rgba(255,111,145,.25)}
+.hero.blue{background:linear-gradient(180deg,#4A97E6,#2F6FB3);box-shadow:0 8px 24px rgba(92,124,250,.25)}
 .hero .lbl{font-size:13px;opacity:.9;font-weight:600}
 .hero .big{font-size:34px;font-weight:900;letter-spacing:-.02em;line-height:1.15}
 .hero .big small{font-size:16px;font-weight:700}
@@ -165,7 +167,7 @@ input:focus,select:focus{border-color:var(--pri)}
 .meal-row .check{width:24px;height:24px}
 .meal-day.is-today{outline:2px solid #40916C}
 .mg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.mg-card{aspect-ratio:1;border-radius:14px;background:linear-gradient(135deg,#FFB088,#FF6F91);font-size:30px;color:#fff}
+.mg-card{aspect-ratio:1;border-radius:14px;background:linear-gradient(180deg,#EA6A42,#C9431E);font-size:30px;color:#fff}
 .mg-card.up{background:var(--soft)}
 .mg-card.ok{background:var(--ok-soft)}
 .sum-sec{padding:10px 0;border-top:1px solid var(--line);font-size:14.5px;display:flex;flex-direction:column;gap:3px}
@@ -204,6 +206,120 @@ input:focus,select:focus{border-color:var(--pri)}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;transition:.25s;z-index:40;white-space:nowrap;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .confetti{font-size:56px;text-align:center;animation:jump .7s ease}
+/* ═════ 테마: 우리집 단면도 ═════ */
+:root{--bg:#EDF5FB;--card:#fff;--ink:#1F3550;--sub:#6B7F93;--line:#E1EAF2;--pri:#E4572E;--pri-soft:#FDE4DA;--ok:#2FA36B;--ok-soft:#DCF2E6;--chip:#E9F1F8;--soft:#F3F8FC;--field:#FAFCFE;--track:#E4EDF4;--bar:rgba(255,255,255,.97);--tint-blue:#E6F0FD;--r:20px;--shadow:0 1px 0 rgba(31,53,80,.05),0 6px 16px rgba(31,53,80,.06);--hd:"Jua","IBM Plex Sans KR",sans-serif}
+html,body{font-family:"IBM Plex Sans KR","Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif}
+.hdr h1,.card h2,.sheet h3,.hero .big,.pet-name,.cal-head b,.mini-stat b{font-family:var(--hd);font-weight:400;letter-spacing:0}
+.hdr h1{font-size:25px}.card h2{font-size:17px}
+.hdr h1 small{font-family:"IBM Plex Sans KR",sans-serif;font-weight:500}
+.hero,.hero.blue{box-shadow:0 8px 20px rgba(31,53,80,.16)!important}
+.hero .big{font-size:36px}
+.btn{border-radius:14px}
+.chip.on{background:var(--ink)}
+.seg button.on{color:var(--pri)}
+.tabs{border-top:0;box-shadow:0 -4px 16px rgba(31,53,80,.06)}
+.tabs button{gap:3px;color:#9AAABB}
+.tabs button span{filter:none;opacity:1;width:34px;height:28px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.tabs button span svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--pri)}
+.tabs button.on span{background:var(--pri-soft);transform:none}
+.hdr-pet{font-family:var(--hd);font-weight:400;color:var(--ink)}
+.pet-stage{background:linear-gradient(#BFE3F8,#E7F4FC 70%)}
+.pet-stage::after{background:var(--ground,#7CC48A)}
+
+/* 장면 */
+.scene{position:relative;margin:0 -16px 14px;height:min(118vw,560px);overflow:hidden;background:linear-gradient(#7EC6F0,#C9E8FA 62%);transition:background 1s}
+.scene.morning{background:linear-gradient(#9AD3F2,#FCE9D2 70%)}
+.scene.evening{background:linear-gradient(#F59E7A,#FBD3A6 66%)}
+.scene.dusk{background:linear-gradient(#5B6BA8,#E9A6A0 70%)}
+.scene.night{background:linear-gradient(#0E1D36,#29426B 70%)}
+.greet{position:absolute;left:20px;top:14px;z-index:4;color:var(--ink)}
+.greet b{display:block;font-family:var(--hd);font-weight:400;font-size:26px;line-height:1.2}
+.greet span{font-size:13px;font-weight:600;opacity:.8}
+.scene.night .greet,.scene.dusk .greet{color:#fff}
+.orb{position:absolute;right:9%;top:6%;width:13vw;max-width:62px;aspect-ratio:1;border-radius:50%;background:#FFD43B;box-shadow:0 0 0 10px rgba(255,212,59,.25)}
+.scene.evening .orb{background:#FF8A4C;top:14%;box-shadow:0 0 0 10px rgba(255,138,76,.25)}
+.scene.dusk .orb,.scene.night .orb{background:#FFF3C4;box-shadow:inset -12px -4px 0 #E6D9A8,0 0 24px rgba(255,243,196,.5)}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.cloud{position:absolute;height:18px;border-radius:20px;background:rgba(255,255,255,.85);animation:drift 38s linear infinite}
+.cloud::before{content:"";position:absolute;left:22%;top:-11px;width:44%;height:26px;border-radius:50%;background:inherit}
+.cloud.c1{width:74px;top:16%;left:-20%}.cloud.c2{width:54px;top:9%;left:-30%;animation-duration:52s;animation-delay:-20s}
+.scene.night .cloud{opacity:.15}
+@keyframes drift{to{transform:translateX(calc(100vw + 160px))}}
+.roof{position:absolute;z-index:1;background:#E4572E;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.roof::after{content:"";position:absolute;inset:0;background:#C9431E;clip-path:polygon(50% 0,100% 100%,92% 100%,50% 12%)}
+.chimney{position:absolute;width:7%;height:9%;background:#B23A1A;border-radius:3px 3px 0 0;z-index:0}
+.room{position:absolute;z-index:2;border:5px solid #F7EFE4;background:#FFF;overflow:visible;padding:0;transition:filter .2s}
+.room:active{filter:brightness(.95)}
+.r-bed{background:#FCE3E8;border-right-width:3px;border-bottom-width:3px}
+.r-wash{background:#E4F1FB;border-left-width:3px;border-bottom-width:3px}
+.r-kit{background:#E6F5EC;border-right-width:3px;border-top-width:3px}
+.r-liv{background:#FFF4D6;border-left-width:3px;border-top-width:3px}
+.scene.night .room::before{content:"";position:absolute;inset:0;background:rgba(255,196,110,.16);pointer-events:none}
+.art{position:absolute;left:0;right:0;bottom:0;width:100%;height:82%}
+.rtag{position:absolute;left:6px;top:6px;z-index:3;display:inline-flex;gap:5px;align-items:center;background:#fff;border-radius:999px;padding:4px 9px;font-size:11.5px;font-weight:700;color:var(--ink);box-shadow:0 2px 6px rgba(31,53,80,.12);white-space:nowrap;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis}
+.rtag b{font-weight:700;color:var(--sub)}.rtag b.hot{color:var(--pri)}
+.ladder{position:absolute;z-index:2;width:4.4%;background:repeating-linear-gradient(#C9A27E 0 3px,transparent 3px 14px);border-left:3px solid #A9825E;border-right:3px solid #A9825E;opacity:.9;pointer-events:none}
+.ground{position:absolute;left:0;right:0;bottom:0;height:11%;background:#7CC48A;z-index:0}
+.scene.night .ground{background:#2F5B45}
+.washing .drum{animation:spin .9s linear infinite;transform-origin:42px 59px}
+.washing .sock{animation:swing 1.4s ease-in-out infinite;transform-origin:top center;transform-box:fill-box}
+.washing .sock.s2{animation-delay:-.6s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes swing{50%{transform:rotate(9deg)}}
+.steam{opacity:0}
+.cooking .steam{animation:steam 1.8s ease-out infinite}
+.cooking .pan{animation:pan .5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes steam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes pan{50%{transform:translateY(-2px) rotate(-3deg)}}
+
+/* 몽글이 */
+.mong{position:absolute;z-index:5;width:15%;max-width:74px;aspect-ratio:1;transform:translate(-50%,-92%);transition-property:left,top;transition-timing-function:linear;cursor:pointer}
+.mbody{width:100%;height:100%;transform:scaleX(var(--dir,1))}
+.mbody svg{width:100%;height:100%;display:block;transform-origin:50% 90%;animation:idle 2.6s ease-in-out infinite}
+.mong.walk .mbody svg{animation:waddle .42s ease-in-out infinite}
+.mong.climb .mbody svg{animation:climb .5s ease-in-out infinite}
+.mong.egg.walk .mbody svg{animation:roll .6s linear infinite}
+@keyframes waddle{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-12%) rotate(6deg)}}
+@keyframes climb{0%,100%{transform:translateX(-5%) rotate(-4deg)}50%{transform:translateX(5%) rotate(4deg)}}
+@keyframes roll{to{transform:rotate(360deg)}}
+.mong.act-sleep .mbody svg{animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:rotate(-14deg) scale(1.04,.92)}50%{transform:rotate(-14deg) scale(1.08,.86)}}
+.mong.act-cook .mbody svg{animation:hop .5s ease-in-out infinite}
+.mong.act-wash .mbody svg,.mong.act-look .mbody svg{animation:sway 1.6s ease-in-out infinite}
+.mong.act-stretch .mbody svg{animation:stretch 2s ease-in-out infinite}
+.mong.act-sofa .mbody svg{animation:idle 3.4s ease-in-out infinite}
+.mong.act-hang .mbody svg,.mong.act-pill .mbody svg,.mong.act-fridge .mbody svg{animation:hop 1.4s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8%)}}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes stretch{0%,100%{transform:scale(1,1)}40%{transform:scale(.9,1.14)}}
+.mong.poke .mbody svg{animation:jump .55s ease!important}
+.zz{display:none;position:absolute;right:-6%;top:-10%;font-style:normal;font-family:var(--hd);color:#fff;font-size:15px;line-height:.9;text-shadow:0 1px 3px rgba(0,0,0,.3);animation:zz 2.4s ease-in-out infinite}
+.mong.act-sleep .zz{display:block}
+.scene:not(.night) .mong.act-sleep .zz{color:var(--ink);text-shadow:none}
+@keyframes zz{0%{opacity:0;transform:translateY(6px)}50%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+.bub{position:absolute;left:50%;bottom:96%;transform:translate(var(--bx,-50%),6px) scale(.9);background:#fff;color:var(--ink);border-radius:14px;padding:6px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(31,53,80,.18);opacity:0;pointer-events:none;transition:.25s}
+.bub::after{content:"";position:absolute;left:var(--ax,50%);top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.bub.on{opacity:1;transform:translate(var(--bx,-50%),0) scale(1)}
+
+/* 홈 하단 */
+.todo h2{margin-bottom:4px}
+.todo-it{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line);font-size:14.5px}
+.todo-it:nth-of-type(1){border-top:0}
+.todo-it i{width:9px;height:9px;border-radius:50%;flex:none}
+.todo-it b{font-size:13.5px;white-space:nowrap}
+.mini-stat{flex:1;display:flex;flex-direction:column;gap:2px;padding:13px 12px;min-width:0}
+.mini-stat span{font-size:12px;font-weight:600;color:var(--sub)}
+.mini-stat b{font-size:20px;color:var(--ink);line-height:1.2}
+.mini-stat small{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+[data-theme=dark]{--bg:#0F1A2A;--card:#18263A;--ink:#EAF1F8;--sub:#93A6BA;--line:#24374F;--chip:#22344B;--soft:#1C2C42;--field:#132034;--track:#24374F;--bar:rgba(24,38,58,.97);--pri-soft:#4A2A22}
+[data-theme=dark] .room{border-color:#3A4A5E}
+[data-theme=dark] .rtag{background:#fff;color:#1F3550}
+[data-theme=dark] .greet{color:#fff}
+[data-theme=dark] .pet-stage{background:linear-gradient(#1B2E4A,#243C5C 70%)}
+@media (prefers-reduced-motion:reduce){.mong *,.cloud,.star,.scene *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -465,14 +581,16 @@ function petSVG(stage,m,wear={}){
     happy:'<circle cx="80" cy="106" r="7.5" fill="#3A2E28"/><circle cx="120" cy="106" r="7.5" fill="#3A2E28"/><circle cx="82.5" cy="103" r="2.6" fill="#fff"/><circle cx="122.5" cy="103" r="2.6" fill="#fff"/>',
     normal:'<circle cx="80" cy="107" r="6.5" fill="#3A2E28"/><circle cx="120" cy="107" r="6.5" fill="#3A2E28"/><circle cx="82" cy="104.5" r="2" fill="#fff"/><circle cx="122" cy="104.5" r="2" fill="#fff"/>',
     hungry:'<circle cx="80" cy="108" r="6.5" fill="#3A2E28"/><circle cx="120" cy="108" r="6.5" fill="#3A2E28"/><circle cx="82" cy="105.5" r="2" fill="#fff"/><circle cx="122" cy="105.5" r="2" fill="#fff"/><path d="M70 95l14 4M130 95l-14 4" stroke="#3A2E28" stroke-width="3.5" stroke-linecap="round"/>',
-    sad:'<path d="M71 104q9 8 18 0M111 104q9 8 18 0" stroke="#3A2E28" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M128 112q4 8 0 13q-4-5 0-13z" fill="#74C0FC"/>'
+    sad:'<path d="M71 104q9 8 18 0M111 104q9 8 18 0" stroke="#3A2E28" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M128 112q4 8 0 13q-4-5 0-13z" fill="#74C0FC"/>',
+    sleep:'<path d="M70 106q10 7 20 0M110 106q10 7 20 0" stroke="#3A2E28" stroke-width="4.5" fill="none" stroke-linecap="round"/>'
   }[m];
   const mouth={
     joy:'<path d="M86 124q14 20 28 0z" fill="#E8590C" stroke="#3A2E28" stroke-width="3.5" stroke-linejoin="round"/>',
     happy:'<path d="M88 124q12 12 24 0" stroke="#3A2E28" stroke-width="4" fill="none" stroke-linecap="round"/>',
     normal:'<path d="M92 126q8 6 16 0" stroke="#3A2E28" stroke-width="4" fill="none" stroke-linecap="round"/>',
     hungry:'<ellipse cx="100" cy="128" rx="5.5" ry="6.5" fill="#3A2E28"/>',
-    sad:'<path d="M89 132q11-10 22 0" stroke="#3A2E28" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    sad:'<path d="M89 132q11-10 22 0" stroke="#3A2E28" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    sleep:'<ellipse cx="100" cy="127" rx="4" ry="3.5" fill="#3A2E28"/>'
   }[m];
   const acc=[
     '',
@@ -494,16 +612,17 @@ function petSVG(stage,m,wear={}){
 }
 
 /* ───────── 탭 ───────── */
+const TAB_ICON={home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',money:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 9l2 6 1.5-4 1.5 4 2-6M8 12h8"/>',kitchen:'<path d="M4 11h13v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 13h3"/><path d="M8 7q-1-2 0-4M12 7q-1-2 0-4"/>',chores:'<path d="M14 3l-4 9"/><path d="M6 12h8l2 9H4z"/><path d="M8 16v5M12 16v5"/>',health:'<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-40 12 12)"/><path d="M9.5 9.2l5.3 5.6"/>',pet:'<path d="M12 4c5 0 7.5 4 7.5 8.5 0 4-3.3 7-7.5 7s-7.5-3-7.5-7C4.5 8 7 4 12 4z"/><circle cx="9.5" cy="12" r=".6" fill="currentColor"/><circle cx="14.5" cy="12" r=".6" fill="currentColor"/>'};
 function render(){
   if(!VINFO[S.tab])S.tab='home';
   const g=groupOf(S.tab),V=VINFO[S.tab];ui.lastIn=ui.lastIn||{};ui.lastIn[g[0]]=S.tab;
   $('#title').innerHTML=`${V[2]}<small>${V[3]}</small>`;
-  $('#tabs').innerHTML=GROUPS.map(x=>`<button class="${x===g?'on':''}" data-act="gtab" data-g="${x[0]}"><span>${x[1]}</span>${x[2]}</button>`).join('');
+  $('#tabs').innerHTML=GROUPS.map(x=>`<button class="${x===g?'on':''}" data-act="gtab" data-g="${x[0]}"><span><svg viewBox="0 0 24 24">${TAB_ICON[x[0]]||''}</svg></span>${x[2]}</button>`).join('');
   const subnav=g[3].length>1?`<div class="seg subnav">${g[3].map(v=>`<button class="${v===S.tab?'on':''}" data-act="tab" data-tab="${v}">${VINFO[v][0]} ${VINFO[v][1]}</button>`).join('')}</div>`:'';
   const lv=levelOf(totalXP());
   $('#hdrPet').textContent=`${STAGES[stageOf(lv)][1]} Lv.${lv}`;
   $('#hdrPet').style.display=S.tab==='pet'?'none':'';
-  $('#view').innerHTML=cloudBanner()+subnav+VIEWS[S.tab]();paintCloud();
+  $('#view').innerHTML=cloudBanner()+subnav+VIEWS[S.tab]();paintCloud();if(S.tab==='home')mongMount();else clearTimeout(MONG.timer);
   const gb=$('#hdrCal');gb.style.display=S.gcal.connected&&!gcOk()?'':'none';
   if(S.tab==='nospend'&&gcOk()&&S.gcal.show&&!GC.events[ui.month])gcFetchMonth(ui.month);
 }
@@ -829,7 +948,7 @@ function vLedger(){
   let msg=B?(left>=0?(isCur?`남은 ${daysLeft}일 동안 하루 <b>${won(left/daysLeft)}</b>씩 쓸 수 있어요`:`예산보다 ${won(left)} 덜 썼어요 👏`):`예산을 <b>${won(-left)}</b> 넘었어요 😱`):'예산을 정하면 하루에 얼마 써도 되는지 알려드려요';
   const groups={};for(const e of ents)(groups[e.date]=groups[e.date]||[]).push(e);
   return `
-  <div class="hero" style="background:linear-gradient(135deg,#20C997,#12B886);box-shadow:0 8px 24px rgba(18,184,134,.25)">
+  <div class="hero" style="background:linear-gradient(180deg,#2B4A70,#1F3550);box-shadow:0 8px 24px rgba(18,184,134,.25)">
     <div class="lbl">${m}월 지출${B?` · 예산 ${won(B)}`:''}</div>
     <div class="big">${won(total)}</div>
     ${B?`<div style="height:8px;background:rgba(255,255,255,.3);border-radius:9px;margin:8px 0 2px"><div style="height:100%;width:${Math.min(100,total/B*100)}%;background:${left<0?'#FFE066':'#fff'};border-radius:9px"></div></div>`:''}
@@ -926,7 +1045,7 @@ function vMeal(){
   const info=S.mealInfo||{memo:'',checks:[]};
   const doneTodayN=tm?MEAL_SLOTS.filter(([k])=>tm.done&&tm.done[k]).length:0;
   return `
-  ${tm?`<div class="hero" style="background:linear-gradient(135deg,#40916C,#2D6A4F);box-shadow:0 8px 24px rgba(45,106,79,.25)">
+  ${tm?`<div class="hero" style="background:linear-gradient(180deg,#34AE73,#23875A);box-shadow:0 8px 24px rgba(45,106,79,.25)">
     <div class="lbl">오늘의 식단 · 먹을 때마다 +5 XP</div>
     ${MEAL_SLOTS.map(([k,e,l])=>`<div class="row" style="margin-top:8px;align-items:flex-start"><span style="width:52px;font-weight:800;font-size:13px;opacity:.9">${e} ${l}</span><span class="grow" style="font-weight:700">${esc(tm[k]||'—')}</span>
       ${tm[k]&&!/^약속/.test(tm[k])?`<button class="check" style="border-color:#fff;${tm.done&&tm.done[k]?'background:#fff;color:#2D6A4F':''}" data-act="mealDone" data-d="${t}" data-k="${k}">${tm.done&&tm.done[k]?'✓':''}</button>`:''}</div>`).join('')}
@@ -997,7 +1116,7 @@ const DECO={
 };
 const BGS={
   sea:{bg:'linear-gradient(#BDE6FF,#EAF8FF 72%)',ground:'#F3E3C3',deco:[['☀️',8,8],['⛵',74,16],['🐚',6,58],['🌊',84,56]]},
-  night:{bg:'linear-gradient(#3B4CCA,#7B5CE6)',ground:'#5F4BB6',dark:1,deco:[['🌙',80,8],['⭐',10,14],['✨',86,42],['⭐',20,46]]},
+  night:{bg:'linear-gradient(#1F3550,#2F6FB3)',ground:'#5F4BB6',dark:1,deco:[['🌙',80,8],['⭐',10,14],['✨',86,42],['⭐',20,46]]},
   garden:{bg:'linear-gradient(#E6FCF5,#FFF0F6)',ground:'#B2F2BB',deco:[['🦋',78,14],['🌸',10,22],['🌷',6,58],['🌼',86,56]]},
   gold:{bg:'linear-gradient(#FFF3BF,#FFD8A8)',ground:'#FFC078',deco:[['🏆',8,10],['✨',84,16],['🎉',6,58],['⭐',86,56]]},
   kitchen:{bg:'linear-gradient(#FFF4E6,#FFE8CC)',ground:'#E9C9A3',deco:[['🍳',8,10],['🥕',84,14],['🧊',6,58],['🍅',86,56]]},
@@ -1926,7 +2045,7 @@ function vHealth(){
   const cl=[...S.clinic].sort((a,b)=>a.date<b.date?1:-1);
   const past=S.meds.filter(x=>x.days&&addDays(x.start,x.days-1)<t);
   return `
-  <div class="hero" style="background:linear-gradient(135deg,#FF8787,#F06595);box-shadow:0 8px 24px rgba(240,101,149,.25)">
+  <div class="hero" style="background:linear-gradient(180deg,#EA6A42,#C9431E);box-shadow:0 8px 24px rgba(240,101,149,.25)">
     <div class="lbl">${Y}년 병원·약값 (가계부 💊 의료·건강)</div>
     <div class="big">${won(yTot)}</div>
     <div class="msg">${doses.length?(doneN>=doses.length?'오늘 약 다 챙겼어요 👏':`오늘 약 ${doses.length-doneN}번 남았어요 · 챙길 때마다 +3 XP`):'건강하게 지내는 중 💪'}</div>
@@ -1989,6 +2108,8 @@ function clinicSheet(id){const c=S.clinic.find(x=>x.id===id)||{date:today(),plac
   </form>`)}
 
 const ACT2={
+  mongPoke:el=>{const e=$('#mong');if(!e)return;e.classList.remove('poke');void e.offsetWidth;e.classList.add('poke');setTimeout(()=>e.classList.remove('poke'),600);
+    const sl=dayPart()==='night'&&MONG.room==='bed';mongSay(sl?['으음… 졸려…','5분만 더…','(뒤척뒤척)'][Math.floor(Math.random()*3)]:Math.random()<.4?['간지러워~ 히히','나 불렀어?','같이 놀자!','💛'][Math.floor(Math.random()*4)]:mongLine(MONG.room||'liv',''))},
   instEdit:el=>instSheet(el.dataset.id),
   instDel:el=>{if(!confirm('이 할부를 목록에서 지울까요? 이미 기록된 가계부 내역은 남아요.'))return;S.inst=S.inst.filter(g=>g.id!==el.dataset.id);save();closeSheet();render();toast('지웠어요')},
   ocrOpen:()=>ocrSheet(),
@@ -2045,7 +2166,7 @@ function vChores(){
   const have=new Set(S.chores.map(c=>c.name)),rec=CHORE_REC.filter(r=>!have.has(r[1]));
   const hist=[...S.chorelog].sort((a,b)=>a.date<b.date?1:-1).slice(0,8);
   return `
-  <div class="hero" style="background:linear-gradient(135deg,#4DABF7,#4C6EF5);box-shadow:0 8px 24px rgba(76,110,245,.25)">
+  <div class="hero" style="background:linear-gradient(180deg,#4A97E6,#2F6FB3);box-shadow:0 8px 24px rgba(76,110,245,.25)">
     <div class="lbl">오늘 할 집안일 · 할 때마다 +8 XP</div>
     <div class="big">${late.length+now.length?`${late.length+now.length}개`:'없어요 ✨'}</div>
     <div class="msg">${late.length?`밀린 게 ${late.length}개 있어요. 하나씩 해봐요 💪`:now.length?'오늘 끝내면 개운할 거예요!':'집이 반짝반짝해요'}</div>
@@ -2090,38 +2211,132 @@ const VINFO={home:['🏠','홈','살림 키트','오늘 한눈에 보기'],ledge
   chores:['🧹','집안일','집안일 루틴','때 되면 알려드려요'],health:['💊','건강','병원·약 기록','아프지 말고 잘 챙기기'],pet:['🐣','다마고치','습관 다마고치','습관 챙기면 쑥쑥 자라요']};
 const GROUPS=[['home','🏠','홈',['home']],['money','💰','돈',['ledger','nospend','subs']],['kitchen','🍳','부엌',['meal','fridge','shop']],['chores','🧹','집안일',['chores']],['health','💊','건강',['health']],['pet','🐣','다마고치',['pet']]];
 const groupOf=v=>GROUPS.find(g=>g[3].includes(v))||GROUPS[0];
-function vHome(){
-  const t=today(),h=new Date().getHours(),pre=t.slice(0,7),[y,mo]=pre.split('-').map(Number);
+/* ───────── 홈: 우리집 단면도 + 돌아다니는 몽글이 ───────── */
+const ROOMS={
+  bed:{c:0,r:0,tab:'health',name:'침실'},
+  wash:{c:1,r:0,tab:'chores',name:'세탁실'},
+  kit:{c:0,r:1,tab:'fridge',name:'부엌'},
+  liv:{c:1,r:1,tab:'ledger',name:'거실'}};
+const HX={L:6,W:88,T:34,H:56};/* 집(방 2×2) 영역, 장면 대비 % */
+const roomBox=k=>{const R=ROOMS[k];return {l:HX.L+R.c*HX.W/2,t:HX.T+R.r*HX.H/2,w:HX.W/2,h:HX.H/2}};
+/* 방 안에서 몽글이가 머무는 자리(방 너비 대비 0~1)와 하는 일 */
+const SPOTS={bed:[[.36,'sleep',.24],[.7,'pill'],[.25,'stretch']],wash:[[.62,'wash'],[.86,'hang']],kit:[[.62,'cook'],[.3,'fridge']],liv:[[.42,'sofa'],[.78,'look']]};
+function dayPart(h=new Date().getHours()){return h<6||h>=22?'night':h<10?'morning':h<17?'day':h<20?'evening':'dusk'}
+function homeData(){
+  const t=today(),pre=t.slice(0,7),[y,mo]=pre.split('-').map(Number);
   const spent=S.ledger.filter(e=>e.date.startsWith(pre)).reduce((a,e)=>a+e.amt,0),B=S.budget||0,dl=new Date(y,mo,0).getDate()-new Date().getDate()+1;
-  const ns=Object.keys(S.nospend.days).filter(k=>k.startsWith(pre)&&S.nospend.days[k].t==='ok').length;
-  const pays=[...S.subs.map(s=>({n:s.name,a:s.price,d:nextPay(s)})),...S.inst.flatMap(g=>instPays(g).filter(d=>d>t).slice(0,1).map(d=>({n:g.name+' 할부',a:g.amt,d})))].filter(p=>dayDiff(t,p.d)<=7).sort((a,b)=>a.d<b.d?-1:1);
-  const meal=S.meals[t],urg=S.fridge.filter(f=>f.exp&&dayDiff(t,f.exp)<=3).sort((a,b)=>a.exp<b.exp?-1:1);
-  const rec=recipeMatches().find(r=>!r.miss.length&&r.urgent)||recipeMatches().find(r=>!r.miss.length);
-  const shopN=S.shop.filter(i=>!i.done).length,ch=S.chores.filter(c=>{const d=choreDue(c);return !d||d<=t});
+  const pays=[...S.subs.map(s=>({n:s.name,a:s.price,d:nextPay(s)})),...S.inst.flatMap(g=>instPays(g).filter(d=>d>t).slice(0,1).map(d=>({n:g.name+' 할부',a:g.amt,d})))].filter(p=>p.d&&dayDiff(t,p.d)<=7).sort((a,b)=>a.d<b.d?-1:1);
+  const urg=S.fridge.filter(f=>f.exp&&dayDiff(t,f.exp)<=3).sort((a,b)=>a.exp<b.exp?-1:1);
+  const rm=recipeMatches(),rec=rm.find(r=>!r.miss.length&&r.urgent)||rm.find(r=>!r.miss.length);
+  const ch=S.chores.filter(c=>{const d=choreDue(c);return !d||d<=t});
   const doses=medsToday().flatMap(x=>x.times.map(tm=>x.id+'@'+tm)),dn=doses.filter(k=>(S.medlog[t]||[]).includes(k)).length;
-  const x=totalXP(),lv=levelOf(x),hn=S.habits.length,hd=doneOn(t);
   const ms=weekMissions(),mdone=ms.filter(id=>missionProg(id)>=MISSIONS[id][2]).length;
-  const card=(tab,icon,title,body,right='')=>`<button class="card hcard" data-act="tab" data-tab="${tab}"><div class="row" style="margin-bottom:6px"><b class="grow" style="font-size:15px">${icon} ${title}</b>${right}<span class="muted">›</span></div>${body}</button>`;
+  return {t,spent,B,dl,day:B?Math.max(0,(B-spent)/dl):0,pays,urg,rec,ch,doses,dn,meal:S.meals[t],shopN:S.shop.filter(i=>!i.done).length,mdone,
+    ns:Object.keys(S.nospend.days).filter(k=>k.startsWith(pre)&&S.nospend.days[k].t==='ok').length};
+}
+const manwon=n=>n>=10000?`${Math.round(n/1000)/10}만원`.replace('.0만','만'):won(n);
+function roomTag(k,D){
+  const v={
+    bed:D.doses.length?(D.dn<D.doses.length?[`약 ${D.dn}/${D.doses.length}`,1]:['약 다 먹음',0]):['푹 쉬기',0],
+    wash:D.ch.length?[`${D.ch[0].name.replace(/\s*청소$/,'')} 오늘`,1]:['다 했어요',0],
+    kit:D.urg.length?[`${D.urg[0].name.replace(/\(.*?\)/g,'')} D-${Math.max(0,dayDiff(D.t,D.urg[0].exp))}`,1]:[`장보기 ${D.shopN}`,0],
+    liv:D.B?(D.spent>D.B?['예산 초과',1]:[`하루 ${manwon(D.day)}`,0]):[manwon(D.spent),0]}[k];
+  return `<span class="rtag">${ROOMS[k].name}<b class="${v[1]?'hot':''}">${esc(v[0])}</b></span>`;
+}
+function roomArt(k){
+  if(k==='bed')return `<svg class="art" viewBox="0 0 160 90" preserveAspectRatio="xMidYMax meet"><rect x="8" y="56" width="74" height="22" rx="6" fill="#F6A7B4"/><rect x="8" y="44" width="16" height="34" rx="5" fill="#E58C9C"/><rect x="26" y="50" width="22" height="12" rx="6" fill="#fff"/><rect x="40" y="54" width="42" height="12" rx="6" fill="#F9C6CF"/>
+    <rect x="112" y="58" width="30" height="20" rx="3" fill="#C9A27E"/><rect x="118" y="44" width="12" height="14" rx="3" fill="#fff" stroke="#E4572E" stroke-width="2.5"/><rect x="116" y="40" width="16" height="6" rx="2" fill="#E4572E"/><rect x="120" y="22" width="26" height="16" rx="3" fill="#fff" opacity=".7"/></svg>`;
+  if(k==='wash')return `<svg class="art" viewBox="0 0 160 90" preserveAspectRatio="xMidYMax meet"><path d="M96 14h58" stroke="#9AB" stroke-width="1.5"/><rect class="sock" x="104" y="14" width="9" height="15" rx="3" fill="#F58CA0"/><rect class="sock s2" x="120" y="14" width="9" height="12" rx="3" fill="#FFD43B"/><rect class="sock" x="136" y="14" width="10" height="16" rx="3" fill="#74C0FC"/>
+    <rect x="16" y="28" width="52" height="52" rx="7" fill="#fff" stroke="#BFD3E6" stroke-width="2.5"/><rect x="16" y="28" width="52" height="11" rx="5" fill="#E7EFF6"/><circle cx="58" cy="34" r="2.5" fill="#E4572E"/><circle cx="42" cy="59" r="15" fill="#D6ECFA" stroke="#9CC7E6" stroke-width="3"/><g class="drum"><path d="M33 60q9 6 18 0" stroke="#5FA8D8" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>`;
+  if(k==='kit')return `<svg class="art" viewBox="0 0 160 90" preserveAspectRatio="xMidYMax meet"><rect x="10" y="18" width="34" height="62" rx="5" fill="#A7D7BF" stroke="#7DBB9E" stroke-width="2"/><path d="M10 42h34" stroke="#7DBB9E" stroke-width="2"/><path d="M38 26v10M38 48v14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <rect x="76" y="52" width="74" height="28" rx="3" fill="#C9A27E"/><rect x="76" y="48" width="74" height="6" rx="2" fill="#8A6A4E"/><g class="pan"><ellipse cx="112" cy="46" rx="14" ry="4" fill="#4A4F57"/><path d="M126 45h14" stroke="#4A4F57" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="steam"><path d="M106 38q-4-6 0-12t0-12" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M116 38q-4-6 0-12t0-12" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></svg>`;
+  return `<svg class="art" viewBox="0 0 160 90" preserveAspectRatio="xMidYMax meet"><rect x="102" y="16" width="38" height="26" rx="3" fill="#fff" stroke="#E4A72E" stroke-width="2.5"/><path d="M108 34l8-8 7 5 10-10" stroke="#E4572E" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="24" y="50" width="86" height="26" rx="8" fill="#F2B705"/><rect x="20" y="44" width="14" height="32" rx="6" fill="#E0A800"/><rect x="100" y="44" width="14" height="32" rx="6" fill="#E0A800"/><rect x="30" y="40" width="74" height="16" rx="7" fill="#F7C531"/><rect x="132" y="56" width="16" height="22" rx="3" fill="#8BC9A0"/><path d="M140 56q-8-14 0-20q8 6 0 20" fill="#4CAF7A"/></svg>`;
+}
+function vHome(){
+  const D=homeData(),dp=dayPart(),x=totalXP(),lv=levelOf(x),stg=stageOf(lv),hd=doneOn(D.t),hn=S.habits.length;
+  const greet={night:'잘 자요',morning:'좋은 아침',day:'오늘도 무사히',evening:'저녁 먹을 시간',dusk:'오늘 하루 수고했어요'}[dp];
+  const todo=[];
+  D.pays.filter(p=>dayDiff(D.t,p.d)<=2).forEach(p=>todo.push(['#E4572E',`${esc(p.n)} 결제`,`${dLabel(dayDiff(D.t,p.d))} ${won(p.a)}`,'subs']));
+  if(D.urg[0])todo.push(['#2FA36B',`${esc(D.urg[0].name)} 먼저 먹기${D.rec?` · ${esc(D.rec.name)}`:''}`,`D-${Math.max(0,dayDiff(D.t,D.urg[0].exp))}`,'fridge']);
+  if(D.meal){const nx=MEAL_SLOTS.find(([k])=>D.meal[k]&&!(D.meal.done&&D.meal.done[k]));if(nx)todo.push(['#2FA36B',`${nx[2]} ${esc(D.meal[nx[0]])}`,'식단','meal'])}
+  D.ch.slice(0,2).forEach(c=>todo.push(['#3D8BE0',esc(c.name),'오늘','chores']));
+  if(D.doses.length&&D.dn<D.doses.length)todo.push(['#9B6BDE','약 챙겨 먹기',`${D.dn}/${D.doses.length}`,'health']);
+  if(D.shopN)todo.push(['#F2A900',`장보기 ${D.shopN}개 남음`,'','shop']);
+  if(D.B)todo.push(['#F2A900',`이번 달 ${won(D.spent)} / ${manwon(D.B)}`,`${Math.round(D.spent/D.B*100)}%`,'ledger']);
+  const stars=dp==='night'?Array.from({length:14},(_,i)=>`<i class="star" style="left:${(i*37)%96+2}%;top:${(i*23)%26+3}%;animation-delay:${(i%5)*.6}s"></i>`).join(''):'';
   return `
-  <div class="hero" style="background:linear-gradient(135deg,#FF8A65,#FF6B9A);box-shadow:0 8px 24px rgba(255,107,154,.25)">
-    <div class="row"><div class="grow"><div class="lbl">${md(t)}</div><div class="big" style="font-size:24px;line-height:1.3">${h<11?'좋은 아침이에요 ☀️':h<17?'오늘도 화이팅 🌤️':'오늘 하루 수고했어요 🌙'}</div>
-      <div class="msg">${esc(S.pet.name)} Lv.${lv} · 습관 ${hd}/${hn}${mdone?` · 이번 주 미션 ${mdone}/3`:''}</div></div>
-      <button data-act="tab" data-tab="pet" style="width:78px;height:78px;background:rgba(255,255,255,.25);border-radius:22px;padding:4px">${petSVG(stageOf(lv),mood(),S.pet.wear||{})}</button></div>
+  <div class="scene ${dp}" id="scene">
+    ${stars}<div class="orb"></div><div class="cloud c1"></div><div class="cloud c2"></div>
+    <div class="greet"><b>${greet}</b><span>${esc(S.pet.name)} Lv.${lv} · 습관 ${hd}/${hn}${D.mdone?` · 미션 ${D.mdone}/3`:''}</span></div>
+    <div class="roof" style="left:${HX.L-3}%;width:${HX.W+6}%;top:${HX.T-15}%;height:15.5%"></div>
+    <div class="chimney" style="left:${HX.L+HX.W*.72}%;top:${HX.T-13}%"></div>
+    ${Object.keys(ROOMS).map(k=>{const b=roomBox(k);return `<button class="room r-${k}" data-act="tab" data-tab="${ROOMS[k].tab}" style="left:${b.l}%;top:${b.t}%;width:${b.w}%;height:${b.h}%" aria-label="${ROOMS[k].name}">${roomArt(k)}${roomTag(k,D)}</button>`}).join('')}
+    <div class="ladder" style="left:${HX.L+HX.W/2-2.2}%;top:${HX.T+HX.H/2-1}%;height:${HX.H/2}%"></div>
+    <div class="ground"></div>
+    <div class="mong ${stg===0?'egg':''}" id="mong" data-act="mongPoke"><div class="bub" id="mongBub"></div><div class="mbody">${petSVG(stg,mood(),stg?(S.pet.wear||{}):{})}</div><i class="zz">z<br>Z</i></div>
   </div>
-  ${card('ledger','💰','이번 달 돈',`<div class="row" style="align-items:baseline"><b style="font-size:22px">${won(spent)}</b><span class="grow"></span>${B?`<span class="muted">예산 ${won(B)}</span>`:''}</div>
-    ${B?`<div style="height:8px;background:var(--track);border-radius:9px;margin:6px 0"><div style="height:100%;width:${Math.min(100,spent/B*100)}%;background:${spent>B?'var(--bad)':'#20C997'};border-radius:9px"></div></div>
-    <div class="muted" style="font-size:13px">${spent<=B?`남은 ${dl}일 동안 하루 <b style="color:var(--ink)">${won((B-spent)/dl)}</b>씩 · 무지출 ${ns}일`:`예산을 ${won(spent-B)} 넘었어요 · 무지출 ${ns}일`}</div>`:`<div class="muted" style="font-size:13px">무지출 ${ns}일</div>`}
-    ${pays.length?`<div style="margin-top:8px;font-size:13.5px">${pays.slice(0,3).map(p=>`<div class="row"><span class="grow">💳 ${esc(p.n)}</span><span>${won(p.a)}</span><span class="badge ${dayDiff(t,p.d)<=2?'b-bad':'b-warn'}" style="margin-left:6px">${dLabel(dayDiff(t,p.d))}</span></div>`).join('')}</div>`:''}`)}
-  ${card('meal','🍱','오늘 식단',meal?MEAL_SLOTS.map(([k,e,l])=>`<div class="row" style="font-size:13.5px;padding:2px 0"><span style="width:50px" class="muted">${e} ${l}</span><span class="grow" style="${meal.done&&meal.done[k]?'text-decoration:line-through;opacity:.5':''}">${esc(meal[k]||'—')}</span></div>`).join(''):'<div class="muted">오늘 식단이 비어 있어요</div>')}
-  ${card('fridge','🧊','이 재료부터 써요',urg.length?`<div>${urg.slice(0,6).map(f=>`<span class="chip">${esc(f.name)} ${expBadge(f)}</span>`).join('')}</div>${rec?`<div style="font-size:13.5px;margin-top:4px">👉 추천: <b>${rec.emo} ${esc(rec.name)}</b></div>`:''}`:`<div class="muted">급한 재료 없어요 👍${rec?` · 추천: ${rec.emo} ${esc(rec.name)}`:''}</div>`)}
-  <div class="row" style="gap:10px;align-items:stretch">
-    ${card('shop','🛒','장보기',`<b style="font-size:20px">${shopN}</b><span class="muted"> 개 남음</span>`)}
-    ${card('chores','🧹','집안일',ch.length?`<div style="font-size:13.5px">${ch.slice(0,2).map(c=>`${c.icon} ${esc(c.name)}`).join('<br>')}</div>`:'<div class="muted" style="font-size:13.5px">오늘은 없어요 ✨</div>')}
+  <div class="card todo"><h2>오늘 할 일 <span class="r">${md(D.t)}</span></h2>
+    ${todo.length?todo.slice(0,7).map(([c,a,b,tab])=>`<button class="todo-it" data-act="tab" data-tab="${tab}"><i style="background:${c}"></i><span class="grow">${a}</span><b>${b}</b></button>`).join(''):'<div class="muted">오늘은 할 일이 없어요. 몽글이랑 쉬어요</div>'}
   </div>
   <div class="row" style="gap:10px;align-items:stretch">
-    ${card('health','💊','오늘 약',doses.length?`<b style="font-size:20px">${dn}/${doses.length}</b><span class="muted"> 먹음</span>`:'<div class="muted" style="font-size:13.5px">없어요</div>')}
-    ${card('fridge','🎯','이번 주 미션',`<b style="font-size:20px">${mdone}/3</b><span class="muted"> 완료</span>`)}
+    <button class="card hcard mini-stat" data-act="tab" data-tab="ledger"><span>이번 달 쓴 돈</span><b>${manwon(D.spent)}</b><small>무지출 ${D.ns}일</small></button>
+    <button class="card hcard mini-stat" data-act="tab" data-tab="meal"><span>오늘 식단</span><b>${D.meal?MEAL_SLOTS.filter(([k])=>D.meal[k]).length+'끼':'비어 있음'}</b><small>${D.meal&&D.meal.d?'저녁 '+esc(D.meal.d):'눌러서 채우기'}</small></button>
+    <button class="card hcard mini-stat" data-act="tab" data-tab="pet"><span>${esc(S.pet.name)}</span><b>Lv.${lv}</b><small>${STAGES[stg][0]}</small></button>
   </div>`}
+
+/* 몽글이 생활 루프 */
+const MONG={room:null,spot:0,x:null,y:null,timer:0,busy:false,dir:1,lineAt:0};
+function mongLine(room,act){
+  const D=homeData(),dp=dayPart(),P=a=>a[Math.floor(Math.random()*a.length)];
+  if(act==='sleep'&&dp==='night')return P(['쿨쿨…','(잠꼬대) 계란 2개…','내일 봐…']);
+  const m=mood();
+  if(m==='hungry'&&Math.random()<.4)return P(['습관 하나만 체크해줘 🥺','배고파…']);
+  if(room==='bed')return D.doses.length&&D.dn<D.doses.length?P([`약 ${D.doses.length-D.dn}개 남았어!`,'약 챙겼어? 💊']):P(['이불 폭신하다~','기지개 쭉~','오늘 컨디션 좋아!']);
+  if(room==='wash')return D.ch.length?P([`${D.ch[0].name} 할 차례야!`,'빨래통이 날 부른다…']):P(['빨래 냄새 좋아~','양말 짝 맞추는 중']);
+  if(room==='kit'){if(D.urg[0])return P([`${D.urg[0].name.replace(/\(.*?\)/g,'')} 빨리 먹어야 해!`,D.rec?`${D.rec.name} 어때?`:'냉장고 털자!']);
+    const nx=D.meal&&MEAL_SLOTS.find(([k])=>D.meal[k]&&!(D.meal.done&&D.meal.done[k]));return nx?`${nx[2]}은 ${D.meal[nx[0]]}!`:P(['오늘 뭐 먹지?','냉장고 구경 중','보글보글~'])}
+  if(D.pays[0]&&dayDiff(D.t,D.pays[0].d)<=1)return `${dLabel(dayDiff(D.t,D.pays[0].d))} ${D.pays[0].n} 결제야`;
+  return D.B?(D.spent>D.B?'이번 달 예산 넘었어… 😢':P([`하루 ${manwon(D.day)}씩 쓰면 돼`,`무지출 ${D.ns}일째!`,'소파 최고~'])):P(['소파 최고~','뒹굴뒹굴']);
+}
+function mongSay(txt,ms=3200){const b=$('#mongBub');if(!b)return;b.textContent=txt;const x=MONG.x??50;b.style.setProperty('--bx',x>68?'-84%':x<32?'-16%':'-50%');b.style.setProperty('--ax',x>68?'84%':x<32?'16%':'50%');b.classList.add('on');clearTimeout(MONG.bt);MONG.bt=setTimeout(()=>b.classList.remove('on'),ms)}
+function mongPlace(x,y,dur){const el=$('#mong');if(!el)return;el.style.transitionDuration=dur+'ms';el.style.left=x+'%';el.style.top=y+'%';MONG.x=x;MONG.y=y}
+function spotXY(room,i){const b=roomBox(room),s=SPOTS[room][i];return [b.l+b.w*s[0],b.t+b.h-2.2-(s[2]||0)*b.h]}
+function mongAct(act){const el=$('#mong'),sc=$('#scene');if(!el||!sc)return;el.className=el.className.replace(/\s?(act-\S+|walk|climb)/g,'')+' act-'+act;
+  sc.classList.toggle('cooking',act==='cook');const stg=stageOf(levelOf(totalXP())),mb=el.querySelector('.mbody'),want=act==='sleep'&&stg?'sleep':mood();if(stg&&mb.dataset.m!==want){mb.dataset.m=want;mb.innerHTML=petSVG(stg,want,S.pet.wear||{})}sc.classList.toggle('washing',act==='wash')}
+function mongPick(){
+  const dp=dayPart(),h=new Date().getHours(),D=homeData(),w={bed:1,wash:1,kit:1.2,liv:1.4};
+  if(dp==='night')return ['bed',0];
+  if(h>=7&&h<9||h>=11&&h<13||h>=18&&h<20)w.kit+=3;
+  if(D.ch.length)w.wash+=1.5;if(D.doses.length&&D.dn<D.doses.length)w.bed+=1.5;if(D.urg.length)w.kit+=1;
+  delete w[MONG.room];let r=Math.random()*Object.values(w).reduce((a,b)=>a+b,0),pick='liv';
+  for(const k in w){r-=w[k];if(r<=0){pick=k;break}}
+  let spot=Math.floor(Math.random()*SPOTS[pick].length);if(pick==='bed'&&spot===0&&dp!=='night')spot=1+Math.floor(Math.random()*2);
+  return [pick,spot]}
+async function mongWalk(room,spot){
+  const el=$('#mong');if(!el)return;MONG.busy=true;
+  const go=(x,y,cls)=>new Promise(res=>{const e=$('#mong');if(!e)return res();const d=Math.max(500,Math.hypot((x-MONG.x)*4,(y-MONG.y)*4)*28);
+    e.classList.remove('walk','climb');void e.offsetWidth;e.classList.add(cls);e.style.setProperty('--dir',x<MONG.x?-1:1);mongPlace(x,y,d);setTimeout(res,d)});
+  const [tx,ty]=spotXY(room,spot),from=MONG.room;mongAct('none');
+  if(from&&ROOMS[from].r!==ROOMS[room].r){const lx=HX.L+HX.W/2,ly=spotXY(from,0)[1],ly2=ty;
+    await go(lx,ly,'walk');await go(lx,ly2,'climb')}
+  await go(tx,ty,'walk');
+  const e=$('#mong');if(!e){MONG.busy=false;return}e.classList.remove('walk','climb');
+  MONG.room=room;MONG.spot=spot;mongAct(SPOTS[room][spot][1]);MONG.busy=false;
+  if(Date.now()-MONG.lineAt>9000||Math.random()<.35){MONG.lineAt=Date.now();mongSay(mongLine(room,SPOTS[room][spot][1]))}
+}
+function mongTick(){clearTimeout(MONG.timer);if(!$('#mong'))return;
+  if(!MONG.busy&&!(dayPart()==='night'&&MONG.room==='bed')){const [r,s]=mongPick();mongWalk(r,s)}
+  MONG.timer=setTimeout(mongTick,7000+Math.random()*6000)}
+function mongMount(){
+  if(!$('#mong'))return;clearTimeout(MONG.timer);MONG.busy=false;
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let room=MONG.room,spot=MONG.spot;if(!room||dayPart()==='night'){[room,spot]=dayPart()==='night'?['bed',0]:mongPick()}
+  const [x,y]=spotXY(room,spot);mongPlace(x,y,0);MONG.room=room;MONG.spot=spot;mongAct(SPOTS[room][spot][1]);
+  setTimeout(()=>mongSay(ui.mongHi?mongLine(room,SPOTS[room][spot][1]):({night:'쿨쿨… (오늘도 고생했어)',morning:'좋은 아침! ☀️',day:'왔어? 반가워!',evening:'저녁 먹자~',dusk:'오늘 하루 어땠어?'})[dayPart()]),400);ui.mongHi=1;
+  if(!reduce)MONG.timer=setTimeout(mongTick,4500);
+}
 
 /* ───────── 재고 수량 ───────── */
 const QUNIT='개|모|통|팩|봉지|봉|병|캔|알|줄|장|구|입|단|포기|송이|마리|덩이|쪽|인분';
