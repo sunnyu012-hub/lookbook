@@ -15,6 +15,7 @@
   --bg:#FFF6EC; --card:#fff; --ink:#2B2622; --sub:#8A7F76; --line:#F1E6DA;
   --pri:#FF7A59; --pri-soft:#FFE4DA; --ok:#2FB27B; --ok-soft:#DDF5E9;
   --warn:#F59F00; --warn-soft:#FFF0CC; --bad:#F03E3E; --bad-soft:#FFE3E3;
+  --chip:#F6EEE6;--soft:#FBF6F0;--field:#FFFCF8;--track:#F3EEE8;--bar:rgba(255,255,255,.96);--tint-red:#FFF5F5;--tint-yellow:#FFF9DB;--tint-blue:#EDF2FF;--tint-green:#F6FDF9;
   --r:18px; --shadow:0 2px 0 rgba(120,80,40,.05),0 6px 18px rgba(120,80,40,.06);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -25,36 +26,36 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .hdr{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 0 10px}
 .hdr h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em;flex:1}
 .hdr h1 small{display:block;font-size:12.5px;font-weight:500;color:var(--sub);letter-spacing:0}
-.hdr-pet{background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;box-shadow:var(--shadow)}
-.icon-btn{width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:var(--shadow);font-size:17px}
+.hdr-pet{background:var(--card);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;box-shadow:var(--shadow)}
+.icon-btn{width:38px;height:38px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);font-size:17px}
 .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
 .card h2{margin:0 0 10px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px}
 .card h2 .r{margin-left:auto;font-size:13px;font-weight:600;color:var(--sub)}
 .muted{color:var(--sub);font-size:13px}
 .row{display:flex;gap:8px;align-items:center}
 .grow{flex:1;min-width:0}
-input[type=text],input[type=number],input[type=date],select{width:100%;border:1.5px solid var(--line);background:#FFFCF8;border-radius:12px;padding:11px 12px;outline:none;min-width:0}
+input[type=text],input[type=number],input[type=date],select{width:100%;border:1.5px solid var(--line);background:var(--field);border-radius:12px;padding:11px 12px;outline:none;min-width:0}
 input:focus,select:focus{border-color:var(--pri)}
 .btn{background:var(--pri);color:#fff;font-weight:700;border-radius:12px;padding:11px 16px;white-space:nowrap}
 .btn.sm{padding:7px 11px;font-size:13px;border-radius:10px}
-.btn.ghost{background:#F6EEE6;color:var(--ink)}
+.btn.ghost{background:var(--chip);color:var(--ink)}
 .btn.ok{background:var(--ok)}
 .btn.block{display:block;width:100%;text-align:center}
-.chip{display:inline-flex;align-items:center;gap:4px;background:#F6EEE6;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--chip);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
 .chip.on{background:var(--ink);color:#fff}
 .chip.have{background:var(--ok-soft);color:#1B7A52}
-.chip.miss{background:#F3F0EC;color:#A89C92;text-decoration:line-through}
+.chip.miss{background:var(--track);color:#A89C92;text-decoration:line-through}
 .chip.opt{background:#EEF4FF;color:#3B5BDB}
 .badge{display:inline-block;font-size:12px;font-weight:800;border-radius:8px;padding:3px 7px;white-space:nowrap}
-.b-bad{background:var(--bad-soft);color:var(--bad)} .b-warn{background:var(--warn-soft);color:#B26B00} .b-ok{background:var(--ok-soft);color:#1B7A52} .b-mute{background:#F3F0EC;color:var(--sub)}
+.b-bad{background:var(--bad-soft);color:var(--bad)} .b-warn{background:var(--warn-soft);color:#B26B00} .b-ok{background:var(--ok-soft);color:#1B7A52} .b-mute{background:var(--track);color:var(--sub)}
 .empty{text-align:center;color:var(--sub);padding:22px 8px;font-size:14px}
 .empty b{display:block;font-size:34px;margin-bottom:6px}
-.seg{display:flex;background:#F6EEE6;border-radius:12px;padding:3px;margin-bottom:12px}
+.seg{display:flex;background:var(--chip);border-radius:12px;padding:3px;margin-bottom:12px}
 .seg button{flex:1;padding:8px 4px;border-radius:9px;font-size:13.5px;font-weight:700;color:var(--sub)}
-.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.06)}
 
 /* bottom tabs */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bar);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .tabs-in{max-width:520px;margin:0 auto;display:flex}
 .tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0;border-radius:12px;color:var(--sub);font-size:11px;font-weight:700}
 .tabs button span{font-size:22px;line-height:1.15;filter:grayscale(.7);opacity:.7;transition:.15s}
@@ -76,11 +77,11 @@ input:focus,select:focus{border-color:var(--pri)}
 /* calendar */
 .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .cal-head b{font-size:17px}
-.cal-head button{width:34px;height:34px;border-radius:50%;background:#F6EEE6;font-size:16px}
+.cal-head button{width:34px;height:34px;border-radius:50%;background:var(--chip);font-size:16px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .cal .dow{text-align:center;font-size:12px;color:var(--sub);font-weight:700;padding-bottom:2px}
 .cal .dow:first-child{color:var(--bad)}
-.cell{aspect-ratio:1/1.08;border-radius:12px;background:#FBF6F0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:4px;font-size:12.5px;font-weight:700;color:#6B6058;overflow:hidden}
+.cell{aspect-ratio:1/1.08;border-radius:12px;background:var(--soft);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:4px;font-size:12.5px;font-weight:700;color:#6B6058;overflow:hidden}
 .cell.blank{background:none}
 .cell[disabled]{opacity:.35;cursor:default}
 .cell.today{outline:2px solid var(--pri);outline-offset:-2px}
@@ -103,11 +104,11 @@ input:focus,select:focus{border-color:var(--pri)}
 .done .t{text-decoration:line-through;color:#B5AAA0}
 .cat-h{font-size:12.5px;font-weight:800;color:var(--sub);margin:14px 0 2px;display:flex;gap:6px}
 .cat-h:first-child{margin-top:0}
-.mini{font-size:12px;color:var(--sub);background:#F6EEE6;border-radius:8px;padding:5px 8px;font-weight:700}
+.mini{font-size:12px;color:var(--sub);background:var(--chip);border-radius:8px;padding:5px 8px;font-weight:700}
 
 /* recipe */
 .recipe{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
-.recipe.ready{border-color:#B2E9CF;background:#F6FDF9}
+.recipe.ready{border-color:#B2E9CF;background:var(--tint-green)}
 .recipe .nm{font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .recipe .chips{margin:8px 0 2px}
 .recipe .acts{display:flex;gap:6px;flex-wrap:wrap}
@@ -122,15 +123,15 @@ input:focus,select:focus{border-color:var(--pri)}
 @keyframes idle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
 @keyframes jump{0%{transform:translateY(0)}35%{transform:translateY(-28px) scale(.96,1.05)}70%{transform:translateY(0) scale(1.06,.94)}100%{transform:none}}
 @keyframes wobble{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-7deg)}82%{transform:rotate(6deg)}88%{transform:rotate(-4deg)}94%{transform:rotate(2deg)}}
-.bubble{position:relative;z-index:2;display:inline-block;background:#fff;border-radius:16px;padding:8px 14px;font-size:14px;font-weight:600;box-shadow:var(--shadow);margin-bottom:4px;max-width:90%}
-.bubble::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
+.bubble{position:relative;z-index:2;display:inline-block;background:var(--card);border-radius:16px;padding:8px 14px;font-size:14px;font-weight:600;box-shadow:var(--shadow);margin-bottom:4px;max-width:90%}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--card)}
 .pet-name{position:relative;z-index:1;font-weight:900;font-size:18px;margin-top:2px}
 .pet-name small{font-size:13px;color:var(--sub);font-weight:700;margin-left:4px}
-.xpbar{position:relative;z-index:1;height:12px;background:#fff;border-radius:999px;overflow:hidden;margin:8px auto 4px;max-width:280px}
+.xpbar{position:relative;z-index:1;height:12px;background:var(--card);border-radius:999px;overflow:hidden;margin:8px auto 4px;max-width:280px}
 .xpbar i{display:block;height:100%;background:linear-gradient(90deg,#FFD43B,#FF922B);border-radius:999px;transition:width .5s}
 .pet-meta{position:relative;z-index:1;font-size:12px;color:#8A6A4A;font-weight:700}
 .hearts{position:relative;z-index:1;font-size:18px;letter-spacing:2px;margin-top:4px}
-.habit{display:flex;align-items:center;gap:11px;padding:12px;border-radius:14px;background:#FBF6F0;margin-bottom:8px;width:100%;text-align:left}
+.habit{display:flex;align-items:center;gap:11px;padding:12px;border-radius:14px;background:var(--soft);margin-bottom:8px;width:100%;text-align:left}
 .habit .ic{font-size:22px}
 .habit.done{background:var(--ok-soft)}
 .habit.done .t{text-decoration:none;color:#1B7A52}
@@ -145,20 +146,51 @@ input:focus,select:focus{border-color:var(--pri)}
 .deco{position:absolute;font-size:26px;z-index:0;animation:float 4s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .deco-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.deco-item{background:#FBF6F0;border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid transparent}
+.deco-item{background:var(--soft);border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid transparent}
 .deco-item span{font-size:28px}
 .deco-item b{font-size:12.5px}
 .deco-item small{font-size:11.5px;color:var(--sub);font-weight:700}
 .deco-item.on{border-color:var(--pri);background:var(--pri-soft)}
 .deco-item.poor{opacity:.45}
 .evdot{position:absolute;bottom:4px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:#5C7CFA}
-.gc-btn{background:#EDF2FF;color:#3B5BDB;border-radius:999px;padding:6px 10px;font-size:12.5px;font-weight:800}
-.tabs button{font-size:10.5px}
-.tabs button span{font-size:21px}
+.gc-btn{background:var(--tint-blue);color:#3B5BDB;border-radius:999px;padding:6px 10px;font-size:12.5px;font-weight:800}
+.tabs button{font-size:10px;letter-spacing:-.03em}
+.tabs button span{font-size:20px}
+.meal-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}
+.meal-row:nth-child(2){border-top:0}
+.meal-lbl{width:52px;flex:none;font-size:12.5px;font-weight:800;color:var(--sub)}
+.meal-row.done .meal-t{text-decoration:line-through;color:var(--sub)}
+.meal-row .check{width:24px;height:24px}
+.meal-day.is-today{outline:2px solid #40916C}
+.mg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mg-card{aspect-ratio:1;border-radius:14px;background:linear-gradient(135deg,#FFB088,#FF6F91);font-size:30px;color:#fff}
+.mg-card.up{background:var(--soft)}
+.mg-card.ok{background:var(--ok-soft)}
+.sum-sec{padding:10px 0;border-top:1px solid var(--line);font-size:14.5px;display:flex;flex-direction:column;gap:3px}
+.ta{width:100%;border:1.5px solid var(--line);background:var(--field);border-radius:12px;padding:10px;font:inherit;color:inherit}
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bdg{text-align:center;font-size:11.5px;font-weight:700;padding:8px 2px;border-radius:12px;background:var(--soft)}
+.bdg span{display:block;font-size:26px}
+.bdg.off{opacity:.35;filter:grayscale(1)}
+.toast{color:var(--bg)!important}
+[data-theme=dark]{--bg:#16130F;--card:#231E1A;--ink:#F1EBE4;--sub:#A3978C;--line:#3A322B;--chip:#332C26;--soft:#2B2520;--field:#1E1A16;--track:#3A322B;--bar:rgba(35,30,26,.96);--pri-soft:#4A2B22;--ok-soft:#163A2A;--warn-soft:#3D3015;--bad-soft:#45201F;--tint-red:#3A2020;--tint-yellow:#3A3318;--tint-blue:#1F2540;--tint-green:#17301F;--shadow:0 2px 0 rgba(0,0,0,.2),0 6px 18px rgba(0,0,0,.25);color-scheme:dark}
+[data-theme=dark] .pet-stage{background:radial-gradient(circle at 50% 40%,#3A3029 0,#2A221C 70%)}
+[data-theme=dark] .pet-stage::after{background:var(--ground,#3D3128)}
+[data-theme=dark] .pet-meta{color:#D9B99A}
+[data-theme=dark] .cell{color:#CFC4B9}
+[data-theme=dark] .chip.have,[data-theme=dark] .b-ok,[data-theme=dark] .habit.done .t{color:#8CE99A}
+[data-theme=dark] .chip.opt{background:#1F2540;color:#91A7FF}
+[data-theme=dark] .chip.miss{color:#6F655C}
+[data-theme=dark] .b-warn{color:#FFD43B}
+[data-theme=dark] .b-bad{color:#FF8787}
+[data-theme=dark] .recipe.ready{border-color:#2F6B4F}
+[data-theme=dark] .chip.on{background:var(--ink);color:var(--bg)}
+[data-theme=dark] .gc-btn{background:#1F2540;color:#91A7FF}
+[data-theme=dark] .week i{background:#3A322B}
 /* sheet & toast */
 .sheet{position:fixed;inset:0;z-index:30;background:rgba(40,30,20,.38);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
 .sheet.show{opacity:1;pointer-events:auto}
-.sheet-in{background:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;transform:translateY(30px);transition:transform .25s}
+.sheet-in{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;transform:translateY(30px);transition:transform .25s}
 .sheet.show .sheet-in{transform:none}
 .sheet h3{margin:0 0 14px;font-size:18px;display:flex;align-items:center}
 .sheet h3 button{margin-left:auto;font-size:20px;color:var(--sub);width:32px;height:32px}
@@ -176,6 +208,7 @@ input:focus,select:focus{border-color:var(--pri)}
 <div class="app">
   <header class="hdr">
     <h1 id="title"></h1>
+    <button class="icon-btn" data-act="summary" aria-label="오늘 요약" style="font-size:16px">☀️</button>
     <button class="icon-btn" id="hdrCloud" data-act="settings" style="display:none;font-size:15px"></button>
     <button class="gc-btn" id="hdrCal" data-act="gcConnect" style="display:none">📅 다시 연결</button>
     <button class="hdr-pet" id="hdrPet" data-act="tab" data-tab="pet"></button>
@@ -205,6 +238,55 @@ const DOW=['일','월','화','수','목','금','토'];
 const md=s=>{const d=parse(s);return `${d.getMonth()+1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`};
 const dLabel=n=>n===0?'D-day':n>0?`D-${n}`:`D+${-n}`;
 
+/* ⑦ 식단 계획 */
+const B1='두유 + 계란 1',B2='두유 + 계란 2',LC='주먹밥/밥 + 닭가슴살 + 양배추전',FREE='자유식',PROMISE='약속';
+const MEAL_SEED=[
+['2026-12-01','계란 오믈렛 + 식빵 1','스팸 계란 볶음밥','양배추 계란 치즈 토스트',''],
+['2026-12-02',B1,'양배추 계란 치즈 토스트 + 방울토마토',PROMISE,''],
+['2026-12-03',B2,'들기름 간장계란밥 + 김 + 두부부침 ½모','두부김치(뒷다리살·양배추) + 맑은 무국 · 밥 없이','양배추전 1 · 닭가슴살 도착'],
+['2026-12-04',B1,'주먹밥/밥 + 닭가슴살(치폴레) + 양배추전',PROMISE,''],
+['2026-12-05',B2,FREE,FREE,''],
+['2026-12-06',B1,FREE,FREE,'밤에 양배추전 3'],
+['2026-12-07',B1,'주먹밥/밥 + 닭가슴살(머스타드) + 양배추전','치즈 토마토파스타(+양배추) · 면 70g·체다·데친 스팸 30g',''],
+['2026-12-08',B2,'주먹밥/밥 + 닭가슴살(칠리) + 양배추전',PROMISE,''],
+['2026-12-09',B1,LC,'두부 토마토 치즈구이(두부 ½모·계란 1·식빵 1) + 사과 양배추 코울슬로','양배추전 2 · 들깨 무나물 2'],
+['2026-12-10',B2,'주먹밥/밥 + 닭가슴살(칠리) + 양배추전 + 들깨 무나물','약속 · 마라샹궈 체험단',''],
+['2026-12-11',B1,LC+' + 들깨 무나물','시오다레 돼지고기 두부 양배추볶음 + 찐 양배추쌈 + 밥 100g(두부 ½모)',''],
+['2026-12-12',B2,FREE,FREE,''],
+['2026-12-13',B1,FREE,FREE,'밤에 양배추전 2'],
+['2026-12-14',B2,'주먹밥/밥 + 닭가슴살(머스타드) + 양배추전','대파 양배추 오일파스타 + 계란 프라이 1 · 칠리 + 방울토마토',''],
+['2026-12-15',B1,LC,'샥슈카(토마토소스에 계란 2) + 양배추·치즈 + 식빵 1','양배추전 2 · 🛒 장보기·주문'],
+['2026-12-16',B2,'주먹밥/밥 + 닭가슴살(칠리) + 양배추전','🆕 콩나물 다짐육밥(밥 100g·다짐육 80g·들기름 간장) + 계란 프라이','콩나물무침'],
+['2026-12-17',B1,LC+' + 콩나물무침 · 기존 닭가슴살 마지막','🆕 홍합 토마토 파스타(홍합 100g·면 70g) + 양배추','양배추전 1'],
+['2026-12-18',B2,'주먹밥/밥 + 닭가슴살(머스타드) + 양배추전 · 새 주문분 시작',PROMISE,''],
+['2026-12-19',B1,FREE,FREE,''],
+['2026-12-20',B2,FREE,FREE,'밤에 양배추전 2 · 들깨 무나물 2'],
+['2026-12-21',B1,LC+' + 들깨 무나물','🆕 고등어 두부 무조림 + 밥 100g(고등어 ½캔·두부 ½모·남은 고등어 냉동)',''],
+['2026-12-22',B2,'주먹밥/밥 + 닭가슴살(치폴레) + 양배추전 + 들깨 무나물','🆕 마라 마파두부 + 밥 100g(다짐육 80g·두부 ½모·대파)','']];
+const MEAL_INFO={
+  memo:`두유 = 베지밀 고단백 초코 · 계란 = 쫄깃한계란 · 간식은 귤·사과 ½
+평일 하루 1,050~1,260kcal · 단백질 64~84g (목표 1,100~1,300kcal · 60~75g 이상)
+
+[미리 만들기 · 냉장 3일]
+양배추전: 양배추 한 줌 + 계란 1, 밀가루 X / 채 → 소금 5분 → 물기 짜고 약불·뚜껑
+들깨 무나물: 무채 + 들기름 볶고 소금 + 들깨가루
+
+[그날 바로]
+맑은 무국 1인분: 물 400ml + 코인육수 1알 + 무 + 대파 + 계란 (간장은 맛보고)
+코울슬로: 양배추채 + 사과 ½ + 저당 머스타드
+
+[골고루 돌려 먹기]
+단백질: 계란·두부·돼지고기·닭가슴살·고등어·홍합
+탄수화물: 밥·면·빵 번갈아 / 채소: 양배추·무·콩나물·토마토·김치·대파
+맛: 한식·양식·마라·시오다레`,
+  checks:['물 하루 1.5L 이상','닭가슴살 냉동 → 전날 밤 냉장 해동','두부 2모 12/11까지 · 새 두부 1모 12/21·22','토마토소스 12/7 개봉 → 소분 냉동 → 12/15·17','소스 쓰는 날은 간장·소금 빼기','홍합살은 전날 밤 냉장 해동','주 2~3회 근력운동','뒷다리살 해동 12/10 밤 · 다짐육 80g씩 소분 냉동','날계란 12/3~22 약 23개','마라는 1작은술만 (속 불편하면 간장)','콩나물은 12/16에 데쳐서 밤 · 12/17 무침']
+};
+function seedMeals(s){
+  if(s.mealsSeeded)return;s.mealsSeeded=true;
+  for(const [d,b,l,dn,p] of MEAL_SEED)if(!s.meals[d])s.meals[d]={b,l,d:dn,prep:p,done:{}};
+  if(!s.mealInfo)s.mealInfo={memo:MEAL_INFO.memo,checks:MEAL_INFO.checks.map((t,i)=>({id:'mc'+i,t,done:false}))};
+}
+
 /* ───────── 저장 ───────── */
 const KEY='lifekit-v1';
 function defaults(){return{
@@ -217,11 +299,15 @@ function defaults(){return{
   habits:[{id:'h1',name:'물 2L 마시기',icon:'💧'},{id:'h2',name:'30분 걷기·운동',icon:'🏃'},{id:'h3',name:'영양제 챙기기',icon:'💊'}],
   hlog:{},
   ledger:[],budget:0,
+  meals:{},mealInfo:null,mealsSeeded:false,myRecipes:[],barcodes:{},visits:{},badges:[],bonus:0,game:{day:'',plays:0,wins:0},
+  theme:'auto',autoFixed:true,autoDone:{},shopShare:'',shopDel:{},morning:true,lastSummary:'',
   gcal:{clientId:'',connected:false,subs:true,fridge:true,show:true,map:{}}
 }}
 function migrate(s){
   s.pet=Object.assign({name:'몽글이',born:today(),maxLv:1,spent:0,owned:[],wear:{}},s.pet);
   s.gcal=Object.assign(defaults().gcal,s.gcal);
+  s.nospend=Object.assign({days:{},daily:20000,goal:15,won:{}},s.nospend);if(!s.nospend.won)s.nospend.won={};if(!s.nospend.goal)s.nospend.goal=15;
+  s.game=Object.assign({day:'',plays:0,wins:0},s.game);seedMeals(s);
   // v1: 무지출 달력의 '썼어요' 금액 → 가계부 내역으로 옮기기
   for(const [d,r] of Object.entries(s.nospend.days||{})){
     if(r.t==='spend'){if(r.amt)s.ledger.push({id:uid(),date:d,amt:r.amt,cat:'etc',memo:'무지출 달력에서 옮김'});delete s.nospend.days[d]}
@@ -231,7 +317,7 @@ function migrate(s){
 let S;
 try{S=migrate(Object.assign(defaults(),JSON.parse(localStorage.getItem(KEY)||'{}')))}catch(e){S=migrate(defaults())}
 let saveTimer;
-const save=()=>{localStorage.setItem(KEY,JSON.stringify(S));markDirty();clearTimeout(saveTimer);saveTimer=setTimeout(()=>gcOk()&&gcSync(),1500)};
+const save=()=>{if(stampShop()&&S.shopShare){clearTimeout(save.st);save.st=setTimeout(shopSync,800)}localStorage.setItem(KEY,JSON.stringify(S));markDirty();clearTimeout(saveTimer);saveTimer=setTimeout(()=>gcOk()&&gcSync(),1500)};
 const ui={month:today().slice(0,7),fplace:'all',justStamp:null,editHabits:false,petLine:null,decoSlot:'hat',lcat:'food'};
 
 /* ───────── 카테고리 · 레시피 데이터 ───────── */
@@ -305,7 +391,7 @@ function itemsFor(key){
 function totalXP(){
   let h=0;for(const k in S.hlog)h+=S.hlog[k].length;
   const ns=Object.values(S.nospend.days).filter(r=>r.t==='ok').length;
-  return h*10+ns*15+S.cooked.length*12;
+  return h*10+ns*15+S.cooked.length*12+mealsDoneCount()*5;
 }
 const levelOf=x=>Math.floor(Math.sqrt(x/20))+1;
 const xpFor=l=>20*(l-1)*(l-1);
@@ -374,6 +460,7 @@ function petSVG(stage,m,wear={}){
 const TABS=[
   ['nospend','🗓️','무지출','무지출 챌린지','돈 안 쓴 날엔 도장 쾅!'],
   ['ledger','💰','가계부','가계부','어디에 썼는지 한눈에'],
+  ['meal','🍱','식단','식단 계획','오늘 뭐 먹지 고민 끝'],
   ['subs','💳','구독','구독 정리함','매달 새는 돈 한눈에'],
   ['shop','🛒','장보기','장보기 메모','마트 동선 순서대로'],
   ['fridge','🧊','냉장고','냉장고 파먹기','있는 재료로 뭐 해먹지?'],
@@ -421,8 +508,9 @@ function vNospend(){
   const todayRec=D[t]||sums[t];
   return `
   <div class="hero">
-    <div class="lbl">${m}월 무지출</div>
-    <div class="big">${okCnt}<small>일</small></div>
+    <div class="lbl">${m}월 무지출 · 목표 ${S.nospend.goal}일 ${S.nospend.won[pre]?'🏆 달성!':''}</div>
+    <div class="big">${okCnt}<small>일 / ${S.nospend.goal}일</small></div>
+    <div style="height:8px;background:rgba(255,255,255,.3);border-radius:9px;margin:8px 0 2px"><div style="height:100%;width:${Math.min(100,okCnt/S.nospend.goal*100)}%;background:#fff;border-radius:9px"></div></div>
     <div class="msg">${msg}</div>
     <div class="hero-stats">
       <div><b>🔥 ${st.streak}일</b><span>연속 기록</span></div>
@@ -448,6 +536,8 @@ function vNospend(){
       <button class="btn ghost">저장</button>
     </form>
     <p class="muted" style="margin:8px 0 0">무지출 하루마다 평소 하루 지출만큼 아꼈다고 계산해요.</p>
+    <form data-form="goal" class="row" style="margin-top:12px"><span class="grow" style="font-weight:700">🏆 한 달 목표</span><input type="number" inputmode="numeric" name="goal" value="${S.nospend.goal}" style="width:80px">일<button class="btn ghost">저장</button></form>
+    <p class="muted" style="margin:6px 0 0">목표를 채우면 다마고치 특별 아이템과 🪙 100 코인을 받아요.</p>
   </div>`;
 }
 
@@ -485,7 +575,7 @@ function vSubs(){
     </div>
   </div>
   <button class="btn block" style="margin-bottom:14px;padding:13px" data-act="subEdit">＋ 구독 추가</button>
-  ${review.length?`<div class="card" style="background:#FFF9DB"><h2>🤔 해지 고민 중 <span class="r">${review.length}개</span></h2><p class="muted" style="margin:0">${review.map(s=>esc(s.name)).join(', ')}을(를) 정리하면 1년에 <b style="color:var(--ink)">${won(rTotal*12)}</b> 아낄 수 있어요.</p></div>`:''}
+  ${review.length?`<div class="card" style="background:var(--tint-yellow)"><h2>🤔 해지 고민 중 <span class="r">${review.length}개</span></h2><p class="muted" style="margin:0">${review.map(s=>esc(s.name)).join(', ')}을(를) 정리하면 1년에 <b style="color:var(--ink)">${won(rTotal*12)}</b> 아낄 수 있어요.</p></div>`:''}
   <div class="card">
     <h2>📅 결제 다가오는 순</h2>
     ${list.length?`<div class="list">${list.map(s=>{
@@ -501,7 +591,7 @@ function vSubs(){
   ${S.subs.length?`<div class="card"><h2>📊 분류별</h2>${Object.keys(SUB_CATS).map(c=>{
     const v=S.subs.filter(s=>s.cat===c).reduce((a,s)=>a+monthly(s),0);if(!v)return '';
     return `<div style="margin-bottom:9px"><div class="row" style="font-size:13.5px"><span class="grow">${c}</span><b>${won(v)}</b></div>
-      <div style="height:8px;background:#F3EEE8;border-radius:9px;margin-top:4px"><div style="height:100%;width:${Math.max(4,v/mTotal*100)}%;background:${SUB_CATS[c]};border-radius:9px"></div></div></div>`}).join('')}</div>`:''}`;
+      <div style="height:8px;background:var(--track);border-radius:9px;margin-top:4px"><div style="height:100%;width:${Math.max(4,v/mTotal*100)}%;background:${SUB_CATS[c]};border-radius:9px"></div></div></div>`}).join('')}</div>`:''}`;
 }
 function subSheet(id){
   const s=S.subs.find(x=>x.id===id)||{name:'',price:'',cycle:'m',day:new Date().getDate(),month:new Date().getMonth()+1,cat:'영상',review:false};
@@ -532,7 +622,7 @@ function vShop(){
       <button class="mini" data-act="shopMenu" data-id="${i.id}">${CATS[i.cat][0]} ⋯</button></div>`;
   let groups='';
   for(const c of CAT_ORDER){const its=open.filter(i=>i.cat===c);if(its.length)groups+=`<div class="cat-h">${CATS[c][0]} ${CATS[c][1]}</div><div class="list">${its.map(row).join('')}</div>`}
-  return `
+  return `${shopShareCard()}
   <div class="card">
     <form data-form="shopAdd" class="row">
       <input class="grow" type="text" name="name" placeholder="뭐 사야 해요? (쉼표로 여러 개)" autocomplete="off">
@@ -568,11 +658,11 @@ function expBadge(f){
 }
 function recipeMatches(){
   const t=today();
-  return RECIPES.map(([emo,name,need,opt,sauce])=>{
+  return allRecipes().map(([emo,name,need,opt,sauce,rid,steps])=>{
     const have=need.filter(k=>itemsFor(k).length),miss=need.filter(k=>!itemsFor(k).length),optHave=opt.filter(k=>itemsFor(k).length);
     const used=[...need,...opt].flatMap(itemsFor);
     const urgent=used.some(f=>f.exp&&dayDiff(t,f.exp)<=3);
-    return {emo,name,need,opt,sauce,have,miss,optHave,urgent,used:[...new Map(used.map(f=>[f.id,f])).values()]};
+    return {emo,name,need,opt,sauce,rid,steps,have,miss,optHave,urgent,used:[...new Map(used.map(f=>[f.id,f])).values()]};
   }).filter(r=>r.have.length&&r.miss.length<=1)
     .sort((a,b)=>a.miss.length-b.miss.length||b.urgent-a.urgent||b.optHave.length-a.optHave.length||b.have.length-a.have.length);
 }
@@ -584,11 +674,11 @@ function vFridge(){
   const recs=recipeMatches().slice(0,10);
   const cnt=p=>p==='all'?all.length:all.filter(f=>f.place===p).length;
   return `
-  ${urgent.length?`<div class="card" style="background:#FFF5F5"><h2>⏰ 빨리 먹어야 해요</h2><div>${urgent.map(f=>`<span class="chip" style="background:#fff">${esc(f.name)} ${expBadge(f)}</span>`).join('')}</div></div>`:''}
+  ${urgent.length?`<div class="card" style="background:var(--tint-red)"><h2>⏰ 빨리 먹어야 해요</h2><div>${urgent.map(f=>`<span class="chip" style="background:var(--card)">${esc(f.name)} ${expBadge(f)}</span>`).join('')}</div></div>`:''}
   <div class="card">
     <form data-form="fridgeAdd">
       <div class="row"><input class="grow" type="text" name="name" placeholder="재료 이름 (쉼표로 여러 개)" autocomplete="off" required>
-      <button class="btn">넣기</button></div>
+      <button class="btn">넣기</button><button type="button" class="btn ghost" data-act="scan" title="바코드">📷</button></div>
       <div class="row" style="margin-top:8px">
         <select name="place" style="width:96px"><option value="">자동</option><option>냉장</option><option>냉동</option><option>실온</option></select>
         <input class="grow" type="date" name="exp" title="유통기한 (비우면 자동)">
@@ -607,9 +697,11 @@ function vFridge(){
       :'<div class="empty"><b>🧊</b>냉장고가 비었어요. 재료를 넣어보세요</div>'}
   </div>
   <div class="card">
-    <h2>🍳 이걸로 뭐 해먹지?</h2>
+    <h2>🍳 이걸로 뭐 해먹지? <button class="mini" style="margin-left:auto" data-act="recipeAdd">📒 내 레시피 등록</button></h2>
+    ${S.myRecipes.length?`<div style="margin-bottom:10px">${S.myRecipes.map(r=>`<button class="chip" data-act="recipeEdit" data-id="${r.id}">${esc(r.emo||'⭐')} ${esc(r.name)}</button>`).join('')}</div>`:''}
     ${recs.length?recs.map((r,i)=>`<div class="recipe ${r.miss.length?'':'ready'}">
-      <div class="nm">${r.emo} ${r.name} ${r.miss.length?`<span class="badge b-mute">${r.miss[0]}만 있으면!</span>`:'<span class="badge b-ok">바로 가능</span>'} ${r.urgent?'<span class="badge b-bad">⏰ 임박 재료 활용</span>':''}</div>
+      <div class="nm">${r.emo} ${r.name} ${r.miss.length?`<span class="badge b-mute">${r.miss[0]}만 있으면!</span>`:'<span class="badge b-ok">바로 가능</span>'} ${r.urgent?'<span class="badge b-bad">⏰ 임박 재료 활용</span>':''}${r.rid?`<span class="badge b-mute">📒 내 레시피</span><button class="mini" data-act="recipeEdit" data-id="${r.rid}">✏️</button>`:''}</div>
+      ${r.steps?`<details style="margin:6px 0;font-size:13.5px"><summary style="cursor:pointer;font-weight:700">📖 만드는 법</summary><div style="white-space:pre-wrap;margin-top:4px">${esc(r.steps)}</div></details>`:''}
       <div class="chips">${r.need.map(k=>`<span class="chip ${r.have.includes(k)?'have':'miss'}">${k}</span>`).join('')}${r.opt.map(k=>r.optHave.includes(k)?`<span class="chip opt">+${k}</span>`:'').join('')}${r.sauce?`<span class="muted">양념: ${r.sauce}</span>`:''}</div>
       <div class="acts">
         ${r.miss.length?`<button class="btn sm ghost" data-act="recShop" data-k="${esc(r.miss[0])}">🛒 ${r.miss[0]} 장보기에 추가</button>`:`<button class="btn sm ok" data-act="cook" data-name="${esc(r.name)}">👩‍🍳 만들었어요 +12 XP</button>`}
@@ -664,14 +756,16 @@ function parseSMS(raw){
 }
 function importSMS(text){
   const got=parseSMS(text),have=new Set(S.ledger.map(e=>e.src).filter(Boolean));let n=0,dup=0,unstamped=0;
-  for(const e of got){if(have.has(e.src)){dup++;continue}S.ledger.push({id:uid(),...e});have.add(e.src);n++;
+  for(const e of got){if(have.has(e.src)){dup++;continue}
+    if(e.amt>0){const a=S.ledger.findIndex(x=>x.auto&&x.amt===e.amt&&Math.abs(dayDiff(x.date,e.date))<=3);if(a>=0)S.ledger.splice(a,1)}
+    S.ledger.push({id:uid(),...e});have.add(e.src);n++;
     if(e.amt>0&&S.nospend.days[e.date]&&S.nospend.days[e.date].t==='ok'){delete S.nospend.days[e.date];unstamped++}}
   save();return {n,dup,unstamped,total:got.length};
 }
 function ledgerRow(e){const c=LCATS[e.cat]||LCATS.etc;
   return `<button class="item" style="width:100%;text-align:left" data-act="ledgerEdit" data-id="${e.id}">
     <div class="logo" style="background:${c[2]}22;font-size:19px">${c[0]}</div>
-    <div class="grow"><div class="t">${esc(e.memo||c[1])}</div><div class="s">${c[1]}${e.src?' · 📩 문자':''}</div></div>
+    <div class="grow"><div class="t">${esc(e.memo||c[1])}</div><div class="s">${c[1]}${e.src?' · 📩 문자':''}${e.auto?' · 🔁 자동':''}${e.photo?' · 🧾 사진':''}</div></div>
     <div class="price" style="${e.amt<0?'color:var(--ok)':''}">${e.amt<0?'+'+won(-e.amt):won(e.amt)}</div></button>`}
 function vLedger(){
   const [y,m]=ui.month.split('-').map(Number),pre=ui.month,t=today(),isCur=pre===t.slice(0,7);
@@ -706,10 +800,10 @@ function vLedger(){
       <div style="margin:10px 0 4px" id="lcatChips">${Object.entries(LCATS).map(([k,c])=>`<button type="button" class="chip ${ui.lcat===k?'on':''}" data-act="lcat" data-k="${k}">${c[0]} ${c[1]}</button>`).join('')}</div>
       <div class="row"><input type="date" name="date" value="${isCur?t:pre+'-01'}" style="width:auto" class="grow"><button class="btn">기록</button></div>
     </form>
-    <button class="btn block ghost" style="margin-top:10px" data-act="smsOpen">📩 카드 결제 문자 붙여넣기</button>
+    <div class="row" style="margin-top:10px"><button class="btn ghost grow" data-act="smsOpen">📩 카드 문자 붙여넣기</button><button class="btn ghost grow" data-act="report">📊 월말 리포트</button></div>
   </div>
   ${cats.length?`<div class="card"><h2>📊 어디에 많이 썼을까</h2>${cats.map(([k,v])=>{const c=LCATS[k];return `<div style="margin-bottom:10px"><div class="row" style="font-size:14px"><span class="grow">${c[0]} ${c[1]}</span><span class="muted">${Math.round(v/total*100)}%</span><b style="min-width:84px;text-align:right">${won(v)}</b></div>
-    <div style="height:8px;background:#F3EEE8;border-radius:9px;margin-top:4px"><div style="height:100%;width:${Math.max(3,v/maxv*100)}%;background:${c[2]};border-radius:9px"></div></div></div>`}).join('')}</div>`:''}
+    <div style="height:8px;background:var(--track);border-radius:9px;margin-top:4px"><div style="height:100%;width:${Math.max(3,v/maxv*100)}%;background:${c[2]};border-radius:9px"></div></div></div>`}).join('')}</div>`:''}
   <div class="card">
     <h2>🧾 내역 <span class="r">${ents.length}건</span></h2>
     ${ents.length?Object.entries(groups).map(([d,es])=>`<div class="cat-h"><span class="grow">${md(d)}</span><span>${won(es.reduce((a,e)=>a+e.amt,0))}</span></div><div class="list">${es.map(ledgerRow).join('')}</div>`).join('')
@@ -718,17 +812,19 @@ function vLedger(){
   <div class="card">
     <h2>🎯 한 달 예산</h2>
     <form data-form="budget" class="row"><input class="grow" type="number" inputmode="numeric" name="budget" value="${B||''}" placeholder="예: 800000"><button class="btn ghost">저장</button></form>
-    <p class="muted" style="margin:8px 0 0">구독료는 카드 문자로 들어오면 가계부에도 같이 잡혀요.</p>
+    <label class="opt-row" style="border:0;padding-bottom:0"><input type="checkbox" data-act="autoFixed" ${S.autoFixed?'checked':''}><span class="grow">🔁 구독료는 결제일에 자동으로 기록<br><span class="muted">카드 문자로 같은 금액이 들어오면 자동 기록은 빼요</span></span></label>
   </div>`;
 }
 function ledgerSheet(id,date){
   const e=S.ledger.find(x=>x.id===id)||{amt:'',cat:ui.lcat,memo:'',date:date||today()};
+  if(e.photo)setTimeout(()=>loadPhoto(e.photo).then(u=>{const el=$('#phPrev');if(el&&u)el.innerHTML=`<img src="${u}" style="width:100%;border-radius:12px">`}),0);
   openSheet(`<h3>${id?'지출 수정':'지출 적기'}<button data-act="closeSheet">✕</button></h3>
   <form data-form="ledger" data-id="${id||''}">
     <div class="row field"><div class="grow"><label>금액 (환불·취소는 마이너스)</label><input type="number" inputmode="numeric" name="amt" value="${e.amt}" required></div>
       <div class="grow"><label>날짜</label><input type="date" name="date" value="${e.date}" required></div></div>
     <div class="field"><label>어디서</label><input type="text" name="memo" value="${esc(e.memo)}" placeholder="예: 스타벅스"></div>
     <div class="field"><label>분류</label><select name="cat">${Object.entries(LCATS).map(([k,c])=>`<option value="${k}" ${e.cat===k?'selected':''}>${c[0]} ${c[1]}</option>`).join('')}</select></div>
+    <div class="field"><label>🧾 영수증 사진</label><input type="file" name="photo" accept="image/*" style="font-size:13px"><div id="phPrev" style="margin-top:8px"></div></div>
     ${e.src?`<p class="muted" style="margin-top:-4px">📩 ${esc(e.src)}</p>`:''}
     <div class="stack"><button class="btn block">저장</button>
     ${id?`<button type="button" class="btn block ghost" data-act="ledgerDel" data-id="${id}">🗑️ 삭제</button>`:''}</div>
@@ -739,7 +835,7 @@ function smsSheet(){
   openSheet(`<h3>📩 카드 결제 문자 가져오기<button data-act="closeSheet">✕</button></h3>
   <p class="muted" style="margin-top:-6px">신한카드(다른 카드도 대부분 돼요) 승인 문자를 복사해서 붙여넣으세요. 여러 개를 한꺼번에 넣어도 되고, 이미 넣은 문자는 건너뛰어요.</p>
   <form data-form="sms">
-    <textarea name="text" rows="6" style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:#FFFCF8" placeholder="[Web발신]&#10;신한카드(1234)승인 홍*동 12,300원(일시불)12/09 13:24 스타벅스 누적345,000원"></textarea>
+    <textarea name="text" rows="6" style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:var(--field)" placeholder="[Web발신]&#10;신한카드(1234)승인 홍*동 12,300원(일시불)12/09 13:24 스타벅스 누적345,000원"></textarea>
     <button class="btn block" style="margin-top:8px">가계부에 넣기</button>
   </form>
   <details style="margin-top:14px"><summary style="font-weight:700;cursor:pointer">⚡ 아이폰에서 문자 오면 자동으로 넣기</summary>
@@ -754,12 +850,73 @@ function smsSheet(){
   </details>`);
 }
 
+const MEAL_SLOTS=[['b','🌅','아침'],['l','☀️','점심'],['d','🌙','저녁']];
+const isFree=t=>!t||/^(자유식|약속)/.test(t);
+function mealsDoneCount(){let n=0;for(const m of Object.values(S.meals))for(const k in (m.done||{}))if(m.done[k])n++;return n}
+const ING_WORDS=[...new Set(['닭가슴살','양배추','스팸','두유','홍합','고등어','다짐육','뒷다리살','돼지고기','콩나물','토마토소스','방울토마토','토마토','체다','치즈','식빵','사과','귤','들깨가루','들기름','코인육수','김치','두부','계란','대파','파스타','면','밥','무','김','마라','머스타드','칠리','치폴레','우유','양파','버섯','감자','당근','애호박',...CATS.veg[2],...CATS.meat[2],...CATS.dairy[2]])].filter(w=>w.length>0).sort((a,b)=>b.length-a.length);
+function extractIngs(text){
+  let t=String(text||'').replace(/무침|무국/g,m=>m==='무국'?'무 국':' 나물').replace(/주먹밥\/밥/g,'밥');const found=[];
+  for(const w of ING_WORDS){if(t.includes(w)){found.push(w);t=t.split(w).join(' ')}}
+  return found.filter(w=>!['밥','면','김'].includes(w)||true);
+}
+function weekStart(d){const x=parse(d);const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return ymd(x)}
+function vMeal(){
+  const t=today();if(!ui.week)ui.week=weekStart(t);
+  const tm=S.meals[t];
+  const days=Array.from({length:7},(_,i)=>addDays(ui.week,i));
+  const slotRow=(d,m,k,e,l)=>{const txt=m[k]||'',free=isFree(txt),done=m.done&&m.done[k];
+    return `<div class="meal-row ${done?'done':''}"><span class="meal-lbl">${e} ${l}</span><span class="grow meal-t ${free?'muted':''}">${esc(txt||'—')}</span>
+      ${txt&&!/^약속/.test(txt)?`<button class="check" data-act="mealDone" data-d="${d}" data-k="${k}" title="먹었어요">${done?'✓':''}</button>`:''}</div>`};
+  const dayCard=d=>{const m=S.meals[d]||{},dt=parse(d),w=dt.getDay();
+    return `<div class="card meal-day ${d===t?'is-today':''}">
+      <div class="row" style="margin-bottom:6px"><b style="font-size:15px;${w===0?'color:var(--bad)':w===6?'color:#4C6EF5':''}">${dt.getMonth()+1}/${dt.getDate()} (${DOW[w]})</b>${d===t?'<span class="badge b-ok">오늘</span>':''}
+        <span class="grow"></span>${m.prep?`<span class="badge b-warn" style="white-space:normal;text-align:right">🍳 ${esc(m.prep)}</span>`:''}<button class="mini" data-act="mealEdit" data-d="${d}">✏️</button></div>
+      ${MEAL_SLOTS.map(([k,e,l])=>slotRow(d,m,k,e,l)).join('')}</div>`};
+  const info=S.mealInfo||{memo:'',checks:[]};
+  const doneTodayN=tm?MEAL_SLOTS.filter(([k])=>tm.done&&tm.done[k]).length:0;
+  return `
+  ${tm?`<div class="hero" style="background:linear-gradient(135deg,#40916C,#2D6A4F);box-shadow:0 8px 24px rgba(45,106,79,.25)">
+    <div class="lbl">오늘의 식단 · 먹을 때마다 +5 XP</div>
+    ${MEAL_SLOTS.map(([k,e,l])=>`<div class="row" style="margin-top:8px;align-items:flex-start"><span style="width:52px;font-weight:800;font-size:13px;opacity:.9">${e} ${l}</span><span class="grow" style="font-weight:700">${esc(tm[k]||'—')}</span>
+      ${tm[k]&&!/^약속/.test(tm[k])?`<button class="check" style="border-color:#fff;${tm.done&&tm.done[k]?'background:#fff;color:#2D6A4F':''}" data-act="mealDone" data-d="${t}" data-k="${k}">${tm.done&&tm.done[k]?'✓':''}</button>`:''}</div>`).join('')}
+    ${tm.prep?`<div class="msg" style="margin-top:10px">🍳 오늘 미리 만들기: <b>${esc(tm.prep)}</b></div>`:''}
+    <div class="row" style="margin-top:12px;gap:6px"><button class="btn sm" style="background:rgba(255,255,255,.22)" data-act="mealShop" data-d="${t}">🛒 오늘 재료 확인</button><span class="grow"></span><span style="font-size:13px;opacity:.9">${doneTodayN}/3 먹음</span></div>
+  </div>`:`<div class="card"><div class="empty"><b>🍱</b>오늘 식단이 비어 있어요<br><button class="btn sm" style="margin-top:8px" data-act="mealEdit" data-d="${t}">오늘 식단 적기</button></div></div>`}
+  <div class="card"><div class="cal-head" style="margin:0"><button data-act="mealWeek" data-n="-7">‹</button><b>${parse(ui.week).getMonth()+1}/${parse(ui.week).getDate()} ~ ${parse(days[6]).getMonth()+1}/${parse(days[6]).getDate()}</b><button data-act="mealWeek" data-n="7">›</button></div>
+    <button class="btn sm ghost block" style="margin-top:10px" data-act="mealWeekShop">🛒 이번 주 재료 중 없는 것 장보기에 넣기</button></div>
+  ${days.map(dayCard).join('')}
+  <div class="card"><h2>✅ 체크 <span class="r">${info.checks.filter(c=>c.done).length}/${info.checks.length}</span></h2>
+    ${info.checks.map(c=>`<button class="habit ${c.done?'done':''}" style="padding:9px 12px" data-act="mealCheck" data-id="${c.id}"><span class="check">${c.done?'✓':''}</span><span class="t grow" style="font-size:14px">${esc(c.t)}</span></button>`).join('')}
+    <form data-form="mealCheckAdd" class="row" style="margin-top:6px"><input class="grow" type="text" name="t" placeholder="체크 항목 추가"><button class="btn ghost">추가</button></form></div>
+  <div class="card"><h2>📝 식단 메모 <button class="mini" style="margin-left:auto" data-act="mealMemo">✏️ 수정</button></h2>
+    <div style="white-space:pre-wrap;font-size:13.5px;line-height:1.6">${esc(info.memo||'목표 칼로리, 미리 만들 반찬 등을 적어두세요')}</div></div>`;
+}
+function mealSheet(d){
+  const m=S.meals[d]||{b:'',l:'',d:'',prep:''};
+  openSheet(`<h3>${md(d)} 식단<button data-act="closeSheet">✕</button></h3>
+  <form data-form="meal" data-d="${d}">
+    ${MEAL_SLOTS.map(([k,e,l])=>`<div class="field"><label>${e} ${l}</label><input type="text" name="${k}" value="${esc(m[k]||'')}" placeholder="예: 두유 + 계란 1 / 자유식 / 약속"></div>`).join('')}
+    <div class="field"><label>🍳 미리 만들기·할 일</label><input type="text" name="prep" value="${esc(m.prep||'')}" placeholder="예: 양배추전 2 · 닭가슴살 해동"></div>
+    <div class="stack"><button class="btn block">저장</button><button type="button" class="btn block ghost" data-act="mealShop" data-d="${d}">🛒 이날 재료 장보기 확인</button></div>
+  </form>`);
+}
+function mealShopSheet(dates,title){
+  const ings=new Map();
+  for(const d of dates){const m=S.meals[d];if(!m)continue;for(const k of ['b','l','d','prep'])for(const w of extractIngs(m[k]))ings.set(w,(ings.get(w)||0)+1)}
+  const onList=new Set(S.shop.filter(i=>!i.done).map(i=>i.name));
+  const rows=[...ings.keys()].map(w=>{const have=itemsFor(w).length>0||S.fridge.some(f=>f.name.includes(w));return {w,have,listed:onList.has(w)}});
+  openSheet(`<h3>🛒 ${title}<button data-act="closeSheet">✕</button></h3>
+  <p class="muted" style="margin-top:-6px">식단에 나온 재료예요. 냉장고에 없는 것만 체크해뒀어요.</p>
+  ${rows.length?`<form data-form="mealToShop">${rows.map(r=>`<label class="opt-row"><input type="checkbox" name="w" value="${esc(r.w)}" ${!r.have&&!r.listed?'checked':''}><span class="grow"><b>${esc(r.w)}</b></span>${r.have?'<span class="badge b-ok">냉장고에 있음</span>':r.listed?'<span class="badge b-mute">이미 목록에</span>':'<span class="badge b-warn">없음</span>'}</label>`).join('')}
+    <button class="btn block" style="margin-top:12px">체크한 것 장보기에 넣기</button></form>`:'<div class="empty">찾은 재료가 없어요</div>'}`);
+}
+
 /* 다마고치 꾸미기 */
 const ITEMS={
-  hat:[['ribbon','🎀','리본',40],['flower','🌸','꽃핀',40],['beanie','🧶','털모자',80],['party','🥳','파티 모자',80],['chef','👨‍🍳','셰프 모자',120],['crown','👑','반짝 왕관',300]],
+  hat:[['ribbon','🎀','리본',40],['flower','🌸','꽃핀',40],['beanie','🧶','털모자',80],['party','🥳','파티 모자',80],['chef','👨‍🍳','셰프 모자',120],['crown','👑','반짝 왕관',300],['star','⭐','별 머리핀',-1]],
   face:[['glasses','👓','동그란 안경',60],['sun','🕶️','선글라스',80],['heart','💗','하트 볼터치',50]],
-  neck:[['bow','🎗️','나비넥타이',50],['scarf','🧣','목도리',70],['pearl','📿','진주 목걸이',120]],
-  bg:[['sea','🌊','바닷가',100],['night','🌙','밤하늘',100],['garden','🌷','꽃밭',100],['snow','❄️','눈 오는 날',120]]
+  neck:[['bow','🎗️','나비넥타이',50],['scarf','🧣','목도리',70],['pearl','📿','진주 목걸이',120],['medal','🏅','금메달',-1]],
+  bg:[['sea','🌊','바닷가',100],['night','🌙','밤하늘',100],['garden','🌷','꽃밭',100],['snow','❄️','눈 오는 날',120],['gold','🏆','황금 무대',-1]]
 };
 const SLOTS=[['hat','모자'],['face','얼굴'],['neck','목'],['bg','배경']];
 const pearls=()=>Array.from({length:11},(_,i)=>{const k=i-5;return `<circle cx="${100+k*9}" cy="${141+.32*k*k}" r="5" fill="#FFF9F0" stroke="#E9DCCB" stroke-width="1.5"/>`}).join('');
@@ -770,6 +927,7 @@ const DECO={
     beanie:'<path d="M48 80q52-66 104 0z" fill="#74C0FC"/><path d="M70 60l4 18M90 52l2 24M110 52l-2 24M130 60l-4 18" stroke="#4DABF7" stroke-width="3"/><rect x="44" y="72" width="112" height="15" rx="7.5" fill="#1C7ED6"/><circle cx="100" cy="44" r="10" fill="#fff"/>',
     party:'<path d="M82 62L100 12L118 62Z" fill="#FF922B"/><path d="M88 46l24 0M93 32l14 0" stroke="#FFE066" stroke-width="5"/><circle cx="100" cy="12" r="7" fill="#FF6B6B"/>',
     chef:'<rect x="70" y="46" width="60" height="18" rx="5" fill="#fff" stroke="#E5DDD3" stroke-width="2"/><circle cx="78" cy="38" r="15" fill="#fff" stroke="#E5DDD3" stroke-width="2"/><circle cx="122" cy="38" r="15" fill="#fff" stroke="#E5DDD3" stroke-width="2"/><circle cx="100" cy="28" r="18" fill="#fff" stroke="#E5DDD3" stroke-width="2"/><rect x="72" y="40" width="56" height="20" fill="#fff"/>',
+    star:'<path d="M132 40l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#FFD43B" stroke="#F59F00" stroke-width="2.5" stroke-linejoin="round"/>',
     crown:'<path d="M70 60l6-30 15 17 9-25 9 25 15-17 6 30z" fill="#FFD43B" stroke="#F59F00" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="24" r="4.5" fill="#FF6B6B"/><circle cx="76" cy="31" r="3.5" fill="#4DABF7"/><circle cx="124" cy="31" r="3.5" fill="#69DB7C"/>'
   },
   face:{
@@ -780,16 +938,18 @@ const DECO={
   neck:{
     bow:'<g transform="translate(100 144)"><path d="M0 0L-17-10V10Z" fill="#E03131"/><path d="M0 0L17-10V10Z" fill="#E03131"/><circle r="5" fill="#C92A2A"/></g>',
     scarf:'<path d="M48 136q52 20 104 0v13q-52 20-104 0z" fill="#E8590C"/><path d="M60 142v10M80 147v10M100 149v10M120 147v10M140 142v10" stroke="#FFD8A8" stroke-width="3"/><path d="M118 152l8 26h-17z" fill="#D9480F"/>',
-    pearl:'PEARL'
+    pearl:'PEARL',
+    medal:'<path d="M86 132l14 16 14-16" stroke="#4DABF7" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="100" cy="156" r="11" fill="#FFD43B" stroke="#F59F00" stroke-width="3"/><path d="M100 150v12" stroke="#B26B00" stroke-width="3" stroke-linecap="round"/>'
   }
 };
 const BGS={
   sea:{bg:'linear-gradient(#BDE6FF,#EAF8FF 72%)',ground:'#F3E3C3',deco:[['☀️',8,8],['⛵',74,16],['🐚',6,58],['🌊',84,56]]},
   night:{bg:'linear-gradient(#3B4CCA,#7B5CE6)',ground:'#5F4BB6',dark:1,deco:[['🌙',80,8],['⭐',10,14],['✨',86,42],['⭐',20,46]]},
   garden:{bg:'linear-gradient(#E6FCF5,#FFF0F6)',ground:'#B2F2BB',deco:[['🦋',78,14],['🌸',10,22],['🌷',6,58],['🌼',86,56]]},
+  gold:{bg:'linear-gradient(#FFF3BF,#FFD8A8)',ground:'#FFC078',deco:[['🏆',8,10],['✨',84,16],['🎉',6,58],['⭐',86,56]]},
   snow:{bg:'linear-gradient(#DDEBFF,#F8FBFF)',ground:'#FFFFFF',deco:[['❄️',10,14],['❄️',84,26],['❄️',30,6],['⛄',84,56]]}
 };
-const coins=()=>totalXP()-(S.pet.spent||0);
+const coins=()=>totalXP()-(S.pet.spent||0)+(S.bonus||0)+S.badges.length*BADGE_COIN;
 
 /* ⑤ 다마고치 */
 function vPet(){
@@ -828,13 +988,22 @@ function vPet(){
     <h2>🎨 꾸미기 <span class="r" style="color:#B26B00">🪙 ${cn} 코인</span></h2>
     <div class="seg">${SLOTS.map(([k,l])=>`<button class="${ui.decoSlot===k?'on':''}" data-act="decoSlot" data-k="${k}">${l}</button>`).join('')}</div>
     <div class="deco-grid">${slotItems.map(([k,e,n,price])=>{const id=ui.decoSlot+':'+k,has=own.has(id),on=W[ui.decoSlot]===k;
-      return `<button class="deco-item ${on?'on':''} ${!has&&cn<price?'poor':''}" data-act="deco" data-k="${id}"><span>${e}</span><b>${n}</b><small>${on?'착용 중':has?'보유':'🪙 '+price}</small></button>`}).join('')}</div>
+      return `<button class="deco-item ${on?'on':''} ${!has&&cn<price?'poor':''}" data-act="deco" data-k="${id}"><span>${e}</span><b>${n}</b><small>${on?'착용 중':has?'보유':price<0?'🔒 챌린지':'🪙 '+price}</small></button>`}).join('')}</div>
     <p class="muted" style="margin:8px 0 0">XP를 얻은 만큼 코인이 쌓여요. 코인을 써도 레벨은 그대로예요.${stg===0?' 모자·얼굴·목 아이템은 알에서 깨어나면 쓸 수 있어요.':''}</p>
   </div>
   <div class="card">
     <h2>🎁 다른 탭에서 받는 먹이</h2>
     <div class="bonus"><span>🗓️ 오늘 무지출 도장</span>${nsToday&&nsToday.t==='ok'?'<span class="badge b-ok">+15 XP 받음</span>':`<button class="btn sm ghost" data-act="tab" data-tab="nospend">+15 XP 받으러</button>`}</div>
     <div class="bonus"><span>🍳 냉장고 재료로 요리</span>${cookToday?`<span class="badge b-ok">${cookToday}번 · +${cookToday*12} XP</span>`:`<button class="btn sm ghost" data-act="tab" data-tab="fridge">+12 XP 받으러</button>`}</div>
+  </div>
+  <div class="card">
+    <h2>🎮 미니게임 <span class="r">오늘 보상 ${Math.max(0,GAME_MAX-gamePlays())}번 남음</span></h2>
+    <div class="row"><button class="btn grow" data-act="gamePlay">🃏 짝 맞추기</button><button class="btn ghost grow" data-act="petShare">📤 친구에게 자랑</button></div>
+  </div>
+  <div class="card">
+    <h2>🏅 배지 <span class="r">${S.badges.length}/${BADGES.length} · 출석 ${visitStreak()}일째</span></h2>
+    <div class="badge-grid">${BADGES.map((b,i)=>`<button class="bdg ${S.badges.includes(b[0])?'':'off'}" data-act="badge" data-i="${i}"><span>${b[1]}</span>${b[2]}</button>`).join('')}</div>
+    <p class="muted" style="margin:8px 0 0">배지 하나마다 🪙 ${BADGE_COIN} 코인을 받아요.</p>
   </div>
   <div class="card">
     <h2>🌱 성장 단계</h2>
@@ -851,7 +1020,7 @@ function checkLevel(){
       <button class="btn block" data-act="petGo">보러 가기</button>`),400);
   }
 }
-function gain(msg){toast(msg);checkLevel()}
+function gain(msg){toast(msg);checkLevel();checkBadges()}
 
 /* ───────── 기기 간 동기화 (룩북과 같은 Supabase 계정) ───────── */
 const SB_URL='https://brkpvwuictvdnqyojjkg.supabase.co',SB_KEY='sb_publishable_YGl42hSSGKCS8ulowQJBdQ_6Vp2ABJM';
@@ -870,7 +1039,42 @@ drop policy if exists "lifekit_delete_own" on public.lifekit;
 create policy "lifekit_select_own" on public.lifekit for select using (auth.uid() = user_id);
 create policy "lifekit_insert_own" on public.lifekit for insert with check (auth.uid() = user_id);
 create policy "lifekit_update_own" on public.lifekit for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
-create policy "lifekit_delete_own" on public.lifekit for delete using (auth.uid() = user_id);`;
+create policy "lifekit_delete_own" on public.lifekit for delete using (auth.uid() = user_id);
+create table if not exists public.lifekit_photos (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  data text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.lifekit_photos enable row level security;
+drop policy if exists "lifekit_photos_own" on public.lifekit_photos;
+create policy "lifekit_photos_own" on public.lifekit_photos for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create table if not exists public.lifekit_shared (
+  code text primary key,
+  data jsonb not null default '{}'::jsonb,
+  version integer not null default 1,
+  updated_at timestamptz not null default now()
+);
+alter table public.lifekit_shared enable row level security;
+create or replace function public.lifekit_shared_get(p_code text) returns jsonb
+language sql security definer set search_path = public as $$
+  select jsonb_build_object('data', data, 'version', version) from lifekit_shared where code = p_code
+$$;
+create or replace function public.lifekit_shared_put(p_code text, p_data jsonb, p_version integer) returns integer
+language plpgsql security definer set search_path = public as $$
+declare v integer;
+begin
+  if length(p_code) < 12 then raise exception 'bad code'; end if;
+  insert into lifekit_shared(code, data, version) values (p_code, p_data, 1)
+  on conflict (code) do update set data = excluded.data, version = lifekit_shared.version + 1, updated_at = now()
+  where lifekit_shared.version = p_version
+  returning version into v;
+  return v;
+end $$;
+revoke all on function public.lifekit_shared_get(text) from public;
+revoke all on function public.lifekit_shared_put(text, jsonb, integer) from public;
+grant execute on function public.lifekit_shared_get(text) to anon, authenticated;
+grant execute on function public.lifekit_shared_put(text, jsonb, integer) to anon, authenticated;`;
 const CL={sb:null,user:null,status:'off',err:'',busy:false,again:false,last:0};
 const META='lifekit-meta';
 let M={};try{M=JSON.parse(localStorage.getItem(META)||'{}')}catch(_){}
@@ -882,10 +1086,11 @@ async function cloudInit(){
   try{await loadSB()}catch(e){CL.status='error';CL.err='인터넷 연결을 확인해주세요';paintCloud();return}
   CL.sb=supabase.createClient(SB_URL,SB_KEY);
   const {data}=await CL.sb.auth.getSession();CL.user=data&&data.session?data.session.user:null;
-  CL.sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?ses.user:null;if((u&&u.id)!==(CL.user&&CL.user.id)){CL.user=u;if(u)cloudSync();else{CL.status='off';render()}}});
+  CL.sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>ACT.pwChange(),300);const u=ses?ses.user:null;if((u&&u.id)!==(CL.user&&CL.user.id)){CL.user=u;if(u)cloudSync();else{CL.status='off';render()}}});
+  if(S.shopShare)shopSync();
   if(CL.user)await cloudSync();else render();
 }
-function keepLocal(n,old){n.tab=old.tab;n.gcal.connected=old.gcal.connected;return n}
+function keepLocal(n,old){n.tab=old.tab;n.gcal.connected=old.gcal.connected;n.theme=old.theme;n.lastSummary=old.lastSummary;n.morning=old.morning;return n}
 function adopt(d){return keepLocal(migrate(Object.assign(defaults(),JSON.parse(JSON.stringify(d)))),S)}
 function mergeState(L,Rraw){
   const R=adopt(Rraw);
@@ -900,6 +1105,11 @@ function mergeState(L,Rraw){
   R.fstat={eaten:Math.max(L.fstat.eaten,R.fstat.eaten),wasted:Math.max(L.fstat.wasted,R.fstat.wasted)};
   R.pet.born=L.pet.born<R.pet.born?L.pet.born:R.pet.born;R.pet.maxLv=Math.max(L.pet.maxLv||1,R.pet.maxLv||1);
   R.pet.spent=Math.max(L.pet.spent||0,R.pet.spent||0);R.pet.owned=[...new Set([...(L.pet.owned||[]),...(R.pet.owned||[])])];
+  const md0=R.meals;R.meals=Object.assign({},L.meals,md0);for(const [d,m] of Object.entries(L.meals))if(md0[d])R.meals[d]={...m,...md0[d],done:{...(m.done||{}),...(md0[d].done||{})}};
+  R.myRecipes=byId(L.myRecipes,R.myRecipes);R.barcodes=Object.assign({},L.barcodes,R.barcodes);R.visits=Object.assign({},L.visits,R.visits);
+  R.badges=[...new Set([...L.badges,...R.badges])];R.bonus=Math.max(L.bonus||0,R.bonus||0);R.game.wins=Math.max(L.game.wins||0,R.game.wins||0);
+  R.nospend.won=Object.assign({},L.nospend.won,R.nospend.won);R.autoDone=Object.assign({},L.autoDone,R.autoDone);
+  for(const [k,v] of Object.entries(L.shopDel||{}))R.shopDel[k]=Math.max(R.shopDel[k]||0,v);if(!R.mealInfo)R.mealInfo=L.mealInfo;if(!R.shopShare)R.shopShare=L.shopShare;
   if(!R.budget)R.budget=L.budget;if(!R.gcal.clientId)R.gcal.clientId=L.gcal.clientId;R.gcal.map=Object.assign({},L.gcal.map,R.gcal.map);
   return R;
 }
@@ -940,7 +1150,7 @@ function paintCloud(){
 }
 function cloudBanner(){
   if(CL.user||M.hideBanner||!CL.sb)return '';
-  return `<div class="card" style="background:#EDF2FF;display:flex;gap:10px;align-items:center">
+  return `<div class="card" style="background:var(--tint-blue);display:flex;gap:10px;align-items:center">
     <div class="grow" style="font-size:14px"><b>☁️ PC·폰 기록 합치기</b><br><span class="muted">룩북 계정으로 로그인하면 어느 기기에서 열어도 같은 기록이 보여요</span></div>
     <button class="btn sm" data-act="settings">로그인</button><button class="mini" data-act="hideBanner">✕</button></div>`;
 }
@@ -949,18 +1159,20 @@ function cloudSettingsHTML(){
   if(!CL.user)return `<div id="cloudBox" class="field"><label>☁️ 기기 간 동기화</label>
     <p class="muted" style="margin-top:0">룩북에서 쓰는 이메일·비밀번호로 로그인하세요. PC와 폰에서 각각 한 번씩 로그인하면 기록이 합쳐지고, 이후에는 자동으로 맞춰져요.</p>
     <form data-form="login"><div class="stack"><input type="text" name="email" inputmode="email" autocomplete="email" placeholder="이메일" required>
-      <input type="password" name="pw" autocomplete="current-password" placeholder="비밀번호" required style="width:100%;border:1.5px solid var(--line);background:#FFFCF8;border-radius:12px;padding:11px 12px">
-      <div class="row"><button class="btn grow" name="mode" value="in">로그인</button><button class="btn ghost grow" name="mode" value="up">처음이에요 (가입)</button></div></div></form></div>`;
+      <input type="password" name="pw" autocomplete="current-password" placeholder="비밀번호" required style="width:100%;border:1.5px solid var(--line);background:var(--field);border-radius:12px;padding:11px 12px">
+      <div class="row"><button class="btn grow" name="mode" value="in">로그인</button><button class="btn ghost grow" name="mode" value="up">처음이에요 (가입)</button></div>
+      <button class="btn sm ghost block" name="mode" value="reset" formnovalidate>🔑 비밀번호를 잊었어요</button></div></form>
+    ${CL.loginErr?`<p style="color:var(--bad);font-size:13px;margin:8px 0 0">${esc(CL.loginErr)}</p>`:''}</div>`;
   const notable=CL.status==='error'&&CL.err==='notable';
   return `<div id="cloudBox" class="field"><label>☁️ 기기 간 동기화</label>
     <div class="row" style="margin-bottom:6px"><span class="grow">${CL.status==='ok'?'🟢 동기화됨':CL.status==='syncing'?'⏳ 동기화 중…':CL.status==='error'?'⚠️ 동기화 안 됨':'⚪ 대기'}<br><span class="muted">${esc(CL.user.email||'')}${CL.last?' · '+new Date(CL.last).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):''}</span></span>
       <button class="btn sm ghost" data-act="cloudNow">지금 동기화</button></div>
-    ${notable?`<div class="card" style="background:#FFF9DB;box-shadow:none;padding:12px"><b>처음 한 번만 설정이 필요해요</b>
+    ${notable?`<div class="card" style="background:var(--tint-yellow);box-shadow:none;padding:12px"><b>처음 한 번만 설정이 필요해요</b>
       <ol style="padding-left:18px;font-size:13.5px;line-height:1.7;margin:6px 0">
         <li>아래 <b>SQL 복사</b>를 누르고</li><li><a href="${SQL_URL}" target="_blank" rel="noopener">Supabase SQL 편집기</a>를 열어 붙여넣은 뒤 <b>Run</b></li><li>돌아와서 <b>다시 시도</b></li></ol>
       <div class="row"><button class="btn sm" data-act="copySQL">📋 SQL 복사</button><button class="btn sm ghost" data-act="cloudNow">다시 시도</button></div></div>`
     :CL.status==='error'?`<p class="muted" style="color:var(--bad)">${esc(CL.err)}</p>`:''}
-    <button class="btn sm ghost" data-act="logout">로그아웃</button></div>`;
+    <div class="row"><button class="btn sm ghost" data-act="pwChange">🔑 비밀번호 바꾸기</button><button class="btn sm ghost" data-act="logout">로그아웃</button></div></div>`;
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CL.user)cloudSync()});
 setInterval(()=>{if(!document.hidden&&CL.user&&!M.dirty)cloudSync()},60000);
@@ -1054,9 +1266,254 @@ function gcSettingsHTML(){
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.gtog;if(!k)return;S.gcal[k]=e.target.checked;
   if(k==='show'){GC.events={}}save();if(k!=='show'&&gcOk())gcSync()});
 
+/* ───────── 고정지출 자동 기록 ───────── */
+const SUB2L={'영상':'fun','음악':'fun','쇼핑':'shop','클라우드·앱':'life','생활·배달':'life','기타':'life'};
+function payDatesBetween(s,from,to){
+  const out=[],f=parse(from),t=parse(to),cl=(y,mo,d)=>new Date(y,mo,Math.min(d,new Date(y,mo+1,0).getDate()));
+  if(s.cycle==='y'){for(let y=f.getFullYear();y<=t.getFullYear();y++){const d=cl(y,s.month-1,s.day);if(d>=f&&d<=t)out.push(ymd(d))}}
+  else{let y=f.getFullYear(),m=f.getMonth();while(y<t.getFullYear()||(y===t.getFullYear()&&m<=t.getMonth())){const d=cl(y,m,s.day);if(d>=f&&d<=t)out.push(ymd(d));m++;if(m>11){m=0;y++}}}
+  return out;
+}
+function autoFixed(){
+  if(!S.autoFixed)return 0;const t=today();let n=0;
+  for(const s of S.subs){if(!s.autoFrom)s.autoFrom=t;
+    for(const d of payDatesBetween(s,s.autoFrom,t)){const key=s.id+'@'+d;if(S.autoDone[key])continue;S.autoDone[key]=1;
+      S.ledger.push({id:'auto-'+key,date:d,amt:s.price,cat:SUB2L[s.cat]||'life',memo:`${s.name} (구독 자동)`,auto:true});n++}}
+  return n;
+}
+
+/* ───────── 공유 카드 이미지 ───────── */
+function svgToImg(svg){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" '))})}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+async function makeCard({grad,title,sub,big,bigSub,rows,svg,foot}){
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,grad[0]);g.addColorStop(1,grad[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
+  const F='"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  c.fillStyle='#fff';c.font=`800 64px ${F}`;c.fillText(title,80,150);c.globalAlpha=.85;c.font=`600 36px ${F}`;c.fillText(sub,80,210);c.globalAlpha=1;
+  let y=260;
+  if(svg){const im=await svgToImg(svg);if(im)c.drawImage(im,W/2-260,y-10,520,520);y+=520}
+  if(big){c.font=`900 120px ${F}`;c.fillText(big,80,y+120);c.font=`600 38px ${F}`;c.globalAlpha=.9;c.fillText(bigSub||'',80,y+180);c.globalAlpha=1;y+=230}
+  const rh=96,boxH=rows.length*rh+40;c.fillStyle='rgba(255,255,255,.95)';rr(c,60,y,W-120,boxH,40);c.fill();
+  rows.forEach(([l,v],i)=>{const yy=y+40+i*rh+56;c.fillStyle='#8A7F76';c.font=`600 38px ${F}`;c.fillText(l,110,yy);c.fillStyle='#2B2622';c.font=`800 44px ${F}`;const tw=c.measureText(v).width;c.fillText(v,W-110-tw,yy)});
+  c.fillStyle='#fff';c.globalAlpha=.8;c.font=`600 30px ${F}`;c.fillText(foot||'살림 키트',80,H-60);c.globalAlpha=1;
+  return new Promise(res=>cv.toBlob(res,'image/png'));
+}
+async function showCard(blob,name){
+  const url=URL.createObjectURL(blob);ui.cardBlob=blob;ui.cardName=name;
+  openSheet(`<h3>공유 카드<button data-act="closeSheet">✕</button></h3><img src="${url}" style="width:100%;border-radius:16px;display:block;margin-bottom:12px">
+    <div class="row"><button class="btn grow" data-act="cardShare">📤 공유하기</button><button class="btn ghost grow" data-act="cardSave">💾 저장</button></div>`);
+}
+async function reportCard(){
+  const pre=ui.month,[y,m]=pre.split('-').map(Number),ents=S.ledger.filter(e=>e.date.startsWith(pre)),total=ents.reduce((a,e)=>a+e.amt,0);
+  const by={};for(const e of ents)by[e.cat]=(by[e.cat]||0)+e.amt;const top=Object.entries(by).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1])[0];
+  const ok=Object.keys(S.nospend.days).filter(k=>k.startsWith(pre)&&S.nospend.days[k].t==='ok').length;
+  const hab=Object.entries(S.hlog).filter(([d])=>d.startsWith(pre)).reduce((a,[,v])=>a+v.length,0);
+  const meals=Object.entries(S.meals).filter(([d])=>d.startsWith(pre)).reduce((a,[,v])=>a+Object.values(v.done||{}).filter(Boolean).length,0);
+  const rows=[['무지출',`${ok}일`],['가장 많이 쓴 곳',top?`${LCATS[top[0]][0]} ${LCATS[top[0]][1]}`:'-'],['예산',S.budget?(total<=S.budget?`${won(S.budget-total)} 남음`:`${won(total-S.budget)} 초과`):'-'],['구독 고정비',won(S.subs.reduce((a,s)=>a+monthly(s),0))+'/월'],['습관 체크',`${hab}회`],['식단 지킨 끼니',`${meals}끼`],['요리 · 버린 재료',`${S.cooked.filter(c=>c.date.startsWith(pre)).length}회 · ${S.fstat.wasted}개`]];
+  showCard(await makeCard({grad:['#20C997','#0CA678'],title:`${m}월 살림 리포트`,sub:`${y}년 ${m}월 한 달 돌아보기`,big:won(total),bigSub:'이번 달 지출',rows}),`살림리포트-${pre}.png`);
+}
+async function petCard(){
+  const x=totalXP(),lv=levelOf(x),stg=stageOf(lv);
+  const svg=petSVG(stg,'joy',stg?(S.pet.wear||{}):{});
+  showCard(await makeCard({grad:['#FFB088','#FF6F91'],title:`${S.pet.name} Lv.${lv}`,sub:`${STAGES[stg][0]} · 함께한 지 ${dayDiff(S.pet.born,today())+1}일째`,svg,
+    rows:[['총 경험치',`${x} XP`],['획득 배지',`${S.badges.length}개`],['무지출 도장',`${nsStats().total}개`],['연속 출석',`${visitStreak()}일`]],foot:'살림 키트 · 습관 다마고치'}),`${S.pet.name}.png`);
+}
+
+/* ───────── 영수증 사진 (기기 저장 + 클라우드) ───────── */
+let _db;function idb(){return _db||(_db=new Promise((res,rej)=>{const r=indexedDB.open('lifekit',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+async function idbPut(k,v){const db=await idb();return new Promise(res=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(v,k);tx.oncomplete=()=>res()})}
+async function idbGet(k){const db=await idb();return new Promise(res=>{const r=db.transaction('photos').objectStore('photos').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)})}
+async function shrinkImg(file,max=900,q=.6){
+  const url=URL.createObjectURL(file);const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const s=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);return cv.toDataURL('image/jpeg',q);
+}
+async function savePhoto(id,dataUrl){await idbPut(id,dataUrl);if(CL.user)try{await CL.sb.from('lifekit_photos').upsert({id,user_id:CL.user.id,data:dataUrl})}catch(_){}}
+async function loadPhoto(id){let d=await idbGet(id);if(!d&&CL.user){try{const {data}=await CL.sb.from('lifekit_photos').select('data').eq('id',id).maybeSingle();if(data){d=data.data;idbPut(id,d)}}catch(_){}}return d}
+
+/* ───────── 바코드 ───────── */
+const SC={stream:null,reader:null,timer:null};
+function stopScan(){if(SC.timer)cancelAnimationFrame(SC.timer);SC.timer=null;try{SC.reader&&SC.reader.reset()}catch(_){}SC.reader=null;
+  if(SC.stream){SC.stream.getTracks().forEach(t=>t.stop());SC.stream=null}}
+function loadZX(){return new Promise((res,rej)=>{if(window.ZXing)return res();const s=document.createElement('script');s.src='vendor/zxing.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function startScan(){
+  openSheet(`<h3>📷 바코드 찍기<button data-act="closeSheet">✕</button></h3>
+    <video id="bcVideo" playsinline muted style="width:100%;border-radius:16px;background:#000;aspect-ratio:4/3;object-fit:cover"></video>
+    <p class="muted" id="bcMsg" style="text-align:center">상품 바코드를 화면 가운데에 맞춰주세요</p>
+    <form data-form="barcodeManual" class="row"><input class="grow" type="text" name="code" inputmode="numeric" placeholder="바코드 숫자 직접 입력"><button class="btn ghost">확인</button></form>`);
+  const v=$('#bcVideo'),msg=t=>{const m=$('#bcMsg');if(m)m.textContent=t};
+  try{
+    if('BarcodeDetector' in window){
+      SC.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});v.srcObject=SC.stream;await v.play();
+      const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});
+      const loop=async()=>{if(!SC.stream)return;try{const r=await det.detect(v);if(r.length){stopScan();return onBarcode(r[0].rawValue)}}catch(_){}SC.timer=requestAnimationFrame(loop)};loop();
+    }else{
+      await loadZX();SC.reader=new ZXing.BrowserMultiFormatReader();
+      await SC.reader.decodeFromConstraints({video:{facingMode:'environment'}},v,(res)=>{if(res&&SC.reader){const code=res.getText();stopScan();onBarcode(code)}});
+    }
+  }catch(e){msg('카메라를 열 수 없어요. 권한을 허용하거나 숫자를 직접 입력해주세요.')}
+}
+async function onBarcode(code){
+  let name=S.barcodes[code]||'',src=name?'전에 등록한 이름':'';
+  if(!name){openSheet(`<h3>🔎 ${esc(code)}<button data-act="closeSheet">✕</button></h3><p class="muted">상품 정보를 찾는 중…</p>`);
+    try{const ac=new AbortController();setTimeout(()=>ac.abort(),5000);
+      const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_ko,brands`,{signal:ac.signal});
+      const j=await r.json();if(j&&j.product){name=(j.product.product_name_ko||j.product.product_name||'').trim();if(name)src='상품 정보에서 찾음'}}catch(_){}}
+  const c=guessCat(name||'');
+  openSheet(`<h3>🧊 냉장고에 넣기<button data-act="closeSheet">✕</button></h3>
+    <p class="muted" style="margin-top:-6px">바코드 ${esc(code)} · ${src||'처음 보는 상품이에요. 이름을 적어주면 다음부턴 자동으로 채워요'}</p>
+    <form data-form="barcodeAdd" data-code="${esc(code)}">
+      <div class="field"><label>이름</label><input type="text" name="name" value="${esc(name)}" required placeholder="예: 서울우유 1L"></div>
+      <div class="row field"><div style="width:110px"><label>보관</label><select name="place">${['냉장','냉동','실온'].map(p=>`<option ${placeOf(c)===p?'selected':''}>${p}</option>`).join('')}</select></div>
+        <div class="grow"><label>유통기한</label><input type="date" name="exp" value="${isFood(c)?addDays(today(),EXP_DAYS[c]||7):''}"></div></div>
+      <div class="stack"><button class="btn block">넣기</button><button type="button" class="btn block ghost" data-act="scan">📷 하나 더 찍기</button></div></form>`);
+}
+
+/* ───────── 내 레시피 ───────── */
+function allRecipes(){return [...(S.myRecipes||[]).map(r=>[r.emo||'⭐',r.name,r.need,r.opt||[],r.sauce||'',r.id,r.steps||'']),...RECIPES]}
+function recipeSheet(id){
+  const r=S.myRecipes.find(x=>x.id===id)||{emo:'⭐',name:'',need:[],opt:[],sauce:'',steps:''};
+  openSheet(`<h3>${id?'내 레시피 수정':'📒 내 레시피 등록'}<button data-act="closeSheet">✕</button></h3>
+  <form data-form="recipe" data-id="${id||''}">
+    <div class="row field"><div style="width:64px"><label>이모지</label><input type="text" name="emo" value="${esc(r.emo)}" maxlength="2" style="text-align:center"></div>
+      <div class="grow"><label>요리 이름</label><input type="text" name="name" value="${esc(r.name)}" required placeholder="예: 양배추전"></div></div>
+    <div class="field"><label>꼭 필요한 재료 (쉼표로)</label><input type="text" name="need" value="${esc(r.need.join(', '))}" required placeholder="예: 양배추, 계란"></div>
+    <div class="field"><label>있으면 좋은 재료</label><input type="text" name="opt" value="${esc((r.opt||[]).join(', '))}" placeholder="예: 대파, 치즈"></div>
+    <div class="field"><label>양념</label><input type="text" name="sauce" value="${esc(r.sauce||'')}" placeholder="예: 소금"></div>
+    <div class="field"><label>만드는 법</label><textarea name="steps" rows="4" class="ta" placeholder="1. 양배추 채 썰고 소금 5분&#10;2. 물기 짜고 계란이랑 섞기">${esc(r.steps||'')}</textarea></div>
+    <div class="stack"><button class="btn block">저장</button>${id?`<button type="button" class="btn block ghost" data-act="recipeDel" data-id="${id}">🗑️ 삭제</button>`:''}</div>
+  </form>`);
+}
+
+/* ───────── 출석 · 배지 ───────── */
+function visitStreak(){let n=0,d=today();if(!S.visits[d])d=addDays(d,-1);while(S.visits[d]){n++;d=addDays(d,-1)}return n}
+function bestVisit(){const ks=Object.keys(S.visits).sort();let b=0,r=0,p=null;for(const k of ks){r=p&&dayDiff(p,k)===1?r+1:1;b=Math.max(b,r);p=k}return b}
+const BADGES=[
+ ['first','🌱','첫걸음','첫 기록 남기기',()=>totalXP()>0],
+ ['visit7','📅','7일 출석','7일 연속으로 열어보기',()=>bestVisit()>=7],
+ ['visit30','🗓️','30일 출석','30일 연속으로 열어보기',()=>bestVisit()>=30],
+ ['habit100','💪','습관 100번','습관 체크 100번',()=>Object.values(S.hlog).reduce((a,v)=>a+v.length,0)>=100],
+ ['ns10','🐷','무지출 10일','무지출 도장 10개',()=>nsStats().total>=10],
+ ['ns30','🏦','저축왕','무지출 도장 30개',()=>nsStats().total>=30],
+ ['chal','🏆','챌린지 성공','한 달 무지출 목표 달성',()=>Object.keys(S.nospend.won||{}).length>=1],
+ ['cook10','👩‍🍳','요리사','냉장고 재료로 요리 10번',()=>S.cooked.length>=10],
+ ['meal30','🥗','식단 지킴이','식단대로 30끼 먹기',()=>mealsDoneCount()>=30],
+ ['ledger30','🧾','꼼꼼이','가계부 30건 기록',()=>S.ledger.length>=30],
+ ['nowaste','♻️','알뜰 냉장고','재료 20개 먹고 버린 건 10% 이하',()=>S.fstat.eaten>=20&&S.fstat.wasted<=S.fstat.eaten/10],
+ ['game10','🎮','게임 고수','짝 맞추기 10판 성공',()=>(S.game.wins||0)>=10],
+ ['deco5','👗','패셔니스타','꾸미기 아이템 5개 모으기',()=>(S.pet.owned||[]).length>=5],
+ ['lv10','👑','다 컸어요','다마고치 Lv.10',()=>levelOf(totalXP())>=10]];
+const BADGE_COIN=30;
+function checkBadges(){const got=new Set(S.badges);const nw=BADGES.filter(b=>!got.has(b[0])&&b[4]());
+  if(!nw.length)return;for(const b of nw)S.badges.push(b[0]);localStorage.setItem(KEY,JSON.stringify(S));markDirty();
+  setTimeout(()=>toast(`🏅 배지 획득: ${nw.map(b=>b[2]).join(', ')} (+${BADGE_COIN*nw.length} 코인)`),300)}
+
+/* ───────── 미니게임: 짝 맞추기 ───────── */
+const MG={cards:[],open:[],done:new Set(),moves:0,lock:false};
+const GAME_MAX=3;
+function gamePlays(){return S.game.day===today()?S.game.plays:0}
+function gameStart(){const e=['🍎','🥕','🥚','🧀','🍙','🍓'];MG.cards=[...e,...e].sort(()=>Math.random()-.5);MG.open=[];MG.done=new Set();MG.moves=0;MG.lock=false;gameDraw()}
+function gameDraw(){
+  openSheet(`<h3>🎮 짝 맞추기<button data-act="closeSheet">✕</button></h3>
+  <p class="muted" style="margin-top:-6px">같은 그림 두 장을 찾아요. 적게 뒤집을수록 코인을 많이 받아요. (오늘 보상 ${Math.max(0,GAME_MAX-gamePlays())}번 남음)</p>
+  <div class="mg-grid">${MG.cards.map((e,i)=>{const up=MG.open.includes(i)||MG.done.has(i);return `<button class="mg-card ${up?'up':''} ${MG.done.has(i)?'ok':''}" data-act="mg" data-i="${i}">${up?e:'❓'}</button>`}).join('')}</div>
+  <p style="text-align:center;font-weight:800;margin:10px 0 0">뒤집은 횟수 ${MG.moves}</p>`);
+}
+function gameTap(i){
+  if(MG.lock||MG.done.has(i)||MG.open.includes(i))return;MG.open.push(i);
+  if(MG.open.length===2){MG.moves++;const [a,b]=MG.open;
+    if(MG.cards[a]===MG.cards[b]){MG.done.add(a);MG.done.add(b);MG.open=[]}
+    else{MG.lock=true;setTimeout(()=>{MG.open=[];MG.lock=false;gameDraw()},700)}}
+  gameDraw();
+  if(MG.done.size===MG.cards.length){
+    const t=today();if(S.game.day!==t){S.game.day=t;S.game.plays=0}
+    S.game.wins=(S.game.wins||0)+1;let msg='🎉 성공! ';
+    if(S.game.plays<GAME_MAX){const r=Math.max(5,30-(MG.moves-6)*3);S.game.plays++;S.bonus=(S.bonus||0)+r;msg+=`+${r} 코인`}else msg+='(오늘 보상은 다 받았어요)';
+    save();checkBadges();setTimeout(()=>{openSheet(`<div class="confetti">🎉</div><h3 style="justify-content:center">${msg}</h3><p class="muted" style="text-align:center">${MG.moves}번 만에 다 맞췄어요</p><div class="stack"><button class="btn block" data-act="gamePlay">한 판 더</button><button class="btn block ghost" data-act="closeSheet">닫기</button></div>`);render()},500);
+  }
+}
+
+/* ───────── 무지출 한 달 챌린지 ───────── */
+const CHAL_REWARDS=['hat:star','neck:medal','bg:gold'];
+function checkChallenge(){
+  const pre=today().slice(0,7),goal=S.nospend.goal||15;
+  const ok=Object.keys(S.nospend.days).filter(k=>k.startsWith(pre)&&S.nospend.days[k].t==='ok').length;
+  if(ok<goal||S.nospend.won[pre])return;
+  S.nospend.won[pre]=true;const own=S.pet.owned||(S.pet.owned=[]);const item=CHAL_REWARDS.find(r=>!own.includes(r));
+  if(item)own.push(item);S.bonus=(S.bonus||0)+100;save();
+  const it=item?ITEMS[item.split(':')[0]].find(i=>i[0]===item.split(':')[1]):null;
+  setTimeout(()=>openSheet(`<div class="confetti">🏆</div><h3 style="justify-content:center">이번 달 무지출 ${goal}일 달성!</h3>
+    <p class="muted" style="text-align:center">${it?`특별 아이템 <b>${it[1]} ${it[2]}</b>와 `:''}🪙 100 코인을 받았어요</p>
+    <button class="btn block" data-act="petGo">다마고치에게 입혀보기</button>`),500);
+}
+
+/* ───────── 아침 요약 ───────── */
+function summarySheet(){
+  const t=today(),m=S.meals[t],exp=S.fridge.filter(f=>f.exp&&dayDiff(t,f.exp)<=2).sort((a,b)=>a.exp<b.exp?-1:1);
+  const pays=S.subs.map(s=>({...s,next:nextPay(s)})).filter(s=>dayDiff(t,s.next)<=3).sort((a,b)=>a.next<b.next?-1:1);
+  const pre=t.slice(0,7),spent=S.ledger.filter(e=>e.date.startsWith(pre)).reduce((a,e)=>a+e.amt,0);
+  const hn=S.habits.length,hd=doneOn(t),h=new Date().getHours();
+  openSheet(`<h3>${h<11?'☀️ 좋은 아침이에요':h<17?'🌤️ 오늘 요약':'🌙 오늘 요약'}<button data-act="closeSheet">✕</button></h3>
+  <p class="muted" style="margin-top:-8px">${md(t)}</p>
+  ${m?`<div class="sum-sec"><b>🍱 오늘 식단</b>${MEAL_SLOTS.map(([k,e,l])=>`<div>${e} ${esc(m[k]||'—')}</div>`).join('')}${m.prep?`<div class="muted">🍳 미리 만들기: ${esc(m.prep)}</div>`:''}</div>`:''}
+  <div class="sum-sec"><b>⏰ 유통기한 임박</b>${exp.length?exp.map(f=>`<div>${esc(f.name)} ${expBadge(f)}</div>`).join(''):'<div class="muted">없어요 👍</div>'}</div>
+  <div class="sum-sec"><b>💳 3일 안에 결제</b>${pays.length?pays.map(s=>`<div>${esc(s.name)} ${won(s.price)} <span class="badge b-warn">${dLabel(dayDiff(t,s.next))}</span></div>`).join(''):'<div class="muted">없어요</div>'}</div>
+  <div class="sum-sec"><b>✅ 오늘 습관</b><div>${hd}/${hn} 완료 ${hn&&hd<hn?'· '+esc(S.pet.name)+'이(가) 기다려요 🥺':''}</div></div>
+  ${S.budget?`<div class="sum-sec"><b>💰 이번 달 예산</b><div>${won(Math.max(0,S.budget-spent))} 남음</div></div>`:''}
+  <div class="stack" style="margin-top:12px"><button class="btn block" data-act="closeSheet">오늘도 화이팅!</button></div>
+  <details style="margin-top:12px"><summary class="muted" style="cursor:pointer">🔔 매일 아침 알림으로 받으려면</summary>
+    <p style="font-size:13.5px;line-height:1.7">아이폰 <b>단축어</b> → <b>자동화</b> → <b>＋</b> → <b>특정 시간</b>(예: 오전 8시, 즉시 실행) → 동작 <b>URL 열기</b>에 아래 주소를 넣으면, 매일 그 시간에 이 요약이 열려요.
+    <input type="text" readonly value="${esc(location.origin+location.pathname+'#summary')}" onclick="this.select()" style="margin-top:6px"></p></details>`);
+}
+
+/* ───────── 가족과 장보기 공유 ───────── */
+let shopSnap=null,shopBusy=false,shopAgain=false;
+function snapShop(){const m={};for(const i of S.shop)m[i.id]=JSON.stringify({...i,t:0});return m}
+function stampShop(){
+  if(!shopSnap){shopSnap=snapShop();return false}
+  let ch=false;const now=Date.now(),cur=new Set();
+  for(const i of S.shop){cur.add(i.id);const j=JSON.stringify({...i,t:0});if(shopSnap[i.id]!==j){i.t=now;ch=true}}
+  for(const id of Object.keys(shopSnap))if(!cur.has(id)){S.shopDel[id]=now;ch=true}
+  shopSnap=snapShop();return ch;
+}
+function mergeShop(a,b){
+  const del={...(a.del||{})};for(const [k,v] of Object.entries(b.del||{}))del[k]=Math.max(del[k]||0,v);
+  const m=new Map();for(const i of [...(a.items||[]),...(b.items||[])]){const p=m.get(i.id);if(!p||(i.t||0)>(p.t||0))m.set(i.id,i)}
+  const old=Date.now()-30*864e5;for(const k in del)if(del[k]<old)delete del[k];
+  return {items:[...m.values()].filter(i=>!(del[i.id]>=(i.t||0))),del};
+}
+async function shopSync(){
+  if(!S.shopShare||!CL.sb)return;if(shopBusy){shopAgain=true;return}shopBusy=true;
+  try{
+    const {data:g,error}=await CL.sb.rpc('lifekit_shared_get',{p_code:S.shopShare});if(error)throw error;
+    const remote=g&&g.data?g.data:{items:[],del:{}},rv=g?g.version:0;
+    const merged=mergeShop({items:S.shop,del:S.shopDel},remote);
+    const changed=JSON.stringify(merged)!==JSON.stringify(mergeShop(remote,{}));
+    if(changed||!g){const {data:v,error:e2}=await CL.sb.rpc('lifekit_shared_put',{p_code:S.shopShare,p_data:merged,p_version:rv});if(e2)throw e2;if(v==null)shopAgain=true}
+    const before=JSON.stringify(S.shop);S.shop=merged.items;S.shopDel=merged.del;shopSnap=snapShop();
+    if(JSON.stringify(S.shop)!==before){localStorage.setItem(KEY,JSON.stringify(S));markDirty();if(S.tab==='shop'&&!$('#sheet').classList.contains('show'))render()}
+    ui.shopErr='';
+  }catch(e){ui.shopErr=(e&&(e.code==='PGRST202'||/function|schema cache/i.test(e.message||'')))?'sql':'net';if(S.tab==='shop')render()}
+  finally{shopBusy=false;if(shopAgain){shopAgain=false;setTimeout(shopSync,500)}}
+}
+function shareURL(){return location.origin+location.pathname+'#shop='+S.shopShare}
+function shopShareCard(){
+  if(!S.shopShare)return `<div class="card"><h2>👨‍👩‍👧 가족과 함께 쓰기</h2><p class="muted" style="margin:0 0 10px">링크를 보내면 가족도 로그인 없이 같은 장보기 목록을 보고 체크할 수 있어요.</p><button class="btn block ghost" data-act="shareStart">🔗 공유 링크 만들기</button></div>`;
+  return `<div class="card" style="background:var(--tint-blue)"><h2>👨‍👩‍👧 가족과 공유 중 <span class="r">자동으로 맞춰져요</span></h2>
+    ${ui.shopErr==='sql'?'<p style="color:var(--bad);font-size:13px;margin:0 0 8px">⚠️ 설정 → 동기화에서 SQL을 한 번 더 실행해야 공유가 돼요.</p>':ui.shopErr==='net'?'<p class="muted" style="margin:0 0 8px">⚠️ 연결이 안 돼서 잠시 후 다시 맞출게요.</p>':''}
+    <div class="row"><button class="btn sm grow" data-act="shareSend">📤 링크 보내기</button><button class="btn sm ghost" data-act="shareSync">↻</button><button class="btn sm ghost" data-act="shareStop">공유 끄기</button></div></div>`;
+}
+
+/* ───────── 다크 모드 ───────── */
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){const th=S.theme==='dark'||(S.theme!=='light'&&mq.matches)?'dark':'light';document.documentElement.dataset.theme=th;
+  document.querySelector('meta[name=theme-color]').content=th==='dark'?'#1B1714':'#FFF6EC'}
+mq.addEventListener&&mq.addEventListener('change',applyTheme);
+
 /* ───────── 시트 · 토스트 ───────── */
 function openSheet(html){$('#sheetIn').innerHTML=html;$('#sheet').classList.add('show')}
-function closeSheet(){$('#sheet').classList.remove('show')}
+function closeSheet(){stopScan();$('#sheet').classList.remove('show')}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1900)}
 
@@ -1068,7 +1525,7 @@ const ACT={
   dayOpen:el=>{const d=el.dataset.d,r=S.nospend.days[d],fut=d>today();
     const ents=S.ledger.filter(e=>e.date===d),evs=(GC.events[d.slice(0,7)]||{})[d]||[];
     openSheet(`<h3>${md(d)}<button data-act="closeSheet">✕</button></h3>
-    ${evs.length?`<div class="card" style="background:#F1F3FF;box-shadow:none;padding:12px"><b style="font-size:13.5px">📅 구글 캘린더 일정</b>${evs.map(e=>`<div class="row" style="font-size:14px;margin-top:6px"><span class="badge b-mute">${esc(e.time)}</span><span class="grow">${esc(e.t)}</span></div>`).join('')}</div>`:''}
+    ${evs.length?`<div class="card" style="background:var(--tint-blue);box-shadow:none;padding:12px"><b style="font-size:13.5px">📅 구글 캘린더 일정</b>${evs.map(e=>`<div class="row" style="font-size:14px;margin-top:6px"><span class="badge b-mute">${esc(e.time)}</span><span class="grow">${esc(e.t)}</span></div>`).join('')}</div>`:''}
     <div class="stack">
       ${fut?'':(r&&r.t==='ok'?`<button class="btn block ghost" data-act="dayClear" data-d="${d}">무지출 도장 지우기</button>`:`<button class="btn block ok" style="padding:14px" data-act="dayOk" data-d="${d}">🙆 무지출! 도장 쾅 (+15 XP)</button>`)}
       <button class="btn block" data-act="ledgerAdd" data-d="${d}">💸 이날 쓴 돈 적기</button>
@@ -1077,7 +1534,7 @@ const ACT={
   dayOk:el=>{const d=el.dataset.d,was=S.nospend.days[d];
     if(S.ledger.some(e=>e.date===d&&e.amt>0)&&!confirm('이날 가계부에 지출 기록이 있어요. 그래도 무지출 도장을 찍을까요?'))return;
     S.nospend.days[d]={t:'ok'};ui.justStamp=d;save();closeSheet();render();
-    if(!(was&&was.t==='ok'))gain('🎉 도장 쾅! +15 XP')},
+    if(!(was&&was.t==='ok')){gain('🎉 도장 쾅! +15 XP');checkChallenge()}},
   dayClear:el=>{delete S.nospend.days[el.dataset.d];save();closeSheet();render()},
   subEdit:el=>subSheet(el.dataset.id),
   preset:el=>{const p=PRESETS[el.dataset.i],f=$('#subForm');f.name.value=p[0];f.price.value=p[1];f.cat.value=p[2]},
@@ -1122,9 +1579,40 @@ const ACT={
     <form data-form="petName" class="field"><label>다마고치 이름</label><div class="row"><input class="grow" type="text" name="name" value="${esc(S.pet.name)}" maxlength="10"><button class="btn ghost">변경</button></div></form>
     <div class="field"><label>백업</label><div class="muted" style="margin-bottom:8px">기록은 이 기기 브라우저에만 저장돼요. 폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업해두세요.</div>
     <div class="row"><button class="btn ghost grow" data-act="export">📤 백업 파일 받기</button><button class="btn ghost grow" data-act="import">📥 백업 불러오기</button></div></div>
+    <div class="field"><label>🌙 화면 모드</label><div class="seg" style="margin:0">${[['auto','자동'],['light','밝게'],['dark','어둡게']].map(([k,l])=>`<button class="${S.theme===k?'on':''}" data-act="theme" data-k="${k}">${l}</button>`).join('')}</div></div>
+    <label class="opt-row" style="border:0;margin-bottom:8px"><input type="checkbox" data-act="morning" ${S.morning!==false?'checked':''}><span class="grow">☀️ 하루 처음 열 때 오늘 요약 보여주기</span></label>
     ${gcSettingsHTML()}
     <button class="btn block ghost" style="color:var(--bad)" data-act="reset">모든 기록 지우기</button>`),
   gcConnect:()=>{gcConnect()},
+  mealDone:el=>{const m=S.meals[el.dataset.d]||(S.meals[el.dataset.d]={b:'',l:'',d:'',prep:'',done:{}});m.done=m.done||{};const k=el.dataset.k;m.done[k]=!m.done[k];save();render();if(m.done[k])gain('🍱 잘 먹었어요! +5 XP')},
+  mealEdit:el=>mealSheet(el.dataset.d),
+  mealWeek:el=>{ui.week=addDays(ui.week||weekStart(today()),Number(el.dataset.n));render()},
+  mealShop:el=>mealShopSheet([el.dataset.d],md(el.dataset.d)+' 재료'),
+  mealWeekShop:()=>{const ws=ui.week||weekStart(today());mealShopSheet(Array.from({length:7},(_,i)=>addDays(ws,i)).filter(d=>d>=today()),'이번 주 남은 식단 재료')},
+  mealCheck:el=>{const c=S.mealInfo.checks.find(x=>x.id===el.dataset.id);if(c){c.done=!c.done;save();render()}},
+  mealMemo:()=>openSheet(`<h3>📝 식단 메모<button data-act="closeSheet">✕</button></h3><form data-form="mealMemo"><textarea name="memo" rows="14" class="ta">${esc(S.mealInfo.memo||'')}</textarea><button class="btn block" style="margin-top:10px">저장</button></form>`),
+  report:()=>reportCard(),
+  petShare:()=>petCard(),
+  cardShare:async()=>{const f=new File([ui.cardBlob],ui.cardName,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:ui.cardName})}catch(_){}}else ACT.cardSave()},
+  cardSave:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(ui.cardBlob);a.download=ui.cardName;a.click();toast('💾 저장했어요')},
+  scan:()=>startScan(),
+  recipeAdd:()=>recipeSheet(null),
+  recipeEdit:el=>recipeSheet(el.dataset.id),
+  recipeDel:el=>{if(!confirm('이 레시피를 지울까요?'))return;S.myRecipes=S.myRecipes.filter(r=>r.id!==el.dataset.id);save();closeSheet();render()},
+  gamePlay:()=>gameStart(),
+  mg:el=>gameTap(Number(el.dataset.i)),
+  badge:el=>{const b=BADGES[el.dataset.i];toast(`${b[1]} ${b[2]} · ${b[3]}${S.badges.includes(b[0])?' ✅':''}`)},
+  summary:()=>summarySheet(),
+  shareStart:async()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);S.shopShare=[...a].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,20);save();render();await shopSync();ACT.shareSend()},
+  shareSend:async()=>{const url=shareURL();if(navigator.share){try{await navigator.share({title:'우리집 장보기 목록',text:'장보기 목록 같이 써요! 🛒',url});return}catch(_){}}
+    try{await navigator.clipboard.writeText(url);toast('🔗 링크를 복사했어요. 카톡에 붙여넣어 보내세요')}catch(_){prompt('이 링크를 보내주세요',url)}},
+  shareSync:()=>{shopSync().then(()=>toast('↻ 맞췄어요'))},
+  shareStop:()=>{if(!confirm('이 기기에서 공유를 끌까요? 가족 쪽 목록은 그대로 남아요.'))return;S.shopShare='';save();render()},
+  theme:el=>{S.theme=el.dataset.k;applyTheme();save();ACT.settings()},
+  morning:el=>{S.morning=el.checked;save()},
+  autoFixed:el=>{S.autoFixed=el.checked;if(S.autoFixed){for(const s of S.subs)if(!s.autoFrom)s.autoFrom=today();autoFixed()}save();render()},
+  pwChange:()=>openSheet(`<h3>🔑 새 비밀번호<button data-act="closeSheet">✕</button></h3><form data-form="pwChange"><div class="field"><input type="password" name="pw" minlength="6" required placeholder="새 비밀번호 (6자 이상)" class="ta"></div><button class="btn block">바꾸기</button></form>`),
   cloudNow:()=>{CL.again=false;cloudSync()},
   hideBanner:()=>{M.hideBanner=true;saveMeta();render()},
   logout:async()=>{if(!confirm('로그아웃할까요? 이 기기에 있는 기록은 그대로 남아요.'))return;await CL.sb.auth.signOut();CL.user=null;CL.status='off';M.uid=null;saveMeta();closeSheet();render()},
@@ -1140,6 +1628,7 @@ const ACT={
   decoSlot:el=>{ui.decoSlot=el.dataset.k;render()},
   deco:el=>{const [slot,k]=el.dataset.k.split(':'),it=ITEMS[slot].find(i=>i[0]===k),own=S.pet.owned||(S.pet.owned=[]),W=S.pet.wear||(S.pet.wear={});
     if(slot!=='bg'&&stageOf(levelOf(totalXP()))===0){toast('🥚 알에서 깨어나면 쓸 수 있어요');return}
+    if(!own.includes(el.dataset.k)&&it[3]<0){toast('🏆 무지출 한 달 목표를 채우면 받아요');return}
     if(!own.includes(el.dataset.k)){const c=coins();if(c<it[3]){toast(`🪙 코인이 ${it[3]-c}개 모자라요`);return}
       if(!confirm(`${it[2]}을(를) 🪙 ${it[3]}에 살까요?`))return;own.push(el.dataset.k);S.pet.spent=(S.pet.spent||0)+it[3];W[slot]=k;ui.petLine=pick(['우와 선물이야? 💝','어때, 잘 어울려?','최고의 선물이야!']);save();render();toast(`✨ ${it[2]} 장착!`);return}
     W[slot]=W[slot]===k?null:k;save();render()},
@@ -1147,7 +1636,7 @@ const ACT={
   import:()=>$('#importFile').click(),
   reset:()=>{if(!confirm('정말 모든 기록을 지울까요? 되돌릴 수 없어요.'))return;S=defaults();save();closeSheet();render();toast('처음부터 새로 시작해요 🌱')},
 };
-document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f){e.preventDefault();f(el,e)}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f){if(el.tagName!=='INPUT')e.preventDefault();f(el,e)}});
 $('#importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;
   try{const d=JSON.parse(await file.text());if(typeof d!=='object'||!d.nospend)throw 0;S=Object.assign(defaults(),d);save();closeSheet();render();toast('📥 불러오기 완료!')}catch(_){alert('백업 파일을 읽지 못했어요.')}
   e.target.value=''});
@@ -1159,7 +1648,7 @@ const FORMS={
     const v={name:d.get('name').trim(),price:Math.max(0,Number(d.get('price'))||0),cycle:d.get('cycle'),day:Number(d.get('day')),month:Number(d.get('month')),cat:d.get('cat'),review:!!d.get('review')};
     if(!v.name)return;
     if(id)Object.assign(S.subs.find(s=>s.id===id),v);else S.subs.push({id:uid(),...v});
-    save();closeSheet();render();toast(id?'수정했어요':'💳 구독을 추가했어요')},
+    autoFixed();save();closeSheet();render();toast(id?'수정했어요':'💳 구독을 추가했어요')},
   shopAdd:(f,d)=>{addShop(String(d.get('name')).split(/[,，、\n]/));},
   shopFinish:(f,d)=>{const to=new Set(d.getAll('to'));const t=today();let n=0;
     for(const i of S.shop.filter(x=>x.done)){if(to.has(i.id)){S.fridge.push({id:uid(),name:i.name,place:placeOf(i.cat),exp:addDays(t,EXP_DAYS[i.cat]||7),added:t});n++}}
@@ -1170,19 +1659,36 @@ const FORMS={
   fridgeEdit:(f,d)=>{const x=S.fridge.find(i=>i.id===f.dataset.id);if(!x)return;x.name=d.get('name').trim()||x.name;x.place=d.get('place');x.exp=d.get('exp')||'';save();closeSheet();render()},
   cook:(f,d)=>{const used=new Set(d.getAll('used'));S.fridge=S.fridge.filter(x=>!used.has(x.id));S.fstat.eaten+=used.size;S.cooked.push({date:today(),name:f.dataset.name});save();closeSheet();render();gain('👩‍🍳 잘 먹겠습니다! +12 XP')},
   habitAdd:(f,d)=>{const name=d.get('name').trim();if(!name)return;S.habits.push({id:uid(),name,icon:d.get('icon').trim()||'⭐'});save();render()},
-  login:async(f,d,ev)=>{const mode=ev&&ev.submitter&&ev.submitter.value==='up'?'up':'in',email=String(d.get('email')).trim(),password=String(d.get('pw'));
+  login:async(f,d,ev)=>{const mode=(ev&&ev.submitter&&ev.submitter.value)||'in',email=String(d.get('email')||'').trim(),password=String(d.get('pw')||'');
     if(!CL.sb){toast('잠시 후 다시 시도해주세요');return}
+    if(mode==='reset'){if(!email){toast('이메일을 먼저 적어주세요');return}
+      const {error}=await CL.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+      CL.loginErr=error?'메일을 보내지 못했어요: '+error.message:'';if(!error){toast('📧 재설정 메일을 보냈어요. 메일의 링크를 눌러주세요');closeSheet()}else ACT.settings();return}
     const {data,error}=mode==='up'?await CL.sb.auth.signUp({email,password}):await CL.sb.auth.signInWithPassword({email,password});
-    if(error){toast(/Invalid login/i.test(error.message)?'이메일 또는 비밀번호가 맞지 않아요':error.message);return}
+    if(error){const m=error.message||'';CL.loginErr=/Invalid login/i.test(m)?'이메일 또는 비밀번호가 맞지 않아요. 룩북에서 쓰는 계정인지 확인하거나 아래 "비밀번호를 잊었어요"를 눌러주세요.':/not confirmed/i.test(m)?'가입 확인 메일의 링크를 먼저 눌러주세요.':/already registered/i.test(m)?'이미 가입된 이메일이에요. 로그인을 눌러주세요.':m;ACT.settings();return}
+    CL.loginErr='';
     if(mode==='up'&&!data.session){toast('📧 메일함에서 가입 확인 링크를 눌러주세요');return}
     toast('☁️ 로그인했어요. 기록을 맞추는 중…');closeSheet()},
+  meal:(f,d)=>{const k=f.dataset.d,m=S.meals[k]||{done:{}};for(const x of ['b','l','d','prep'])m[x]=String(d.get(x)||'').trim();S.meals[k]=m;save();closeSheet();render();toast('🍱 저장했어요')},
+  mealToShop:(f,d)=>{const ws=d.getAll('w');closeSheet();if(ws.length)addShop(ws);else toast('고른 재료가 없어요')},
+  mealCheckAdd:(f,d)=>{const t=String(d.get('t')||'').trim();if(!t)return;S.mealInfo.checks.push({id:uid(),t,done:false});save();render()},
+  mealMemo:(f,d)=>{S.mealInfo.memo=String(d.get('memo')||'');save();closeSheet();render()},
+  goal:(f,d)=>{S.nospend.goal=Math.max(1,Math.min(31,Number(d.get('goal'))||15));save();render();checkChallenge();toast('🏆 목표를 저장했어요')},
+  recipe:(f,d)=>{const id=f.dataset.id,sp=x=>String(d.get(x)||'').split(/[,，、]/).map(t=>t.trim()).filter(Boolean);
+    const v={emo:String(d.get('emo')||'⭐').trim()||'⭐',name:String(d.get('name')).trim(),need:sp('need'),opt:sp('opt'),sauce:String(d.get('sauce')||'').trim(),steps:String(d.get('steps')||'')};
+    if(!v.name||!v.need.length)return;if(id)Object.assign(S.myRecipes.find(r=>r.id===id),v);else S.myRecipes.unshift({id:uid(),...v});save();closeSheet();render();toast('📒 레시피를 저장했어요')},
+  barcodeManual:(f,d)=>{const c=String(d.get('code')||'').replace(/\D/g,'');if(c){stopScan();onBarcode(c)}},
+  barcodeAdd:(f,d)=>{const name=String(d.get('name')).trim();if(!name)return;S.barcodes[f.dataset.code]=name;
+    S.fridge.push({id:uid(),name,place:d.get('place'),exp:d.get('exp')||'',added:today()});save();closeSheet();render();toast(`🧊 ${name} 넣었어요`)},
+  pwChange:async(f,d)=>{const {error}=await CL.sb.auth.updateUser({password:String(d.get('pw'))});if(error){toast(error.message);return}closeSheet();toast('🔑 비밀번호를 바꿨어요')},
   gcClient:(f,d)=>{S.gcal.clientId=String(d.get('cid')).trim();save();ACT.settings();gcConnect()},
   budget:(f,d)=>{S.budget=Math.max(0,Number(d.get('budget'))||0);save();render();toast('🎯 예산을 저장했어요')},
   ledgerQuick:(f,d)=>{const amt=Number(d.get('amt'))||0;if(!amt)return;const e={id:uid(),date:d.get('date')||today(),amt,cat:d.get('cat')||'etc',memo:String(d.get('memo')||'').trim()};
     if(e.memo&&e.cat==='etc'){const g=guessLcat(e.memo);if(g!=='etc')e.cat=g}
     S.ledger.push(e);let un='';if(amt>0&&S.nospend.days[e.date]&&S.nospend.days[e.date].t==='ok'){delete S.nospend.days[e.date];un=' (그날 무지출 도장은 지웠어요)'}
     save();render();toast('💸 기록했어요'+un)},
-  ledger:(f,d)=>{const id=f.dataset.id,v={date:d.get('date'),amt:Number(d.get('amt'))||0,cat:d.get('cat'),memo:String(d.get('memo')||'').trim()};
+  ledger:async(f,d)=>{const id=f.dataset.id,v={date:d.get('date'),amt:Number(d.get('amt'))||0,cat:d.get('cat'),memo:String(d.get('memo')||'').trim()};
+    const ph=d.get('photo');if(ph&&ph.size){try{const pid='ph-'+uid();await savePhoto(pid,await shrinkImg(ph));v.photo=pid}catch(_){toast('사진을 저장하지 못했어요')}}
     if(id)Object.assign(S.ledger.find(e=>e.id===id),v);else S.ledger.push({id:uid(),...v});
     let un='';if(!id&&v.amt>0&&S.nospend.days[v.date]&&S.nospend.days[v.date].t==='ok'){delete S.nospend.days[v.date];un=' (무지출 도장은 지웠어요)'}
     save();closeSheet();render();toast((id?'수정했어요':'💸 기록했어요')+un)},
@@ -1192,8 +1698,11 @@ const FORMS={
 };
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();FORMS[f.dataset.form](f,new FormData(f),e)});
 
-const VIEWS={nospend:vNospend,ledger:vLedger,subs:vSubs,shop:vShop,fridge:vFridge,pet:vPet};
+const VIEWS={nospend:vNospend,ledger:vLedger,meal:vMeal,subs:vSubs,shop:vShop,fridge:vFridge,pet:vPet};
 function handleHash(){
+  if(location.hash==='#summary'){history.replaceState(null,'',location.pathname+location.search);summarySheet();return}
+  if(location.hash.startsWith('#shop=')){const c=location.hash.slice(6).replace(/[^a-z0-9]/gi,'');history.replaceState(null,'',location.pathname+location.search);
+    if(c.length>=12){S.shopShare=c;S.tab='shop';save();render();toast('👨‍👩‍👧 가족 장보기 목록에 연결했어요');if(CL.sb)shopSync()}return}
   if(!location.hash.startsWith('#sms='))return;
   let text='';try{text=decodeURIComponent(location.hash.slice(5).replace(/\+/g,' '))}catch(_){text=location.hash.slice(5)}
   history.replaceState(null,'',location.pathname+location.search);
@@ -1201,7 +1710,12 @@ function handleHash(){
   toast(r.n?`📩 카드 문자 ${r.n}건 자동 기록!`:r.dup?'이미 기록된 문자예요':'결제 문자를 읽지 못했어요');
 }
 window.addEventListener('hashchange',handleHash);
-render();handleHash();cloudInit();
+applyTheme();S.visits[today()]=1;autoFixed();localStorage.setItem(KEY,JSON.stringify(S));
+render();checkBadges();
+const bootHash=location.hash;handleHash();cloudInit();
+if(!bootHash&&S.morning!==false&&S.lastSummary!==today()&&new Date().getHours()>=5){S.lastSummary=today();localStorage.setItem(KEY,JSON.stringify(S));setTimeout(()=>{if(!$('#sheet').classList.contains('show'))summarySheet()},700)}
+setInterval(()=>{if(!document.hidden&&S.shopShare&&CL.sb)shopSync()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.shopShare&&CL.sb)shopSync()});
 if(gcOk())gcSync();
 // 자정이 지나거나 다시 열었을 때 날짜 갱신
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#sheet').classList.contains('show'))render()});
