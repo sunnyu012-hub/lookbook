@@ -440,7 +440,7 @@ function migrate(s){
     if(r.t==='spend'){if(r.amt)s.ledger.push({id:uid(),date:d,amt:r.amt,cat:'etc',memo:'무지출 달력에서 옮김'});delete s.nospend.days[d]}
   }
   for(const k of ['inst','pantry','meds','clinic','chores','chorelog'])if(!Array.isArray(s[k]))s[k]=[];
-  if(!s.choresSeeded){s.choresSeeded=true;for(const c of CHORE_SEED)if(!s.chores.some(x=>x.name===c.name))s.chores.push({id:uid(),last:'',...c})}if(!s.medlog)s.medlog={};if(!s.autoDone)s.autoDone={};
+  if(s.chores&&s.chores.length)dedupeChores(s);if(!s.choresSeeded){s.choresSeeded=true;for(const c of CHORE_SEED)if(!s.chores.some(x=>x.name===c.name))s.chores.push({id:uid(),last:'',...c})}if(!s.medlog)s.medlog={};if(!s.autoDone)s.autoDone={};
   if(!s.pantryMig){s.pantryMig=true;for(const f of s.fridge.filter(f=>isSeason(f.name))){if(!s.pantry.some(p=>p.name===f.name))s.pantry.push({id:uid(),name:f.name,lv:2})}s.fridge=s.fridge.filter(f=>!isSeason(f.name))}
   instFromLedger(s);if(!Array.isArray(s.flog))s.flog=[];if(!s.missions)s.missions={};if(!s.fhist)s.fhist={};
   if(!s.qtyMig){s.qtyMig=true;for(const f of s.fridge){if(f.qty!=null)continue;const m=String(f.name).match(/^(.*?)\s*(\d+(?:\.\d+)?)\s*(개|모|통|팩|봉지|봉|병|캔|알|줄|장|구|입|단|포기|송이|마리|덩이|쪽|인분)$/);if(m&&m[1]){f.name=m[1].trim();f.qty=+m[2];f.unit=m[3]}}}
@@ -1265,6 +1265,13 @@ async function cloudInit(){
 }
 function keepLocal(n,old){n.tab=old.tab;n.gcal.connected=old.gcal.connected;n.theme=old.theme;n.lastSummary=old.lastSummary;n.morning=old.morning;return n}
 function adopt(d){return keepLocal(migrate(Object.assign(defaults(),JSON.parse(JSON.stringify(d)))),S)}
+function dedupeChores(s){const keep=new Map(),remap={};
+  for(const c of s.chores||[]){const k=String(c.name||'').trim(),o=keep.get(k);
+    if(!o){keep.set(k,c);continue}
+    const [a,b]=(c.last||'')>(o.last||'')?[c,o]:[o,c];remap[b.id]=a.id;if(!a.memo&&b.memo)a.memo=b.memo;keep.set(k,a)}
+  s.chores=[...keep.values()];
+  if(Object.keys(remap).length){const seen=new Set();s.chorelog=(s.chorelog||[]).map(x=>remap[x.cid]?{...x,cid:remap[x.cid]}:x).filter(x=>{const k=x.cid+'|'+x.date;if(seen.has(k))return false;seen.add(k);return true})}
+  return s}
 function mergeState(L,Rraw){
   const R=adopt(Rraw);
   const byId=(a,b)=>{const m=new Map();for(const x of a||[])m.set(x.id,x);for(const x of b||[])m.set(x.id,x);return [...m.values()]};
@@ -1285,7 +1292,7 @@ function mergeState(L,Rraw){
   for(const [k,v] of Object.entries(L.shopDel||{}))R.shopDel[k]=Math.max(R.shopDel[k]||0,v);if(!R.mealInfo)R.mealInfo=L.mealInfo;if(!R.shopShare)R.shopShare=L.shopShare;
   R.flog=byId(L.flog,R.flog);for(const [w,v] of Object.entries(L.missions||{}))R.missions[w]={c:[...new Set([...(R.missions[w]?R.missions[w].c:[]),...v.c])]};
   for(const [n,c] of Object.entries(L.fhist||{}))R.fhist[n]=Math.max(c,R.fhist[n]||0);
-  R.chores=byId(L.chores,R.chores);R.chorelog=byId(L.chorelog,R.chorelog);
+  R.chores=byId(L.chores,R.chores);R.chorelog=byId(L.chorelog,R.chorelog);dedupeChores(R);
   R.pantry=byId(L.pantry,R.pantry);R.meds=byId(L.meds,R.meds);R.clinic=byId(L.clinic,R.clinic);
   {const seen=new Set();R.inst=byId(L.inst,R.inst).filter(g=>{const k=g.name+'|'+g.amt+'|'+g.orig;if(seen.has(k))return false;seen.add(k);return true})}
   for(const [d,a] of Object.entries(L.medlog||{}))R.medlog[d]=[...new Set([...(R.medlog[d]||[]),...a])];if(!R.salary)R.salary=L.salary;
@@ -2157,7 +2164,7 @@ function choreBadge(c){const d=choreDue(c);if(!d)return '<span class="badge b-wa
   return n<0?`<span class="badge b-bad">${-n}일 밀림</span>`:n===0?'<span class="badge b-bad">오늘</span>':n<=3?`<span class="badge b-warn">D-${n}</span>`:`<span class="badge b-ok">D-${n}</span>`}
 function vChores(){
   const t=today(),L=[...S.chores].sort((a,b)=>(choreDue(a)||'0')<(choreDue(b)||'0')?-1:1);
-  const late=L.filter(c=>{const d=choreDue(c);return d&&d<t}),now=L.filter(c=>{const d=choreDue(c);return !d||d===t}),wk=L.filter(c=>{const d=choreDue(c);return d&&d>t&&dayDiff(t,d)<=7});
+  const late=L.filter(c=>{const d=choreDue(c);return d&&d<t}),now=L.filter(c=>{const d=choreDue(c);return d===t}),wk=L.filter(c=>{const d=choreDue(c);return d&&d>t&&dayDiff(t,d)<=7});
   const mon=S.chorelog.filter(x=>x.date.startsWith(t.slice(0,7))).length;
   const row=c=>{const d=choreDue(c);return `<div class="item">
     <button class="grow" style="text-align:left" data-act="choreEdit" data-id="${c.id}"><div class="t">${c.icon||'🧹'} ${esc(c.name)}</div>
@@ -2228,7 +2235,7 @@ function homeData(){
   const pays=[...S.subs.map(s=>({n:s.name,a:s.price,d:nextPay(s)})),...S.inst.flatMap(g=>instPays(g).filter(d=>d>t).slice(0,1).map(d=>({n:g.name+' 할부',a:g.amt,d})))].filter(p=>p.d&&dayDiff(t,p.d)<=7).sort((a,b)=>a.d<b.d?-1:1);
   const urg=S.fridge.filter(f=>f.exp&&dayDiff(t,f.exp)<=3).sort((a,b)=>a.exp<b.exp?-1:1);
   const rm=recipeMatches(),rec=rm.find(r=>!r.miss.length&&r.urgent)||rm.find(r=>!r.miss.length);
-  const ch=S.chores.filter(c=>{const d=choreDue(c);return !d||d<=t});
+  const ch=S.chores.filter(c=>{const d=choreDue(c);return d&&d<=t});
   const doses=medsToday().flatMap(x=>x.times.map(tm=>x.id+'@'+tm)),dn=doses.filter(k=>(S.medlog[t]||[]).includes(k)).length;
   const ms=weekMissions(),mdone=ms.filter(id=>missionProg(id)>=MISSIONS[id][2]).length;
   return {t,spent,B,dl,day:B?Math.max(0,(B-spent)/dl):0,pays,urg,rec,ch,doses,dn,meal:S.meals[t],shopN:S.shop.filter(i=>!i.done).length,mdone,
