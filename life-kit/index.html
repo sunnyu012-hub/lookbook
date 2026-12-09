@@ -1703,6 +1703,15 @@ function handleHash(){
   if(location.hash==='#summary'){history.replaceState(null,'',location.pathname+location.search);summarySheet();return}
   if(location.hash.startsWith('#shop=')){const c=location.hash.slice(6).replace(/[^a-z0-9]/gi,'');history.replaceState(null,'',location.pathname+location.search);
     if(c.length>=12){S.shopShare=c;S.tab='shop';save();render();toast('👨‍👩‍👧 가족 장보기 목록에 연결했어요');if(CL.sb)shopSync()}return}
+  if(location.hash.startsWith('#ledger=')){let arr=[];try{arr=JSON.parse(decodeURIComponent(location.hash.slice(8)))}catch(_){}
+    history.replaceState(null,'',location.pathname+location.search);let n=0,dup=0;const have=new Set(S.ledger.map(e=>e.src).filter(Boolean));
+    for(const a of Array.isArray(arr)?arr:[]){const [date,amt,cat,memo]=a;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!(+amt))continue;
+      const src='stmt:'+date+':'+amt+':'+memo;
+      if(have.has(src)||S.ledger.some(x=>!x.auto&&x.date===date&&x.amt===+amt)){dup++;continue}
+      const au=S.ledger.findIndex(x=>x.auto&&x.amt===+amt&&Math.abs(dayDiff(x.date,date))<=3);if(au>=0)S.ledger.splice(au,1);
+      S.ledger.push({id:uid(),date,amt:+amt,cat:LCATS[cat]?cat:'etc',memo:String(memo||'').slice(0,60),src});have.add(src);n++;
+      if(S.nospend.days[date]&&S.nospend.days[date].t==='ok')delete S.nospend.days[date]}
+    S.tab='ledger';save();render();toast(n?`💳 ${n}건 넣었어요${dup?` · 이미 있는 ${dup}건 건너뜀`:''}`:dup?'이미 다 들어 있어요':'내역을 읽지 못했어요');return}
   if(location.hash.startsWith('#fridge=')){let arr=[];try{arr=JSON.parse(decodeURIComponent(location.hash.slice(8)))}catch(_){}
     history.replaceState(null,'',location.pathname+location.search);const t=today();let n=0,dup=0,up=0;
     for(const a of Array.isArray(arr)?arr:[]){const [name,place,days]=a;if(!name)continue;
