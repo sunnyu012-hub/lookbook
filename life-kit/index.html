@@ -1703,6 +1703,13 @@ function handleHash(){
   if(location.hash==='#summary'){history.replaceState(null,'',location.pathname+location.search);summarySheet();return}
   if(location.hash.startsWith('#shop=')){const c=location.hash.slice(6).replace(/[^a-z0-9]/gi,'');history.replaceState(null,'',location.pathname+location.search);
     if(c.length>=12){S.shopShare=c;S.tab='shop';save();render();toast('👨‍👩‍👧 가족 장보기 목록에 연결했어요');if(CL.sb)shopSync()}return}
+  if(location.hash.startsWith('#subs=')){let arr=[];try{arr=JSON.parse(decodeURIComponent(location.hash.slice(6)))}catch(_){}
+    history.replaceState(null,'',location.pathname+location.search);
+    const norm=x=>String(x).toLowerCase().replace(/[^a-z0-9가-힣]/g,'');let n=0,dup=0;
+    for(const a of Array.isArray(arr)?arr:[]){const [name,price,day,cat,cycle,month]=a;if(!name||!(+price))continue;
+      const k=norm(name);if(S.subs.some(x=>{const e=norm(x.name);return e&&(e.includes(k)||k.includes(e))})){dup++;continue}
+      S.subs.push({id:uid(),name:String(name).slice(0,40),price:+price,cycle:cycle==='y'?'y':'m',day:Math.min(31,Math.max(1,+day||1)),month:+month||1,cat:SUB_CATS[cat]?cat:'기타',review:false,autoFrom:today()});n++}
+    S.tab='subs';save();render();toast(n?`📦 구독 ${n}개 넣었어요${dup?` · 이미 있는 ${dup}개 건너뜀`:''}`:dup?'이미 다 들어 있어요':'구독 정보를 읽지 못했어요');return}
   if(!location.hash.startsWith('#sms='))return;
   let text='';try{text=decodeURIComponent(location.hash.slice(5).replace(/\+/g,' '))}catch(_){text=location.hash.slice(5)}
   history.replaceState(null,'',location.pathname+location.search);
