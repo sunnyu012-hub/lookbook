@@ -1704,11 +1704,12 @@ function handleHash(){
   if(location.hash.startsWith('#shop=')){const c=location.hash.slice(6).replace(/[^a-z0-9]/gi,'');history.replaceState(null,'',location.pathname+location.search);
     if(c.length>=12){S.shopShare=c;S.tab='shop';save();render();toast('👨‍👩‍👧 가족 장보기 목록에 연결했어요');if(CL.sb)shopSync()}return}
   if(location.hash.startsWith('#fridge=')){let arr=[];try{arr=JSON.parse(decodeURIComponent(location.hash.slice(8)))}catch(_){}
-    history.replaceState(null,'',location.pathname+location.search);const t=today();let n=0,dup=0;
+    history.replaceState(null,'',location.pathname+location.search);const t=today();let n=0,dup=0,up=0;
     for(const a of Array.isArray(arr)?arr:[]){const [name,place,days]=a;if(!name)continue;
-      if(S.fridge.some(x=>x.name===name)){dup++;continue}
-      S.fridge.push({id:uid(),name:String(name).slice(0,40),place:['냉장','냉동','실온'].includes(place)?place:'냉장',exp:+days?addDays(t,+days):'',added:t});n++}
-    S.tab='fridge';save();render();toast(n?`🧊 재료 ${n}개 넣었어요${dup?` · 이미 있는 ${dup}개 건너뜀`:''}`:dup?'이미 다 들어 있어요':'재료 정보를 읽지 못했어요');return}
+      const iso=/^\d{4}-\d{2}-\d{2}$/.test(days),ex=S.fridge.find(x=>x.name===name);
+      if(ex){if(iso){ex.exp=days;if(['냉장','냉동','실온'].includes(place))ex.place=place;up++}else dup++;continue}
+      S.fridge.push({id:uid(),name:String(name).slice(0,40),place:['냉장','냉동','실온'].includes(place)?place:'냉장',exp:iso?days:+days?addDays(t,+days):'',added:t});n++}
+    S.tab='fridge';save();render();toast(n||up?[n?`🧊 재료 ${n}개 넣었어요`:'',up?`📅 ${up}개 유통기한 고쳤어요`:'',dup?`이미 있는 ${dup}개 건너뜀`:''].filter(Boolean).join(' · '):dup?'이미 다 들어 있어요':'재료 정보를 읽지 못했어요');return}
   if(location.hash.startsWith('#subs=')){let arr=[];try{arr=JSON.parse(decodeURIComponent(location.hash.slice(6)))}catch(_){}
     history.replaceState(null,'',location.pathname+location.search);
     const norm=x=>String(x).toLowerCase().replace(/[^a-z0-9가-힣]/g,'');let n=0,dup=0;
