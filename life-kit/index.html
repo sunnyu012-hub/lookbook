@@ -176,6 +176,7 @@ input:focus,select:focus{border-color:var(--pri)}
 <div class="app">
   <header class="hdr">
     <h1 id="title"></h1>
+    <button class="icon-btn" id="hdrCloud" data-act="settings" style="display:none;font-size:15px"></button>
     <button class="gc-btn" id="hdrCal" data-act="gcConnect" style="display:none">📅 다시 연결</button>
     <button class="hdr-pet" id="hdrPet" data-act="tab" data-tab="pet"></button>
     <button class="icon-btn" data-act="settings" aria-label="설정">⚙️</button>
@@ -230,7 +231,7 @@ function migrate(s){
 let S;
 try{S=migrate(Object.assign(defaults(),JSON.parse(localStorage.getItem(KEY)||'{}')))}catch(e){S=migrate(defaults())}
 let saveTimer;
-const save=()=>{localStorage.setItem(KEY,JSON.stringify(S));clearTimeout(saveTimer);saveTimer=setTimeout(()=>gcOk()&&gcSync(),1500)};
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(S));markDirty();clearTimeout(saveTimer);saveTimer=setTimeout(()=>gcOk()&&gcSync(),1500)};
 const ui={month:today().slice(0,7),fplace:'all',justStamp:null,editHabits:false,petLine:null,decoSlot:'hat',lcat:'food'};
 
 /* ───────── 카테고리 · 레시피 데이터 ───────── */
@@ -385,7 +386,7 @@ function render(){
   const lv=levelOf(totalXP());
   $('#hdrPet').textContent=`${STAGES[stageOf(lv)][1]} Lv.${lv}`;
   $('#hdrPet').style.display=S.tab==='pet'?'none':'';
-  $('#view').innerHTML=VIEWS[S.tab]();
+  $('#view').innerHTML=cloudBanner()+VIEWS[S.tab]();paintCloud();
   const gb=$('#hdrCal');gb.style.display=S.gcal.connected&&!gcOk()?'':'none';
   if(S.tab==='nospend'&&gcOk()&&S.gcal.show&&!GC.events[ui.month])gcFetchMonth(ui.month);
 }
@@ -852,6 +853,118 @@ function checkLevel(){
 }
 function gain(msg){toast(msg);checkLevel()}
 
+/* ───────── 기기 간 동기화 (룩북과 같은 Supabase 계정) ───────── */
+const SB_URL='https://brkpvwuictvdnqyojjkg.supabase.co',SB_KEY='sb_publishable_YGl42hSSGKCS8ulowQJBdQ_6Vp2ABJM';
+const SQL_URL='https://supabase.com/dashboard/project/brkpvwuictvdnqyojjkg/sql/new';
+const SETUP_SQL=`create table if not exists public.lifekit (
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  data jsonb not null,
+  version integer not null default 1,
+  updated_at timestamptz not null default now()
+);
+alter table public.lifekit enable row level security;
+drop policy if exists "lifekit_select_own" on public.lifekit;
+drop policy if exists "lifekit_insert_own" on public.lifekit;
+drop policy if exists "lifekit_update_own" on public.lifekit;
+drop policy if exists "lifekit_delete_own" on public.lifekit;
+create policy "lifekit_select_own" on public.lifekit for select using (auth.uid() = user_id);
+create policy "lifekit_insert_own" on public.lifekit for insert with check (auth.uid() = user_id);
+create policy "lifekit_update_own" on public.lifekit for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "lifekit_delete_own" on public.lifekit for delete using (auth.uid() = user_id);`;
+const CL={sb:null,user:null,status:'off',err:'',busy:false,again:false,last:0};
+const META='lifekit-meta';
+let M={};try{M=JSON.parse(localStorage.getItem(META)||'{}')}catch(_){}
+const saveMeta=()=>localStorage.setItem(META,JSON.stringify(M));
+let cloudTimer;
+function markDirty(){M.dirty=true;saveMeta();if(CL.user){clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudSync,1200)}}
+function loadSB(){return new Promise((res,rej)=>{if(window.supabase&&supabase.createClient)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=res;s.onerror=()=>rej(new Error('연결 실패'));document.head.appendChild(s)})}
+async function cloudInit(){
+  try{await loadSB()}catch(e){CL.status='error';CL.err='인터넷 연결을 확인해주세요';paintCloud();return}
+  CL.sb=supabase.createClient(SB_URL,SB_KEY);
+  const {data}=await CL.sb.auth.getSession();CL.user=data&&data.session?data.session.user:null;
+  CL.sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?ses.user:null;if((u&&u.id)!==(CL.user&&CL.user.id)){CL.user=u;if(u)cloudSync();else{CL.status='off';render()}}});
+  if(CL.user)await cloudSync();else render();
+}
+function keepLocal(n,old){n.tab=old.tab;n.gcal.connected=old.gcal.connected;return n}
+function adopt(d){return keepLocal(migrate(Object.assign(defaults(),JSON.parse(JSON.stringify(d)))),S)}
+function mergeState(L,Rraw){
+  const R=adopt(Rraw);
+  const byId=(a,b)=>{const m=new Map();for(const x of a||[])m.set(x.id,x);for(const x of b||[])m.set(x.id,x);return [...m.values()]};
+  for(const k of ['subs','shop','fridge','habits'])R[k]=byId(L[k],R[k]);
+  const srcs=new Set(R.ledger.map(e=>e.src).filter(Boolean)),ids=new Set(R.ledger.map(e=>e.id));
+  for(const e of L.ledger)if(!ids.has(e.id)&&!(e.src&&srcs.has(e.src)))R.ledger.push(e);
+  const ck=new Set(R.cooked.map(c=>c.date+'|'+c.name));for(const c of L.cooked)if(!ck.has(c.date+'|'+c.name))R.cooked.push(c);
+  R.nospend.days=Object.assign({},L.nospend.days,R.nospend.days);
+  for(const [d,a] of Object.entries(L.hlog))R.hlog[d]=[...new Set([...(R.hlog[d]||[]),...a])];
+  for(const [n,c] of Object.entries(L.shopHist))R.shopHist[n]=Math.max(c,R.shopHist[n]||0);
+  R.fstat={eaten:Math.max(L.fstat.eaten,R.fstat.eaten),wasted:Math.max(L.fstat.wasted,R.fstat.wasted)};
+  R.pet.born=L.pet.born<R.pet.born?L.pet.born:R.pet.born;R.pet.maxLv=Math.max(L.pet.maxLv||1,R.pet.maxLv||1);
+  R.pet.spent=Math.max(L.pet.spent||0,R.pet.spent||0);R.pet.owned=[...new Set([...(L.pet.owned||[]),...(R.pet.owned||[])])];
+  if(!R.budget)R.budget=L.budget;if(!R.gcal.clientId)R.gcal.clientId=L.gcal.clientId;R.gcal.map=Object.assign({},L.gcal.map,R.gcal.map);
+  return R;
+}
+async function cloudSync(){
+  if(!CL.sb||!CL.user)return;if(CL.busy){CL.again=true;return}
+  CL.busy=true;CL.status='syncing';paintCloud();
+  try{
+    const uid=CL.user.id,first=M.uid!==uid;
+    const {data:row,error}=await CL.sb.from('lifekit').select('data,version').eq('user_id',uid).maybeSingle();
+    if(error)throw error;
+    const rv=row?row.version:0;
+    let push=!row||M.dirty||first;
+    if(row&&(rv!==M.ver||first)){
+      if(M.dirty||first){S=mergeState(S,row.data);if(first)toast('☁️ 이 기기 기록과 클라우드 기록을 합쳤어요')}
+      else{S=adopt(row.data);push=false}
+      localStorage.setItem(KEY,JSON.stringify(S));render();
+    }
+    if(push){
+      const nv=rv+1,body={data:S,version:nv,updated_at:new Date().toISOString()};
+      const q=row?CL.sb.from('lifekit').update(body).eq('user_id',uid).eq('version',rv).select('version')
+                 :CL.sb.from('lifekit').insert({user_id:uid,...body}).select('version');
+      const {data:up,error:e2}=await q;
+      if(e2&&e2.code==='23505'){CL.again=true}else if(e2)throw e2;
+      else if(!up||!up.length){CL.again=true}
+      else{M.ver=nv;M.dirty=false;M.uid=uid;saveMeta()}
+    }else{M.ver=rv;M.uid=uid;M.dirty=false;saveMeta()}
+    CL.status='ok';CL.err='';CL.last=Date.now();
+  }catch(e){CL.status='error';const msg=(e&&(e.message||''))+'';
+    CL.err=(e&&(e.code==='42P01'||e.code==='PGRST205'))||/does not exist|schema cache/i.test(msg)?'notable':(msg||'알 수 없는 오류')}
+  finally{CL.busy=false;paintCloud();if(CL.again){CL.again=false;setTimeout(cloudSync,400)}}
+}
+function paintCloud(){
+  const b=$('#hdrCloud');if(!b)return;
+  if(!CL.user){b.style.display='none';return}
+  b.style.display='';b.textContent=CL.status==='syncing'?'⏳':CL.status==='error'?'⚠️':'☁️';
+  b.title=CL.status==='error'?'동기화 오류':'동기화됨';
+  const box=$('#cloudBox');if(box)box.outerHTML=cloudSettingsHTML();
+}
+function cloudBanner(){
+  if(CL.user||M.hideBanner||!CL.sb)return '';
+  return `<div class="card" style="background:#EDF2FF;display:flex;gap:10px;align-items:center">
+    <div class="grow" style="font-size:14px"><b>☁️ PC·폰 기록 합치기</b><br><span class="muted">룩북 계정으로 로그인하면 어느 기기에서 열어도 같은 기록이 보여요</span></div>
+    <button class="btn sm" data-act="settings">로그인</button><button class="mini" data-act="hideBanner">✕</button></div>`;
+}
+function cloudSettingsHTML(){
+  if(!CL.sb)return `<div id="cloudBox" class="field"><label>☁️ 기기 간 동기화</label><p class="muted">${CL.status==='error'?CL.err:'불러오는 중…'}</p></div>`;
+  if(!CL.user)return `<div id="cloudBox" class="field"><label>☁️ 기기 간 동기화</label>
+    <p class="muted" style="margin-top:0">룩북에서 쓰는 이메일·비밀번호로 로그인하세요. PC와 폰에서 각각 한 번씩 로그인하면 기록이 합쳐지고, 이후에는 자동으로 맞춰져요.</p>
+    <form data-form="login"><div class="stack"><input type="text" name="email" inputmode="email" autocomplete="email" placeholder="이메일" required>
+      <input type="password" name="pw" autocomplete="current-password" placeholder="비밀번호" required style="width:100%;border:1.5px solid var(--line);background:#FFFCF8;border-radius:12px;padding:11px 12px">
+      <div class="row"><button class="btn grow" name="mode" value="in">로그인</button><button class="btn ghost grow" name="mode" value="up">처음이에요 (가입)</button></div></div></form></div>`;
+  const notable=CL.status==='error'&&CL.err==='notable';
+  return `<div id="cloudBox" class="field"><label>☁️ 기기 간 동기화</label>
+    <div class="row" style="margin-bottom:6px"><span class="grow">${CL.status==='ok'?'🟢 동기화됨':CL.status==='syncing'?'⏳ 동기화 중…':CL.status==='error'?'⚠️ 동기화 안 됨':'⚪ 대기'}<br><span class="muted">${esc(CL.user.email||'')}${CL.last?' · '+new Date(CL.last).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):''}</span></span>
+      <button class="btn sm ghost" data-act="cloudNow">지금 동기화</button></div>
+    ${notable?`<div class="card" style="background:#FFF9DB;box-shadow:none;padding:12px"><b>처음 한 번만 설정이 필요해요</b>
+      <ol style="padding-left:18px;font-size:13.5px;line-height:1.7;margin:6px 0">
+        <li>아래 <b>SQL 복사</b>를 누르고</li><li><a href="${SQL_URL}" target="_blank" rel="noopener">Supabase SQL 편집기</a>를 열어 붙여넣은 뒤 <b>Run</b></li><li>돌아와서 <b>다시 시도</b></li></ol>
+      <div class="row"><button class="btn sm" data-act="copySQL">📋 SQL 복사</button><button class="btn sm ghost" data-act="cloudNow">다시 시도</button></div></div>`
+    :CL.status==='error'?`<p class="muted" style="color:var(--bad)">${esc(CL.err)}</p>`:''}
+    <button class="btn sm ghost" data-act="logout">로그아웃</button></div>`;
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CL.user)cloudSync()});
+setInterval(()=>{if(!document.hidden&&CL.user&&!M.dirty)cloudSync()},60000);
+
 /* ───────── 구글 캘린더 연동 ───────── */
 const GC={token:null,exp:0,events:{},loading:{}};
 try{const t=JSON.parse(sessionStorage.getItem('lk-gtok')||'null');if(t&&Date.now()<t[1]){GC.token=t[0];GC.exp=t[1]}}catch(_){}
@@ -1005,12 +1118,17 @@ const ACT={
     el.classList.remove('jump');void el.offsetWidth;el.classList.add('jump')},
   petGo:()=>{S.tab='pet';save();closeSheet();render();scrollTo(0,0)},
   settings:()=>openSheet(`<h3>⚙️ 설정<button data-act="closeSheet">✕</button></h3>
+    ${cloudSettingsHTML()}
     <form data-form="petName" class="field"><label>다마고치 이름</label><div class="row"><input class="grow" type="text" name="name" value="${esc(S.pet.name)}" maxlength="10"><button class="btn ghost">변경</button></div></form>
     <div class="field"><label>백업</label><div class="muted" style="margin-bottom:8px">기록은 이 기기 브라우저에만 저장돼요. 폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업해두세요.</div>
     <div class="row"><button class="btn ghost grow" data-act="export">📤 백업 파일 받기</button><button class="btn ghost grow" data-act="import">📥 백업 불러오기</button></div></div>
     ${gcSettingsHTML()}
     <button class="btn block ghost" style="color:var(--bad)" data-act="reset">모든 기록 지우기</button>`),
   gcConnect:()=>{gcConnect()},
+  cloudNow:()=>{CL.again=false;cloudSync()},
+  hideBanner:()=>{M.hideBanner=true;saveMeta();render()},
+  logout:async()=>{if(!confirm('로그아웃할까요? 이 기기에 있는 기록은 그대로 남아요.'))return;await CL.sb.auth.signOut();CL.user=null;CL.status='off';M.uid=null;saveMeta();closeSheet();render()},
+  copySQL:async()=>{try{await navigator.clipboard.writeText(SETUP_SQL);toast('📋 복사했어요')}catch(_){prompt('아래 내용을 복사하세요',SETUP_SQL)}},
   gcSyncNow:()=>gcSync(true),
   gcDisconnect:()=>{if(confirm('구글 캘린더 연결을 해제할까요? (이미 만든 일정은 캘린더에 남아요)')){gcDisconnect();closeSheet()}},
   gcReset:()=>{gcDisconnect();S.gcal.clientId='';save();ACT.settings()},
@@ -1052,6 +1170,12 @@ const FORMS={
   fridgeEdit:(f,d)=>{const x=S.fridge.find(i=>i.id===f.dataset.id);if(!x)return;x.name=d.get('name').trim()||x.name;x.place=d.get('place');x.exp=d.get('exp')||'';save();closeSheet();render()},
   cook:(f,d)=>{const used=new Set(d.getAll('used'));S.fridge=S.fridge.filter(x=>!used.has(x.id));S.fstat.eaten+=used.size;S.cooked.push({date:today(),name:f.dataset.name});save();closeSheet();render();gain('👩‍🍳 잘 먹겠습니다! +12 XP')},
   habitAdd:(f,d)=>{const name=d.get('name').trim();if(!name)return;S.habits.push({id:uid(),name,icon:d.get('icon').trim()||'⭐'});save();render()},
+  login:async(f,d,ev)=>{const mode=ev&&ev.submitter&&ev.submitter.value==='up'?'up':'in',email=String(d.get('email')).trim(),password=String(d.get('pw'));
+    if(!CL.sb){toast('잠시 후 다시 시도해주세요');return}
+    const {data,error}=mode==='up'?await CL.sb.auth.signUp({email,password}):await CL.sb.auth.signInWithPassword({email,password});
+    if(error){toast(/Invalid login/i.test(error.message)?'이메일 또는 비밀번호가 맞지 않아요':error.message);return}
+    if(mode==='up'&&!data.session){toast('📧 메일함에서 가입 확인 링크를 눌러주세요');return}
+    toast('☁️ 로그인했어요. 기록을 맞추는 중…');closeSheet()},
   gcClient:(f,d)=>{S.gcal.clientId=String(d.get('cid')).trim();save();ACT.settings();gcConnect()},
   budget:(f,d)=>{S.budget=Math.max(0,Number(d.get('budget'))||0);save();render();toast('🎯 예산을 저장했어요')},
   ledgerQuick:(f,d)=>{const amt=Number(d.get('amt'))||0;if(!amt)return;const e={id:uid(),date:d.get('date')||today(),amt,cat:d.get('cat')||'etc',memo:String(d.get('memo')||'').trim()};
@@ -1066,7 +1190,7 @@ const FORMS={
     toast(r.total?`📩 ${r.n}건 넣었어요${r.dup?` · 중복 ${r.dup}건 건너뜀`:''}`:'결제 문자를 찾지 못했어요')},
   petName:(f,d)=>{S.pet.name=d.get('name').trim()||'몽글이';save();closeSheet();render();toast('이름을 바꿨어요')},
 };
-document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();FORMS[f.dataset.form](f,new FormData(f))});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();FORMS[f.dataset.form](f,new FormData(f),e)});
 
 const VIEWS={nospend:vNospend,ledger:vLedger,subs:vSubs,shop:vShop,fridge:vFridge,pet:vPet};
 function handleHash(){
@@ -1077,7 +1201,7 @@ function handleHash(){
   toast(r.n?`📩 카드 문자 ${r.n}건 자동 기록!`:r.dup?'이미 기록된 문자예요':'결제 문자를 읽지 못했어요');
 }
 window.addEventListener('hashchange',handleHash);
-render();handleHash();
+render();handleHash();cloudInit();
 if(gcOk())gcSync();
 // 자정이 지나거나 다시 열었을 때 날짜 갱신
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#sheet').classList.contains('show'))render()});
