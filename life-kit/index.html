@@ -234,6 +234,10 @@ const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
 const addMonths=(s,n)=>{const d=parse(s),day=d.getDate(),x=new Date(d.getFullYear(),d.getMonth()+n,1);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return ymd(x)};
 const INST_RE=/\(할부\s*(\d+)\s*\/\s*(\d+)\)/;
 const SEASON=['간장','들기름','참기름','식용유','올리브유','카놀라유','포도씨유','소금','설탕','후추','식초','고추장','된장','쌈장','고춧가루','들깨가루','깨소금','통깨','참깨','코인육수','다시다','치킨스톡','굴소스','케첩','케찹','마요네즈','머스타드','맛술','미림','물엿','올리고당','조청','꿀','액젓','새우젓','카레가루','전분','부침가루','튀김가루','밀가루','연두','쯔유','스리라차','핫소스','마라소스','칠리소스','데리야끼소스','시오다레','허브솔트','맛소금','바질페스토','오일'];
+const CHORE_SEED=[
+  {name:'이불 빨래',icon:'🛏️',every:2,unit:'m',memo:'이불·베개 커버까지 · 60℃ 이상 온수 + 햇볕에 바짝 말리기'},
+  {name:'세탁조 청소',icon:'🌀',every:1,unit:'m',memo:'세탁조 클리너 1봉 + 통세척(없으면 표준·온수) 코스 → 끝나면 문 열어 말리기 · 고무패킹·세제통·거름망도 닦기'}];
+const CHORE_REC=[['🚽','화장실 청소',1,'w'],['♻️','분리수거',1,'w'],['🧺','수건 삶기',1,'m'],['🧊','냉장고 정리',2,'w'],['🕳️','배수구 청소',2,'w'],['🛋️','베개 커버 교체',1,'w'],['🪟','창틀·방충망 닦기',3,'m'],['❄️','에어컨 필터 청소',1,'m'],['🪥','칫솔 교체',3,'m'],['🍳','후드 필터 세척',3,'m'],['🌬️','청소기 먼지통·필터',2,'w'],['🫧','식기세척기 필터',1,'m']];
 const isSeason=name=>{const n=String(name).replace(/\s/g,'');return SEASON.some(w=>n===w||n.endsWith(w))};
 const dayDiff=(from,to)=>Math.round((parse(to)-parse(from))/864e5);
 const won=n=>Math.round(n||0).toLocaleString('ko-KR')+'원';
@@ -304,9 +308,9 @@ function defaults(){return{
   hlog:{},
   ledger:[],budget:0,
   meals:{},mealInfo:null,mealsSeeded:false,myRecipes:[],barcodes:{},visits:{},badges:[],bonus:0,game:{day:'',plays:0,wins:0},
-  inst:[],pantry:[],pantryMig:false,meds:[],medlog:{},clinic:[],salary:0,
+  chores:[],chorelog:[],choresSeeded:false,inst:[],pantry:[],pantryMig:false,meds:[],medlog:{},clinic:[],salary:0,
   theme:'auto',autoFixed:true,autoDone:{},shopShare:'',shopDel:{},morning:true,lastSummary:'',
-  gcal:{clientId:'',connected:false,subs:true,fridge:true,show:true,map:{}}
+  gcal:{clientId:'',connected:false,subs:true,fridge:true,chores:true,show:true,map:{}}
 }}
 function migrate(s){
   s.pet=Object.assign({name:'몽글이',born:today(),maxLv:1,spent:0,owned:[],wear:{}},s.pet);
@@ -317,7 +321,8 @@ function migrate(s){
   for(const [d,r] of Object.entries(s.nospend.days||{})){
     if(r.t==='spend'){if(r.amt)s.ledger.push({id:uid(),date:d,amt:r.amt,cat:'etc',memo:'무지출 달력에서 옮김'});delete s.nospend.days[d]}
   }
-  for(const k of ['inst','pantry','meds','clinic'])if(!Array.isArray(s[k]))s[k]=[];if(!s.medlog)s.medlog={};if(!s.autoDone)s.autoDone={};
+  for(const k of ['inst','pantry','meds','clinic','chores','chorelog'])if(!Array.isArray(s[k]))s[k]=[];
+  if(!s.choresSeeded){s.choresSeeded=true;for(const c of CHORE_SEED)if(!s.chores.some(x=>x.name===c.name))s.chores.push({id:uid(),last:'',...c})}if(!s.medlog)s.medlog={};if(!s.autoDone)s.autoDone={};
   if(!s.pantryMig){s.pantryMig=true;for(const f of s.fridge.filter(f=>isSeason(f.name))){if(!s.pantry.some(p=>p.name===f.name))s.pantry.push({id:uid(),name:f.name,lv:2})}s.fridge=s.fridge.filter(f=>!isSeason(f.name))}
   instFromLedger(s);
   return s;
@@ -419,7 +424,7 @@ function totalXP(){
   let h=0;for(const k in S.hlog)h+=S.hlog[k].length;
   const ns=Object.values(S.nospend.days).filter(r=>r.t==='ok').length;
   let md0=0;for(const k in S.medlog)md0+=S.medlog[k].length;
-  return h*10+ns*15+S.cooked.length*12+mealsDoneCount()*5+md0*3;
+  return h*10+ns*15+S.cooked.length*12+mealsDoneCount()*5+md0*3+S.chorelog.length*8;
 }
 const levelOf=x=>Math.floor(Math.sqrt(x/20))+1;
 const xpFor=l=>20*(l-1)*(l-1);
@@ -492,6 +497,7 @@ const TABS=[
   ['subs','💳','구독','구독 정리함','매달 새는 돈 한눈에'],
   ['shop','🛒','장보기','장보기 메모','마트 동선 순서대로'],
   ['fridge','🧊','냉장고','냉장고 파먹기','있는 재료로 뭐 해먹지?'],
+  ['chores','🧹','집안일','집안일 루틴','때 되면 알려드려요'],
   ['health','💊','건강','병원·약 기록','아프지 말고 잘 챙기기'],
   ['pet','🐣','다마고치','습관 다마고치','습관 챙기면 쑥쑥 자라요'],
 ];
@@ -1146,6 +1152,7 @@ function mergeState(L,Rraw){
   R.badges=[...new Set([...L.badges,...R.badges])];R.bonus=Math.max(L.bonus||0,R.bonus||0);R.game.wins=Math.max(L.game.wins||0,R.game.wins||0);
   R.nospend.won=Object.assign({},L.nospend.won,R.nospend.won);R.autoDone=Object.assign({},L.autoDone,R.autoDone);
   for(const [k,v] of Object.entries(L.shopDel||{}))R.shopDel[k]=Math.max(R.shopDel[k]||0,v);if(!R.mealInfo)R.mealInfo=L.mealInfo;if(!R.shopShare)R.shopShare=L.shopShare;
+  R.chores=byId(L.chores,R.chores);R.chorelog=byId(L.chorelog,R.chorelog);
   R.pantry=byId(L.pantry,R.pantry);R.meds=byId(L.meds,R.meds);R.clinic=byId(L.clinic,R.clinic);
   {const seen=new Set();R.inst=byId(L.inst,R.inst).filter(g=>{const k=g.name+'|'+g.amt+'|'+g.orig;if(seen.has(k))return false;seen.add(k);return true})}
   for(const [d,a] of Object.entries(L.medlog||{}))R.medlog[d]=[...new Set([...(R.medlog[d]||[]),...a])];if(!R.salary)R.salary=L.salary;
@@ -1262,6 +1269,9 @@ function gcDesired(){
   if(S.gcal.fridge)for(const f of S.fridge)if(f.exp){const key='fr-'+f.id;
     const body={summary:`🧊 ${f.name} 유통기한`,description:`살림 키트 · 냉장고 (${f.place})`,start:{date:f.exp},end:{date:addDays(f.exp,1)},reminders:rem,transparency:'transparent',extendedProperties:{private:{lifekit:key}}};
     out[key]={body,h:JSON.stringify([body.summary,f.exp])}}
+  if(S.gcal.chores)for(const c of S.chores){const d=choreDue(c);if(!d)continue;const key='ch-'+c.id;
+    const body={summary:`${c.icon||'🧹'} ${c.name}`,description:`살림 키트 · 집안일 (${choreEvery(c)})${c.memo?'\n'+c.memo:''}`,start:{date:d<today()?today():d},end:{date:addDays(d<today()?today():d,1)},reminders:rem,transparency:'transparent',extendedProperties:{private:{lifekit:key}}};
+    out[key]={body,h:JSON.stringify([body.summary,body.start.date,c.memo])}}
   return out;
 }
 let gcBusy=false,gcAgain=false;
@@ -1286,7 +1296,7 @@ function gcSettingsHTML(){
   ${g.clientId?`
     <div class="row" style="margin-bottom:6px"><span class="grow">${gcOk()?'🟢 연결됨':g.connected?'🟡 다시 연결 필요 (1시간마다 만료)':'⚪ 연결 안 됨'}${g.last?`<br><span class="muted">마지막 동기화 ${new Date(g.last).toLocaleString('ko-KR')}</span>`:''}</span>
       ${gcOk()?`<button class="btn sm ghost" data-act="gcSyncNow">지금 동기화</button>`:`<button class="btn sm" data-act="gcConnect">연결하기</button>`}</div>
-    ${tog('subs','💳 구독 결제일을 캘린더에 반복 일정으로')}${tog('fridge','🧊 냉장고 유통기한을 캘린더에')}${tog('show','🗓️ 내 캘린더 일정을 무지출 달력에 표시')}
+    ${tog('subs','💳 구독 결제일을 캘린더에 반복 일정으로')}${tog('fridge','🧊 냉장고 유통기한을 캘린더에')}${tog('chores','🧹 집안일 할 날을 캘린더에')}${tog('show','🗓️ 내 캘린더 일정을 무지출 달력에 표시')}
     <p class="muted">추가·수정·삭제하면 캘린더에도 자동으로 반영돼요. 알림은 전날 오전 9시예요.</p>
     <div class="row"><button class="btn sm ghost" data-act="gcDisconnect">연결 해제</button><button class="btn sm ghost" data-act="gcReset">클라이언트 ID 바꾸기</button></div>`
   :`<p class="muted" style="margin-top:0">구글 보안 정책상 처음 한 번은 내 구글 계정에서 "클라이언트 ID"를 만들어야 해요. 약 5분 걸리고 무료예요.</p>
@@ -1499,6 +1509,7 @@ function summarySheet(){
   <div class="sum-sec"><b>⏰ 유통기한 임박</b>${exp.length?exp.map(f=>`<div>${esc(f.name)} ${expBadge(f)}</div>`).join(''):'<div class="muted">없어요 👍</div>'}</div>
   <div class="sum-sec"><b>💳 3일 안에 결제</b>${pays.length?pays.map(s=>`<div>${esc(s.name)} ${won(s.price)} <span class="badge b-warn">${dLabel(dayDiff(t,s.next))}</span></div>`).join(''):'<div class="muted">없어요</div>'}</div>
   ${medsToday().length?`<div class="sum-sec"><b>💊 오늘 약</b>${medsToday().map(x=>`<div>${esc(x.name)} · ${x.times.join(', ')}</div>`).join('')}</div>`:''}
+  ${(()=>{const c=S.chores.filter(c=>{const d=choreDue(c);return d&&d<=today()});return c.length?`<div class="sum-sec"><b>🧹 오늘 할 집안일</b>${c.map(x=>`<div>${x.icon} ${esc(x.name)} ${choreBadge(x)}</div>`).join('')}</div>`:''})()}
   <div class="sum-sec"><b>✅ 오늘 습관</b><div>${hd}/${hn} 완료 ${hn&&hd<hn?'· '+esc(S.pet.name)+'이(가) 기다려요 🥺':''}</div></div>
   ${S.budget?`<div class="sum-sec"><b>💰 이번 달 예산</b><div>${won(Math.max(0,S.budget-spent))} 남음</div></div>`:''}
   <div class="stack" style="margin-top:12px"><button class="btn block" data-act="closeSheet">오늘도 화이팅!</button></div>
@@ -2002,12 +2013,69 @@ const FORMS2={
     save();closeSheet();render();toast(id?'수정했어요':'🏥 기록했어요')},
   salary:(f,d)=>{S.salary=Math.max(0,Number(d.get('salary'))||0);save();render()},
 };
-const VIEWS={nospend:vNospend,ledger:vLedger,meal:vMeal,subs:vSubs,shop:vShop,fridge:vFridge,health:vHealth,pet:vPet};
+
+/* ───────── ⑨ 집안일 루틴 ───────── */
+const UNIT={d:'일',w:'주',m:'개월'};
+const choreEvery=c=>c.unit==='w'&&c.every===1?'매주':c.unit==='m'&&c.every===1?'매달':c.unit==='d'&&c.every===1?'매일':`${c.every}${UNIT[c.unit]}마다`;
+function choreDue(c){if(!c.last)return '';return c.unit==='m'?addMonths(c.last,c.every):addDays(c.last,c.every*(c.unit==='w'?7:1))}
+function choreBadge(c){const d=choreDue(c);if(!d)return '<span class="badge b-warn">처음이에요</span>';const n=dayDiff(today(),d);
+  return n<0?`<span class="badge b-bad">${-n}일 밀림</span>`:n===0?'<span class="badge b-bad">오늘</span>':n<=3?`<span class="badge b-warn">D-${n}</span>`:`<span class="badge b-ok">D-${n}</span>`}
+function vChores(){
+  const t=today(),L=[...S.chores].sort((a,b)=>(choreDue(a)||'0')<(choreDue(b)||'0')?-1:1);
+  const late=L.filter(c=>{const d=choreDue(c);return d&&d<t}),now=L.filter(c=>{const d=choreDue(c);return !d||d===t}),wk=L.filter(c=>{const d=choreDue(c);return d&&d>t&&dayDiff(t,d)<=7});
+  const mon=S.chorelog.filter(x=>x.date.startsWith(t.slice(0,7))).length;
+  const row=c=>{const d=choreDue(c);return `<div class="item">
+    <button class="grow" style="text-align:left" data-act="choreEdit" data-id="${c.id}"><div class="t">${c.icon||'🧹'} ${esc(c.name)}</div>
+      <div class="s">${choreEvery(c)}${c.last?` · 마지막 ${c.last.slice(5).replace('-','/')}`:''}${d?` · 다음 ${d.slice(5).replace('-','/')}`:' · 마지막으로 한 날을 알려주세요'}</div></button>
+    ${choreBadge(c)}<button class="mini" data-act="choreDone" data-id="${c.id}">✅ 했어요</button></div>`};
+  const have=new Set(S.chores.map(c=>c.name)),rec=CHORE_REC.filter(r=>!have.has(r[1]));
+  const hist=[...S.chorelog].sort((a,b)=>a.date<b.date?1:-1).slice(0,8);
+  return `
+  <div class="hero" style="background:linear-gradient(135deg,#4DABF7,#4C6EF5);box-shadow:0 8px 24px rgba(76,110,245,.25)">
+    <div class="lbl">오늘 할 집안일 · 할 때마다 +8 XP</div>
+    <div class="big">${late.length+now.length?`${late.length+now.length}개`:'없어요 ✨'}</div>
+    <div class="msg">${late.length?`밀린 게 ${late.length}개 있어요. 하나씩 해봐요 💪`:now.length?'오늘 끝내면 개운할 거예요!':'집이 반짝반짝해요'}</div>
+    <div class="hero-stats"><div><b>${late.length}</b><span>밀림</span></div><div><b>${wk.length}</b><span>이번 주 할 일</span></div><div><b>${mon}번</b><span>이번 달 한 일</span></div></div>
+  </div>
+  <div class="card"><h2>🧹 우리집 루틴 <button class="mini" style="margin-left:auto" data-act="choreEdit">＋ 추가</button></h2>
+    ${L.length?`<div class="list">${L.map(row).join('')}</div>`:'<div class="empty"><b>🧹</b>주기적으로 하는 집안일을 넣어보세요</div>'}
+    ${L.some(c=>c.memo)?`<details style="margin-top:8px"><summary class="muted" style="cursor:pointer">💡 하는 법 메모</summary>${L.filter(c=>c.memo).map(c=>`<p style="font-size:13.5px;margin:6px 0"><b>${c.icon} ${esc(c.name)}</b><br>${esc(c.memo)}</p>`).join('')}</details>`:''}
+  </div>
+  ${rec.length?`<div class="card"><h2>✨ 이것도 챙겨볼까요?</h2><p class="muted" style="margin:-4px 0 8px">누르면 바로 루틴에 들어가요</p>
+    ${rec.map(r=>`<button class="chip" data-act="choreRec" data-n="${esc(r[1])}">${r[0]} ${r[1]} <span class="muted" style="font-size:11.5px">${choreEvery({every:r[2],unit:r[3]})}</span></button>`).join('')}</div>`:''}
+  ${hist.length?`<div class="card"><h2>📋 최근에 한 일</h2>${hist.map(h=>{const c=S.chores.find(x=>x.id===h.cid);return `<div class="row" style="font-size:14px;padding:4px 0"><span class="grow">${c?c.icon+' '+esc(c.name):'(지운 루틴)'}</span><span class="muted">${md(h.date)}</span></div>`}).join('')}</div>`:''}
+  <div class="card"><details><summary class="muted" style="cursor:pointer">🔔 알림 받기</summary>
+    <p style="font-size:13.5px;line-height:1.7">설정(⚙️)에서 구글 캘린더를 연결하면 할 날 전날 오전 9시에 알림이 와요. 아침 요약에도 오늘 할 집안일이 나와요.</p></details></div>`}
+function choreSheet(id){const c=S.chores.find(x=>x.id===id)||{name:'',icon:'🧹',every:1,unit:'m',last:today(),memo:''};
+  openSheet(`<h3>${id?'루틴 수정':'루틴 추가'}<button data-act="closeSheet">✕</button></h3>
+  <form data-form="chore" data-id="${id||''}">
+    <div class="row field"><div style="width:70px"><label>아이콘</label><input type="text" name="icon" value="${esc(c.icon||'')}" maxlength="4"></div>
+      <div class="grow"><label>할 일</label><input type="text" name="name" value="${esc(c.name)}" placeholder="예: 화장실 청소" required></div></div>
+    <div class="row field"><div style="width:90px"><label>얼마마다</label><input type="number" inputmode="numeric" name="every" value="${c.every}" min="1" max="365" required></div>
+      <div class="grow"><label>&nbsp;</label><select name="unit">${Object.entries(UNIT).map(([k,l])=>`<option value="${k}" ${c.unit===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
+    <div class="field"><label>마지막으로 한 날</label><input type="date" name="last" value="${c.last||''}"></div>
+    <div class="field"><label>하는 법 메모</label><textarea name="memo" rows="2" placeholder="예: 락스 희석해서 줄눈까지">${esc(c.memo||'')}</textarea></div>
+    <div class="stack"><button class="btn block">저장</button>${id?`<button type="button" class="btn block ghost" data-act="choreDel" data-id="${id}">🗑️ 삭제</button>`:''}</div>
+  </form>`)}
+Object.assign(ACT2,{
+  choreEdit:el=>choreSheet(el.dataset.id),
+  choreDone:el=>{const c=S.chores.find(x=>x.id===el.dataset.id);if(!c)return;const t=today();
+    if(c.last===t){if(!confirm('오늘 이미 했다고 적었어요. 취소할까요?'))return;S.chorelog=S.chorelog.filter(x=>!(x.cid===c.id&&x.date===t));c.last=c.prev||'';save();render();return}
+    c.prev=c.last;c.last=t;S.chorelog.push({id:uid(),cid:c.id,date:t});save();render();gain(`✨ ${c.name} 끝! 다음은 ${md(choreDue(c))} · +8 XP`)},
+  choreDel:el=>{if(!confirm('이 루틴을 지울까요?'))return;S.chores=S.chores.filter(x=>x.id!==el.dataset.id);save();closeSheet();render()},
+  choreRec:el=>{const r=CHORE_REC.find(x=>x[1]===el.dataset.n);if(!r)return;S.chores.push({id:uid(),icon:r[0],name:r[1],every:r[2],unit:r[3],last:'',memo:''});save();render();toast(`${r[0]} ${r[1]} 추가! 마지막으로 한 날을 알려주세요`)},
+});
+Object.assign(FORMS2,{
+  chore:(f,d)=>{const id=f.dataset.id,v={name:d.get('name').trim(),icon:d.get('icon').trim()||'🧹',every:Math.max(1,Number(d.get('every'))||1),unit:d.get('unit'),last:d.get('last')||'',memo:d.get('memo').trim()};
+    if(!v.name)return;if(id)Object.assign(S.chores.find(x=>x.id===id),v);else S.chores.push({id:uid(),...v});save();closeSheet();render();toast(id?'수정했어요':'🧹 루틴을 추가했어요')},
+});
+const VIEWS={nospend:vNospend,ledger:vLedger,meal:vMeal,subs:vSubs,shop:vShop,fridge:vFridge,health:vHealth,chores:vChores,pet:vPet};
 Object.assign(ACT,ACT2);Object.assign(FORMS,FORMS2);
 function handleHash(){
   if(location.hash==='#summary'){history.replaceState(null,'',location.pathname+location.search);summarySheet();return}
   if(location.hash.startsWith('#shop=')){const c=location.hash.slice(6).replace(/[^a-z0-9]/gi,'');history.replaceState(null,'',location.pathname+location.search);
     if(c.length>=12){S.shopShare=c;S.tab='shop';save();render();toast('👨‍👩‍👧 가족 장보기 목록에 연결했어요');if(CL.sb)shopSync()}return}
+  if(location.hash==='#chores'){history.replaceState(null,'',location.pathname+location.search);S.tab='chores';save();render();return}
   if(location.hash==='#meds'){history.replaceState(null,'',location.pathname+location.search);S.tab='health';save();render();return}
   if(location.hash.startsWith('#budget=')){const b=parseInt(location.hash.slice(8),10);history.replaceState(null,'',location.pathname+location.search);
     if(b>0){S.budget=b;S.tab='ledger';save();render();toast(`🎯 한 달 예산 ${won(b)}으로 정했어요`)}return}
