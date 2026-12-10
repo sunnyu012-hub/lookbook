@@ -303,6 +303,20 @@ html,body{font-family:"IBM Plex Sans KR","Pretendard Variable",Pretendard,-apple
 .bub::after{content:"";position:absolute;left:var(--ax,50%);top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
 .bub.on{opacity:1;transform:translate(var(--bx,-50%),0) scale(1)}
 
+.talk{margin:-34px 0 14px;position:relative;z-index:6}
+.talk-bar{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:5px 5px 5px 16px;box-shadow:0 6px 18px rgba(31,53,80,.16)}
+.talk-bar input{border:0!important;background:none!important;padding:9px 0!important;font-size:14.5px;flex:1;min-width:0;color:#1F3550}
+.talk-bar button{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.talk-bar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.talk-send{background:var(--pri);color:#fff}
+.talk-mic{background:var(--chip);color:var(--ink)}
+.talk-mic.on{background:var(--pri-soft);color:var(--pri);animation:hop .8s ease-in-out infinite}
+.talk-res{background:var(--card);border-radius:16px;margin-top:8px;padding:10px 14px;box-shadow:var(--shadow);animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}}
+.tr-it{display:flex;gap:8px;font-size:13.5px;padding:4px 0;align-items:flex-start}
+.tr-it span{flex:none}
+.tr-it.miss{color:var(--sub)}
+.talk-res .mini{margin-top:6px}
 /* 홈 하단 */
 .todo h2{margin-bottom:4px}
 .todo-it{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line);font-size:14.5px}
@@ -2284,6 +2298,7 @@ function vHome(){
     <div class="ground"></div>
     <div class="mong ${stg===0?'egg':''}" id="mong" data-act="mongPoke"><div class="bub" id="mongBub"></div><div class="mbody">${petSVG(stg,mood(),stg?(S.pet.wear||{}):{})}</div><i class="zz">z<br>Z</i></div>
   </div>
+  ${vTalk()}
   <div class="card todo"><h2>오늘 할 일 <span class="r">${md(D.t)}</span></h2>
     ${todo.length?todo.slice(0,7).map(([c,a,b,tab])=>`<button class="todo-it" data-act="tab" data-tab="${tab}"><i style="background:${c}"></i><span class="grow">${a}</span><b>${b}</b></button>`).join(''):'<div class="muted">오늘은 할 일이 없어요. 몽글이랑 쉬어요</div>'}
   </div>
@@ -2544,6 +2559,84 @@ Object.assign(FORMS2,{
 
 ACT2.shopFromMeals=()=>{const t=today();mealShopSheet(Array.from({length:7},(_,i)=>addDays(t,i)),'앞으로 7일 식단 재료')};
 const VIEWS={home:vHome,nospend:vNospend,ledger:vLedger,meal:vMeal,subs:vSubs,shop:vShop,fridge:vFridge,health:vHealth,chores:vChores,pet:vPet};
+/* ───────── 몽글이한테 말하기 ───────── */
+function parseWon(s){let m;
+  if((m=s.match(/(\d+(?:\.\d+)?)\s*만\s*(?:(\d+)\s*천)?\s*(?:(\d+)\s*백)?\s*원?/)))return [Math.round(+m[1]*10000+(+m[2]||0)*1000+(+m[3]||0)*100),m[0]];
+  if((m=s.match(/(\d+)\s*천\s*(?:(\d+)\s*백)?\s*원?/)))return [+m[1]*1000+(+m[2]||0)*100,m[0]];
+  if((m=s.match(/(\d[\d,]*)\s*원/)))return [+m[1].replace(/,/g,''),m[0]];
+  if((m=s.match(/(^|\s)(만|천)\s*원/)))return [m[2]==='만'?10000:1000,m[0]];
+  return null}
+const TALK_VERB=/\s*(을|를|은|는|이|가|도|에|로)?\s*(다\s*)?(했어요?|했다|했음|함|끝|완료|썼어요?|썼다|씀|먹었어요?|먹음|마셨어요?|샀어요?|샀다|사왔어요?|구매|결제|냈어요?|나갔어|챙겼어요?|돌렸어요?|사용했어요?)\s*[.!~]*\s*$/;
+const cleanName=s=>s.replace(TALK_VERB,'').replace(/\s+(으로|에서|에|로)$/,'').replace(/(오늘|방금|아까|어제)\s*/g,'').replace(/\s+/g,' ').trim().replace(/(을|를|은|는|이|가|도|만)$/,'').trim();
+const splitItems=s=>s.split(/\s*(?:이랑|랑|하고|그리고|와\s|과\s|,)\s*/).map(x=>x.trim()).filter(Boolean);
+const DONE_RE=/했|끝|완료|돌렸|마셨|먹었|챙겼|다녀|걸었|갔다/;
+function habitHit(c){
+  for(const h of S.habits){const n=h.name;
+    const syn=[...n.split(/[\s·]+/).filter(w=>w.length>=2&&!/\d/.test(w)&&!/(하기|마시기|챙기기)$/.test(w))];
+    if(/물/.test(n))syn.push('물 ');if(/걷|운동|산책/.test(n))syn.push('운동','걸었','산책','걷기');if(/영양제/.test(n))syn.push('영양제');
+    if(syn.some(w=>(c+' ').includes(w)))return h}
+  return null}
+function choreHit(c){const n=c.replace(/\s/g,'');return S.chores.find(x=>{const k=x.name.replace(/\s|청소$/g,'');return k.length>=2&&n.includes(k)})}
+function talk(text){
+  const t=today(),out=[],miss=[];const snap=JSON.stringify(S);
+  const src=String(text).replace(/(했|썼|먹었|샀|마셨|챙겼|돌렸)고\s/g,'$1어, ');
+  for(let c of src.split(/(?<!\d)[,.](?!\d)|[，\n!?]|그리고|그다음|그리구/).map(x=>x.trim()).filter(Boolean)){
+    let m;
+    if(/무지출/.test(c)){if(S.ledger.some(e=>e.date===t&&e.amt>0)){out.push(['🗓️','오늘은 쓴 돈이 있어서 무지출 도장은 못 찍었어']);continue}
+      S.nospend.days[t]={t:'ok'};ui.justStamp=t;out.push(['🗓️','무지출 도장 쾅! +15 XP']);continue}
+    const w=parseWon(c);
+    if(w&&w[0]>0){let memo=cleanName(c.replace(w[1],' ')).replace(/\s*(에|으로|로)\s*$/,'');let cat=guessLcat(memo);
+      const bought=/샀|사왔|구매|장/.test(c),food=memo&&!['etc','life'].includes(guessCat(memo));
+      if(cat==='etc'&&bought&&food)cat='grocery';if(cat==='etc'&&/점심|저녁|아침|밥|식사|배달/.test(memo))cat='food';
+      const e={id:uid(),date:t,amt:w[0],cat,memo:memo.slice(0,60)};S.ledger.push(e);
+      if(S.nospend.days[t]&&S.nospend.days[t].t==='ok')delete S.nospend.days[t];
+      out.push(['💸',`가계부 ${LCATS[cat][1]} ${won(w[0])}${memo?` · ${esc(memo)}`:''}`]);
+      if(bought&&food){for(const it of splitItems(memo))addFridgeItem(it);out.push(['🧊',`냉장고에 ${esc(memo)} 넣었어`])}
+      continue}
+    const ch=DONE_RE.test(c)&&choreHit(c);
+    if(ch){if(ch.last!==t){ch.prev=ch.last;ch.last=t;S.chorelog.push({id:uid(),cid:ch.id,date:t})}out.push(['🧹',`${esc(ch.name)} 끝! 다음은 ${md(choreDue(ch))} · +8 XP`]);continue}
+    const hb=DONE_RE.test(c)&&habitHit(c);
+    if(hb){const a=S.hlog[t]||(S.hlog[t]=[]);if(!a.includes(hb.id))a.push(hb.id);out.push(['✅',`습관 ${esc(hb.name)} 체크 +10 XP`]);continue}
+    if(/약/.test(c)&&/먹었|챙겼|복용/.test(c)){const ds=medsToday().flatMap(x=>x.times.map(tm=>[x,tm])),a=S.medlog[t]=S.medlog[t]||[],left=ds.filter(([x,tm])=>!a.includes(x.id+'@'+tm));
+      if(!ds.length){out.push(['💊','오늘 먹을 약이 등록돼 있지 않아. 건강 탭에서 넣어줘']);continue}
+      const take=/다|전부|모두/.test(c)?left:left.slice(0,1);take.forEach(([x,tm])=>a.push(x.id+'@'+tm));
+      out.push(['💊',take.length?`${take.map(([x,tm])=>esc(x.name)+' '+tm).join(', ')} 먹음 체크`:'오늘 약은 이미 다 먹었어']);continue}
+    if((m=c.match(/^(아침|점심|저녁)\s*(?:으로|은|는|에)?\s*(.+)$/))&&/먹었|먹음|해먹|먹어/.test(c)){const k={아침:'b',점심:'l',저녁:'d'}[m[1]],menu=cleanName(m[2]).replace(/\s*해$/,'');
+      const ml=S.meals[t]=S.meals[t]||{};if(menu)ml[k]=menu;ml.done=ml.done||{};ml.done[k]=true;out.push(['🍱',`${m[1]} ${esc(ml[k]||'')} 먹음 체크`]);
+      const used=parseUse(menu).map(u=>findItem(u.name)).filter(Boolean);if(used.length){used.forEach(f=>useItem(f,1));out.push(['✂️',`냉장고에서 ${used.map(f=>esc(f.name)).join(', ')} 하나씩 뺐어`])}continue}
+    if(/샀|사왔|장\s*봤|구매/.test(c)){const items=splitItems(cleanName(c).replace(/장\s*봤어?/,'')).filter(Boolean);if(!items.length){miss.push(c);continue}
+      const food=items.filter(n=>guessCat(parseQtyName(n).name)!=='life');food.forEach(n=>addFridgeItem(n));
+      let shopped=0;for(const n of items){const s=S.shop.find(i=>!i.done&&(i.name.includes(parseQtyName(n).name)||parseQtyName(n).name.includes(i.name)));if(s){s.done=true;shopped++}}
+      out.push(['🧊',`${food.length?`냉장고에 ${food.map(esc).join(', ')} 넣었어`:esc(items.join(', '))+' 샀구나'}${shopped?` · 장보기 ${shopped}개 지움`:''}`]);continue}
+    if(/사야|살\s*거|사올|장보기에|떨어졌|다\s*떨어|없어/.test(c)){const items=splitItems(c.replace(/(을|를)?\s*(사야\s*(돼|해|함|겠다|지)?|살\s*거(야)?|사올\s*거|장보기에\s*(넣어|추가)?(줘)?|(다\s*)?떨어졌(어|다)?|없어)\s*[.!~]*$/,'').replace(/(오늘|내일)\s*/g,'').trim()).map(x=>x.replace(/(을|를|이|가)$/,''));
+      if(!items.length){miss.push(c);continue}let n=0;for(const it of items){if(S.shop.some(i=>!i.done&&i.name===it))continue;S.shop.push({id:uid(),name:it,cat:guessCat(it),done:false});S.shopHist[it]=(S.shopHist[it]||0)+1;n++;
+        const p=S.pantry.find(x=>x.name===it);if(p)p.lv=0}
+      out.push(['🛒',`장보기에 ${items.map(esc).join(', ')} 넣었어`]);continue}
+    if(/썼|먹었|먹음|사용|소진|다\s*씀|해먹/.test(c)){const r=[],nf=[];for(const u of parseUse(c)){const f=findItem(u.name);if(!f){nf.push(u.name);continue}r.push(useItem(f,u.amt))}
+      if(r.length){out.push(['✂️',r.map(esc).join(' · ')]);continue}}
+    miss.push(c)}
+  if(out.length){ui.talkUndo=snap;save()}
+  ui.talkRes={out,miss};render();
+  const say=out.length?(miss.length?'알아들은 것만 해뒀어!':['알았어! 다 적어뒀어 ✍️','오케이~ 정리 끝!','맡겨줘! 💛'][Math.floor(Math.random()*3)]):'음… 잘 모르겠어 🥺';
+  setTimeout(()=>{mongSay(say,3500);const e=$('#mong');if(e&&out.length){e.classList.remove('poke');void e.offsetWidth;e.classList.add('poke')}},450);
+  if(out.length){checkLevel();checkBadges()}
+  return out.length}
+const TALK_EX=['계란 2개 썼어','커피 4500원','두부랑 우유 샀어','세탁조 청소 했어','약 먹었어','점심 김치볶음밥 먹었어','휴지 사야 돼','오늘 무지출','물 마셨어','택시 1만2천원'];
+function vTalk(){const r=ui.talkRes;ui.talkRes=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  return `<div class="talk">
+    <form data-form="talk" class="talk-bar"><input type="text" name="t" autocomplete="off" placeholder="몽글이한테 말하기 · 예) ${TALK_EX[new Date().getMinutes()%TALK_EX.length]}" enterkeyhint="send">
+      ${SR?`<button type="button" class="talk-mic" data-act="talkMic" aria-label="말로 하기"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>`:''}
+      <button class="talk-send" aria-label="보내기"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></form>
+    ${r?`<div class="talk-res">${r.out.map(([i,s])=>`<div class="tr-it"><span>${i}</span>${s}</div>`).join('')}
+      ${r.miss.length?`<div class="tr-it miss"><span>🤔</span>이건 잘 모르겠어: ${r.miss.map(esc).join(', ')}</div>`:''}
+      ${r.out.length?`<button class="mini" data-act="talkUndo">되돌리기</button>`:`<div class="muted" style="font-size:12.5px">이렇게 말해봐: ${TALK_EX.slice(0,5).join(' · ')}</div>`}</div>`:''}
+  </div>`}
+Object.assign(ACT2,{
+  talkUndo:()=>{if(!ui.talkUndo)return;const o=JSON.parse(ui.talkUndo);for(const k of Object.keys(S))delete S[k];Object.assign(S,o);ui.talkUndo=null;save();render();toast('되돌렸어요')},
+  talkMic:el=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;const r=new SR();r.lang='ko-KR';r.interimResults=false;
+    el.classList.add('on');mongSay('듣고 있어… 👂',6000);r.onresult=e=>{const tx=e.results[0][0].transcript;const i=document.querySelector('form[data-form=talk] input');if(i)i.value=tx;talk(tx)};
+    r.onend=()=>el.classList.remove('on');r.onerror=()=>{el.classList.remove('on');toast('잘 못 들었어요. 다시 해볼래요?')};r.start()}});
+Object.assign(FORMS2,{talk:(f,d)=>{const v=String(d.get('t')||'').trim();if(!v)return;talk(v)}});
 Object.assign(ACT,ACT2);Object.assign(FORMS,FORMS2);
 function handleHash(){
   if(location.hash==='#summary'){history.replaceState(null,'',location.pathname+location.search);summarySheet();return}
