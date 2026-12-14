@@ -608,7 +608,7 @@
         <button class="pri" id="tradd" type="button">추적 추가</button>
       </div>
     </div>
-    <p class="foot">순위는 <b>매일 아침 자동으로</b> 확인됩니다. <b>블로그탭 (자동)</b>은 네이버 블로그 탭 첫 화면 기준 순위이고, <b>통합검색 (자동)</b>은 모바일·PC 각각의 노출 상태(AI 브리핑 인용 · 첫 화면 노출 · 이미지만 · 없음)입니다. 숫자나 배지에 마우스를 올리면 확인한 날짜와 직전 결과가 보입니다.<br>
+    <p class="foot">순위는 <b>매일 아침 자동으로</b> 확인됩니다. <b>블로그탭 (자동)</b>은 네이버 블로그 탭 첫 화면 기준 순위이고, <b>통합검색 (자동)</b>은 모바일·PC 각각의 노출 상태(AI 브리핑 인용 · 첫 화면 노출(글만) · 이미지만 · 클립만 · 없음)입니다. 숫자나 배지에 마우스를 올리면 확인한 날짜와 직전 결과가 보입니다.<br>
     <b>발행</b> 상태 글의 메인키워드는 자동으로 올라오고, 그 밖의 키워드는 아래 칸에서 채널을 골라 추가합니다. 줄은 <b>발행일 최신순</b>이고, 직접 추가한 키워드는 그 아래에 추가한 날짜 순으로 놓입니다. 키워드 옆 <b>월 검색량</b>은 <b>검색량 갱신</b>으로 불러옵니다.<br>
     <b>직전 대비</b>는 바로 앞 확인과, <b>시작 대비</b>는 첫 확인과 비교한 변동 폭입니다. <b>기록 N회</b>를 누르면 날짜별 순위가 모두 펼쳐지고, 추이 그래프는 위로 갈수록 상위이며 날짜 간격대로 그려집니다.</p>
   </section>
@@ -1284,7 +1284,7 @@ function histOf(ch,kw){
   const auto=serpOf(ch,kw).filter(x=>!days.has(x.d)).map(x=>({d:x.d,r:x.r,auto:true}));
   return auto.length?man.concat(auto).sort((a,b)=>a.d.localeCompare(b.d)):man;
 }
-const SERP_CLS={'AI 브리핑 인용':'cite','첫 화면 노출':'post','이미지만':'img','없음':'no'};
+const SERP_CLS={'AI 브리핑 인용':'cite','첫 화면 노출':'post','이미지만':'img','클립만':'img','없음':'no'};
 function serpCell(ch,kw){
   const h=serpOf(ch,kw), x=h[h.length-1];
   if(!x) return '<span class="none">'+(serp?'아직 없음':'—')+'</span>';

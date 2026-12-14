@@ -119,9 +119,12 @@ def analyze(page: str, blog: str, site: str | None = None) -> dict:
             continue
         if name not in blocks:
             blocks.append(name)
-    post = [b for b in blocks if b != "이미지"]
+    # 글 노출만 '첫 화면 노출'. 클립·동영상 블록은 blogId 로 잡혀도 글이 아니다 (12/14 사용자 지적)
+    clip = [b for b in blocks if "클립" in b or "동영상" in b]
+    post = [b for b in blocks if b != "이미지" and b not in clip]
     return {
-        "ai": bool(br), "cited": cited, "post": bool(post), "image": bool(blocks) and not post,
+        "ai": bool(br), "cited": cited, "post": bool(post), "image": "이미지" in blocks and not post,
+        "clip": bool(clip) and not post,
         "blocks": blocks[:4], "sources": sources(page[br[0]:br[1]]) if br else [],
     }
 
@@ -152,6 +155,8 @@ def label(r: dict) -> str:
         return "첫 화면 노출"
     if r["image"]:
         return "이미지만"
+    if r.get("clip"):
+        return "클립만"
     return "없음"
 
 
@@ -172,6 +177,11 @@ if __name__ == "__main__":  # 자체 점검: 블록·광고·브리핑 판정
     assert label(r2) == "없음", r2
     r3 = analyze('<h2>이미지</h2><a href="https://blog.naver.com/kcost77/224000000006">', "kcost77")
     assert label(r3) == "이미지만", r3
+    r4 = analyze('<h2>네이버 클립</h2><a href="https://m.naver.com/shorts/?blogId=kcost77&docNo=1">', "kcost77")
+    assert not r4["post"] and label(r4) == "클립만", r4
+    r5 = analyze('<h2>네이버 클립</h2><a href="https://m.naver.com/shorts/?blogId=kcost77&docNo=1">'
+                 '<h2>이미지</h2><a href="https://blog.naver.com/kcost77/224000000006">', "kcost77")
+    assert label(r5) == "이미지만", r5
     tab = ('<a href="https://blog.naver.com/a/224000000001"></a><a href="https://blog.naver.com/a/224000000001"></a>'
            '<a href="https://blog.naver.com/b/224000000002"></a><a href="https://blog.naver.com/kcost77/224000000003"></a>')
     assert blog_rank(tab, "kcost77") == 3 and blog_rank(tab, "zzz") == 0
