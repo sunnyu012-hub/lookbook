@@ -81,12 +81,22 @@ def mine(page: str, blog: str, site: str | None) -> list[int]:
     return [m.start() for m in re.finditer(pat, page)]
 
 
-def briefing(page: str, hs: list[tuple[int, str]]) -> tuple[int, int] | None:
+ROOT = re.compile(r"data-fender-root|data-slog-container=")  # 네이버 블록 하나가 시작하는 자리
+
+
+def area(page: str, hs: list[tuple[int, str]], title: str) -> tuple[int, int] | None:
+    """제목이 title 인 블록의 범위. 안쪽 소제목(h2)에서 끊지 않고 다음 블록 시작까지 (12/14:
+    AI 브리핑·관련질문 답변의 소제목을 블록으로 읽어 AI 인용을 '첫 화면 노출'로 셌다)."""
     for i, (p, t) in enumerate(hs):
-        if t == "AI 브리핑":
-            end = hs[i + 1][0] if i + 1 < len(hs) else p + 60000
+        if t == title:
+            m = ROOT.search(page, p)
+            end = m.start() if m else hs[i + 1][0] if i + 1 < len(hs) else p + 60000
             return p, end
     return None
+
+
+def briefing(page: str, hs: list[tuple[int, str]]) -> tuple[int, int] | None:
+    return area(page, hs, "AI 브리핑")
 
 
 def sources(seg: str, n: int = 6) -> list[str]:
@@ -108,11 +118,12 @@ def sources(seg: str, n: int = 6) -> list[str]:
 def analyze(page: str, blog: str, site: str | None = None) -> dict:
     hs = heads(page)
     br = briefing(page, hs)
+    qa = area(page, hs, "관련질문")  # AI 가 만든 질문·답변. 출처로 나와도 글 노출이 아니다
     blocks: list[str] = []
     cited = False
     for pos in mine(page, blog, site):
         name = block_at(hs, pos)
-        if is_ad(name):
+        if is_ad(name) or (qa and qa[0] <= pos < qa[1]):
             continue
         if br and br[0] <= pos < br[1]:
             cited = True
@@ -182,6 +193,10 @@ if __name__ == "__main__":  # 자체 점검: 블록·광고·브리핑 판정
     r5 = analyze('<h2>네이버 클립</h2><a href="https://m.naver.com/shorts/?blogId=kcost77&docNo=1">'
                  '<h2>이미지</h2><a href="https://blog.naver.com/kcost77/224000000006">', "kcost77")
     assert label(r5) == "이미지만", r5
+    r6 = analyze('<h2>AI 브리핑</h2><h2>요약</h2><a href="https://blog.naver.com/kcost77/224000000003">'
+                 '<div data-fender-root><h2>관련질문</h2><h2>주요 분야</h2><a href="https://blog.naver.com/kcost77/224000000004">'
+                 '<div data-fender-root><h2>더보기</h2><a href="https://blog.naver.com/other/224000000005">', "kcost77")
+    assert r6["cited"] and not r6["post"] and label(r6) == "AI 브리핑 인용", r6
     tab = ('<a href="https://blog.naver.com/a/224000000001"></a><a href="https://blog.naver.com/a/224000000001"></a>'
            '<a href="https://blog.naver.com/b/224000000002"></a><a href="https://blog.naver.com/kcost77/224000000003"></a>')
     assert blog_rank(tab, "kcost77") == 3 and blog_rank(tab, "zzz") == 0
