@@ -440,6 +440,16 @@
   .idea .written{padding:1px 6px;border-radius:3px;background:var(--ok-soft);color:var(--ok);font-size:10px;font-weight:700}
   .idea input[type=checkbox]{width:auto;flex:0 0 auto;accent-color:var(--accent)}
 
+  /* ===== 대량조회 ===== */
+  .bkbar{display:flex;gap:6px;margin-bottom:var(--s2)}
+  .bkbar button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+  #bkIn{height:140px}
+  .bkmeta{display:flex;justify-content:space-between;margin:6px 0 var(--s3);font-size:11.5px;color:var(--muted)}
+  #bkTbl th[data-k]{cursor:pointer;user-select:none;white-space:nowrap}
+  #bkTbl th[data-k]:hover{color:var(--accent)}
+  #bkTbl td.r,#bkTbl th.r{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono)}
+  #bkTbl tr.mine td:first-child{font-weight:700}
+  #bkTbl td.tot{font-weight:700}
   /* ===== 백업 ===== */
   #backup textarea{height:168px;font:400 11.5px/1.6 var(--mono)}
 </style>
@@ -635,6 +645,32 @@
     </div>
     <div class="board" id="board"></div>
     <p class="foot">아직 쓰지 않은 키워드를 모아두는 곳입니다. 보관함에 같은 키워드로 저장된 글이 생기면 <b>작성됨</b>이 표시되고, 순위 추적은 <b>추세</b> 탭에서 이어집니다.</p>
+  </section>
+
+  <!-- ══ 키워드 대량조회 ══ -->
+  <section id="v-bulk" class="hide">
+    <div class="phead"><h2>키워드 대량조회</h2></div>
+    <div class="card">
+      <div class="bkbar">
+        <button class="ghost on" type="button" data-rel="1">연관검색어 함께 보기</button>
+        <button class="ghost" type="button" data-rel="0">입력한 키워드만</button>
+      </div>
+      <textarea id="bkIn" placeholder="한 줄에 하나씩&#10;오사카 유니버셜&#10;유니버셜 스튜디오 재팬"></textarea>
+      <div class="bkmeta"><span>한 줄에 하나씩, 최대 50개까지 한 번에 조회돼요.</span><span id="bkCnt">0개 입력됨</span></div>
+      <button class="pri" id="bkGo" type="button" style="width:100%">조회하기</button>
+    </div>
+    <div class="tstrip" id="bkStats" style="margin-top:var(--s3)"></div>
+    <div class="card hide" id="bkRes">
+      <div class="trbar">
+        <span class="count" id="bkHead"></span>
+        <button class="ghost" id="bkCsv" type="button">엑셀(CSV)</button>
+        <button class="ghost" id="bkReset" type="button">전체 초기화</button>
+        <span class="state" id="bkMsg"></span>
+      </div>
+      <div class="trendwrap"><table class="trend" id="bkTbl"></table></div>
+    </div>
+    <p class="foot"><b>월 검색량</b>은 네이버 검색광고 키워드도구의 최근 30일 PC·모바일 검색수, <b>발행량</b>은 네이버 블로그 검색에 잡히는 전체 글 수(누적)입니다.<br>
+    <b>포화도</b> = 발행량 ÷ 월 검색량. 1 미만은 <b class="ok">여유</b>(찾는 사람에 비해 글이 적음), 1~10은 <b class="warn">보통</b>, 10 넘으면 <b class="bad">포화</b>로 표시합니다. 표 제목을 누르면 정렬되고, 다시 누르면 반대 순서가 됩니다.</p>
   </section>
   </main>
 </div>
@@ -1698,8 +1734,108 @@ $('#syncNow').onclick=()=>{
 // 다른 기기에서 바뀐 내용을 창에 돌아올 때 받아온다
 window.addEventListener('focus',()=>{ if(syncOn()) pull().catch(()=>{}) });
 
+
+/* ── 키워드 대량조회 ── */
+// 결과는 화면 전용이라 저장·동기화하지 않는다.
+const bk={rel:true,rows:[],sort:null,dir:1,busy:false};
+const bkNorm=k=>String(k).replace(/\s+/g,'').toUpperCase();
+const bkLines=()=>[...new Set($('#bkIn').value.split('\n').map(s=>s.trim()).filter(Boolean))];
+// ponytail: 포화도 구간(1·10)은 감으로 잡은 값 — 실제 상위노출 결과와 맞춰보고 조정
+function satOf(r){ if(r.posts==null) return null; return r.total?r.posts/r.total:Infinity }
+function satTag(v){
+  if(v==null) return '<span style="color:var(--muted)">…</span>';
+  const t=v<1?['ok','여유']:v<=10?['warn','보통']:['bad','포화'];
+  return '<b class="'+t[0]+'">'+(v===Infinity?'∞':v<10?v.toFixed(2):Math.round(v).toLocaleString())+' '+t[1]+'</b>';
+}
+const COMPC={'높음':'bad','중간':'warn','낮음':'ok'};
+function renderBulk(){
+  const n=bkLines().length;
+  $('#bkCnt').textContent=n+'개 입력됨'+(n>50?' — 앞 50개만 조회돼요':'');
+  $$('.bkbar button').forEach(b=>b.classList.toggle('on',(b.dataset.rel==='1')===bk.rel));
+  const rows=bk.rows;
+  $('#bkRes').classList.toggle('hide',!rows.length);
+  if(!rows.length){$('#bkStats').innerHTML='';return}
+  const tot=rows.reduce((a,r)=>a+r.total,0), mo=rows.reduce((a,r)=>a+r.mobile,0);
+  const mine=rows.filter(r=>r.mine).length;
+  const sats=rows.map(satOf), done=sats.filter(v=>v!=null).length, free=sats.filter(v=>v!=null&&v<1).length;
+  const st=(k,v,u,n)=>'<div class="st"><div class="k">'+k+'</div><div class="v">'+v+'<i>'+u+'</i></div><div class="n">'+n+'</div></div>';
+  $('#bkStats').innerHTML=
+    st('조회 키워드',rows.length,'개','입력 '+mine+'개'+(rows.length>mine?' + 연관 '+(rows.length-mine)+'개':''))+
+    st('총 월 검색량',num(tot),'회','키워드당 평균 '+num(Math.round(tot/rows.length))+'회')+
+    st('모바일 비중',tot?Math.round(mo/tot*100):0,'%','모바일 '+num(mo)+'회')+
+    st('포화 여유',free,'개',done<rows.length?'발행량 확인 중 '+done+'/'+rows.length:'포화도 1 미만');
+  $('#bkHead').textContent='조회 결과 '+rows.length+'개';
+  let list=rows.slice();
+  if(bk.sort){
+    const k=bk.sort, val=r=>k==='sat'?satOf(r):r[k];
+    list.sort((a,b)=>{
+      if(k==='keyword') return bk.dir*a.keyword.localeCompare(b.keyword,'ko');
+      const x=val(a),y=val(b);
+      if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1;
+      return bk.dir*(k==='sat'?x-y:y-x);   // 숫자는 큰 순, 포화도는 낮은(여유) 순이 먼저
+    });
+  }
+  const th=(k,l,c)=>'<th data-k="'+k+'" class="'+(c||'')+'">'+l+' '+(bk.sort===k?(bk.dir>0?'▼':'▲'):'↕')+'</th>';
+  $('#bkTbl').innerHTML='<thead><tr>'+th('keyword','키워드')+th('pc','PC','r')+th('mobile','MB','r')+th('total','월 검색량','r')+
+    th('posts','발행량','r')+th('sat','포화도','r')+'<th>경쟁</th></tr></thead><tbody>'+
+    list.map(r=>'<tr class="'+(r.mine?'mine':'')+'"><td>'+esc(r.keyword)+'</td><td class="r">'+num(r.pc)+'</td><td class="r">'+num(r.mobile)+
+      '</td><td class="r tot">'+num(r.total)+'</td><td class="r">'+(r.posts==null?'…':num(r.posts))+'</td><td class="r">'+satTag(satOf(r))+
+      '</td><td class="'+(COMPC[r.comp]||'')+'">'+esc(r.comp||'—')+'</td></tr>').join('')+'</tbody>';
+}
+$('#bkIn').addEventListener('input',renderBulk);
+$$('.bkbar button').forEach(b=>b.onclick=()=>{bk.rel=b.dataset.rel==='1';renderBulk()});
+$('#bkTbl').addEventListener('click',e=>{
+  const h=e.target.closest('th[data-k]'); if(!h) return;
+  bk.dir=bk.sort===h.dataset.k?-bk.dir:1; bk.sort=h.dataset.k; renderBulk();
+});
+$('#bkGo').onclick=async()=>{
+  const asked=bkLines().slice(0,50);
+  if(!asked.length||bk.busy) return;
+  bk.busy=true; $('#bkGo').disabled=true; $('#bkGo').textContent='조회 중…';
+  const msg=(t,c)=>{$('#bkMsg').textContent=t;$('#bkMsg').className='state '+(c||'')};
+  try{
+    const want=new Set(asked.map(bkNorm)), seen=new Map();
+    for(let i=0;i<asked.length;i+=5){
+      const {rows}=await api('/volume',{keywords:asked.slice(i,i+5).join(',')});
+      (rows||[]).forEach(r=>{
+        const k=bkNorm(r.keyword), mine=want.has(k);
+        if(!seen.has(k)&&(bk.rel||mine)) seen.set(k,{keyword:mine?asked.find(a=>bkNorm(a)===k):r.keyword,pc:r.pc,mobile:r.mobile,total:r.total,comp:r.comp,mine,posts:null});
+      });
+    }
+    const mine=[...seen.values()].filter(r=>r.mine), rel=[...seen.values()].filter(r=>!r.mine).sort((a,b)=>b.total-a.total);
+    bk.rows=mine.concat(rel).slice(0,Math.max(100,mine.length));   // 연관은 검색량 상위만 채워 100개
+    bk.sort=null; renderBulk();
+    const miss=asked.length-mine.length;
+    msg(miss?'검색량이 없는 키워드 '+miss+'개는 빠졌어요.':'발행량 확인 중…');
+    // 발행량: 블로그 검색 total. 한꺼번에 쏘면 네이버가 막으니 4개씩 나눠 부른다
+    let q=bk.rows.slice(), fail=0;
+    const rowsNow=bk.rows;
+    await Promise.all([0,1,2,3].map(async()=>{
+      while(q.length&&bk.rows===rowsNow){
+        const r=q.shift();
+        try{ r.posts=Number((await api('/blog',{query:r.keyword,display:1})).total)||0 }catch(e){ fail++ }
+        renderBulk();
+      }
+    }));
+    if(bk.rows===rowsNow) msg(fail?'발행량 '+fail+'개는 못 불러왔어요.':(miss?'검색량이 없는 키워드 '+miss+'개는 빠졌어요.':''),fail?'warn':'');
+  }catch(e){ msg(e.message,'bad') }
+  bk.busy=false; $('#bkGo').disabled=false; $('#bkGo').textContent='조회하기';
+};
+$('#bkReset').onclick=()=>{bk.rows=[];bk.sort=null;$('#bkIn').value='';$('#bkMsg').textContent='';renderBulk()};
+$('#bkCsv').onclick=()=>{
+  const cell=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const lines=[['키워드','PC','모바일','월검색량','발행량','포화도','경쟁','구분']].concat(bk.rows.map(r=>{
+    const s=satOf(r); return [r.keyword,r.pc,r.mobile,r.total,r.posts,s==null?'':s===Infinity?'':s.toFixed(2),r.comp,r.mine?'입력':'연관'];
+  }));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(l=>l.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));
+  a.download='키워드조회_'+TODAY+'.csv'; a.click(); URL.revokeObjectURL(a.href);
+};
+console.assert(satTag(0.5).includes('여유')&&satTag(5).includes('보통')&&satTag(20).includes('포화'),'satTag');
+console.assert(bkNorm('오사카 유니버셜')==='오사카유니버셜','bkNorm');
+
 /* ── 뷰 전환 ── */
-const VIEWS=[['check','검사기'],['archive','보관함'],['cal','캘린더'],['trend','추세'],['perf','성과'],['board','키워드']];
+const VIEWS=[['check','검사기'],['archive','보관함'],['cal','캘린더'],['trend','추세'],['perf','성과'],['board','키워드'],['bulk','대량조회']];
 function show(v){
   VIEWS.forEach(([k])=>$('#v-'+k).classList.toggle('hide',k!==v));
   $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
@@ -1709,6 +1845,7 @@ function show(v){
   if(v==='trend')renderTrend();
   if(v==='perf')renderPerf();
   if(v==='board')renderBoard();
+  if(v==='bulk')renderBulk();
 }
 const NAVICON={
   check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13l2 2 4-4"/></svg>',
@@ -1716,7 +1853,8 @@ const NAVICON={
   cal:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
   trend:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h6v6"/></svg>',
   perf:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
-  board:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>'
+  board:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>',
+  bulk:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg>'
 };
 function renderNav(){
   $('#nav').innerHTML=VIEWS.map(([k,label],i)=>{
@@ -1730,7 +1868,7 @@ $('#nav').onclick=e=>{const b=e.target.closest('button'); if(b) show(b.dataset.v
 
 function renderAll(){
   renderNav(); fillChannelSelects();
-  const v=$$('#v-archive,#v-cal,#v-trend,#v-perf,#v-board,#v-check').find(s=>!s.classList.contains('hide'));
+  const v=$$('#v-archive,#v-cal,#v-trend,#v-perf,#v-board,#v-bulk,#v-check').find(s=>!s.classList.contains('hide'));
   $$('#nav button').forEach(b=>b.classList.toggle('on','v-'+b.dataset.v===(v&&v.id)));
   if(!$('#v-archive').classList.contains('hide'))renderArchive();
   if(!$('#v-cal').classList.contains('hide'))renderCal();
@@ -1777,7 +1915,7 @@ document.addEventListener('keydown',e=>{
     $('#save').click(); return;
   }
   if(typing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey) return;
-  const i=['1','2','3','4','5','6'].indexOf(e.key);
+  const i=['1','2','3','4','5','6','7'].indexOf(e.key);
   if(i>=0&&VIEWS[i]) show(VIEWS[i][0]);
 });
 FIELDS.concat('txt').forEach(f=>$('#'+f).addEventListener('input',run));
