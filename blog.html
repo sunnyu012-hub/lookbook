@@ -1867,8 +1867,9 @@ console.assert(satTag(0.5).includes('여유')&&satTag(5).includes('보통')&&sat
 console.assert(bkNorm('오사카 유니버셜')==='오사카유니버셜','bkNorm');
 
 /* ── 뷰 전환 ── */
-const VIEWS=[['check','검사기'],['archive','보관함'],['cal','캘린더'],['trend','추세'],['perf','성과'],['board','키워드'],['bulk','대량조회'],['gif','GIF']];
+const VIEWS=[['check','검사기'],['archive','보관함'],['cal','캘린더'],['trend','추세'],['perf','성과'],['bulk','대량조회'],['gif','GIF']];
 function show(v,fromPop){
+  if(!VIEWS.some(([k])=>k===v)) v='check';
   if(!fromPop&&!(history.state&&history.state.v===v&&history.state.bi==null)) history.pushState({v},'');
   VIEWS.forEach(([k])=>$('#v-'+k).classList.toggle('hide',k!==v));
   $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));

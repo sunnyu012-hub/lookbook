@@ -125,8 +125,6 @@ label.seg-opt input:checked + span { background: var(--surface); color: var(--ac
 .check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; cursor: pointer; }
 .check input { margin-top: 3px; accent-color: var(--accent); }
 .txt { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 7px 10px; font: inherit; width: 100%; min-width: 0; }
-.wmrow { display: flex; gap: 6px; }
-.wmrow .segc { flex: 0 0 auto; }
 .segc.wrap { flex-wrap: wrap; }
 .segc.wrap label.seg-opt { flex: 1 1 30%; }
 .adj { display: grid; grid-template-columns: 44px minmax(0, 1fr) 32px; align-items: center; gap: 8px; font-size: 13px; }
@@ -241,11 +239,6 @@ hr.sep { border: none; border-top: 1px solid var(--line); margin: 0; }
       <div class="field"><div class="lbl">반복 방식</div><div class="segc" data-key="loop"></div>
         <p class="hint">부메랑은 앞으로 갔다 되돌아와서 끊김 없이 이어져요.</p></div>
       <hr class="sep">
-      <div class="field"><div class="lbl">워터마크</div>
-        <label class="check"><input type="checkbox" id="wmOn"> 블로그 이름을 구석에 작게 넣기</label>
-        <div class="wmrow"><input class="txt" id="wmText" placeholder="예: @유니니 블로그" maxlength="30"><div class="segc" data-key="wmPos"></div></div>
-      </div>
-      <hr class="sep">
       <label class="check"><input type="checkbox" id="autoRun"> 영상 넣으면 GIF까지 바로 만들기 (원클릭)</label>
       <label class="check"><input type="checkbox" id="withJpg"> ZIP에 대표 이미지(JPG)도 넣기</label>
     </aside>
@@ -281,7 +274,6 @@ hr.sep { border: none; border-top: 1px solid var(--line); margin: 0; }
     cap: [[0, "없음"], [20, "20MB"], [10, "10MB"], [5, "5MB"], [3, "3MB"]],
     loop: [["normal", "기본"], ["boomerang", "부메랑"]],
     cropMode: [["auto", "자동"], ["center", "가운데"], ["manual", "직접"]],
-    wmPos: [["br", "↘"], ["bl", "↙"], ["tr", "↗"], ["tl", "↖"]],
     fps: [[0, "자동"], [12, "12"], [15, "15"], [20, "20"], [24, "24"]],
     filter: [["none", "원본"], ["bright", "화사하게"], ["food", "맛있게"], ["cozy", "포근하게"], ["fresh", "청량하게"], ["mono", "흑백"]],
     zoom: [["none", "없음"], ["in", "줌인"]],
@@ -298,7 +290,7 @@ hr.sep { border: none; border-top: 1px solid var(--line); margin: 0; }
   const filterAdj = (name) => ({ bright: 0, expo: 0, contrast: 0, sat: 0, warm: 0, ...FILTERS[name] });
   const QUALITY = { light: { w: 480, fps: 10, thr: 520 }, std: { w: 720, fps: 12, thr: 200 }, hi: { w: 1080, fps: 15, thr: 48 } };
   const DEFAULTS = { count: 3, len: 4, aspect: "orig", quality: "hi", fps: 0, cap: 0, speed: 1, loop: "normal",
-    wmOn: false, wmText: "", wmPos: "br", autoRun: true, withJpg: true };
+    autoRun: true, withJpg: true };
   const KEY = "cutjjal.gifmaker.v2";
   let S = { ...DEFAULTS };
   try {
@@ -342,7 +334,7 @@ hr.sep { border: none; border-top: 1px solid var(--line); margin: 0; }
     });
     syncAdj();
     $("speed").value = S.speed; $("speedVal").textContent = (+S.speed).toFixed(1) + "배";
-    $("wmOn").checked = S.wmOn; $("wmText").value = S.wmText; $("autoRun").checked = S.autoRun; $("withJpg").checked = S.withJpg;
+    $("autoRun").checked = S.autoRun; $("withJpg").checked = S.withJpg;
     updateQInfo();
   }
   function setRadio(key) {
@@ -404,8 +396,6 @@ hr.sep { border: none; border-top: 1px solid var(--line); margin: 0; }
     S.speed = +e.target.value; $("speedVal").textContent = S.speed.toFixed(1) + "배"; persist();
     if (V) { pv.playbackRate = S.speed; invalidate(segs, 600); }
   });
-  $("wmOn").addEventListener("change", (e) => { S.wmOn = e.target.checked; persist(); if (V) invalidate(segs, 300); });
-  $("wmText").addEventListener("input", (e) => { S.wmText = e.target.value; persist(); if (V && S.wmOn) invalidate(segs, 900); });
   $("autoRun").addEventListener("change", (e) => { S.autoRun = e.target.checked; persist(); refreshHead(); if (S.autoRun) runQueue(); });
   $("withJpg").addEventListener("change", (e) => { S.withJpg = e.target.checked; persist(); });
 
@@ -1019,16 +1009,6 @@ hr.sep { border: none; border-top: 1px solid var(--line); margin: 0; }
       ctx.lineJoin = "round"; ctx.lineWidth = Math.max(3, fs * 0.2); ctx.strokeStyle = "rgba(0,0,0,0.85)"; ctx.fillStyle = "#fff";
       const y = h - Math.round(h * 0.07);
       ctx.strokeText(seg.caption.trim(), w / 2, y, w * 0.92); ctx.fillText(seg.caption.trim(), w / 2, y, w * 0.92);
-    }
-    if (S.wmOn && S.wmText.trim()) {
-      const fs = Math.max(11, Math.round(h * 0.045)), pad = Math.round(fs * 0.6);
-      ctx.font = `500 ${fs}px "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif`;
-      const right = S.wmPos[1] === "r", bottom = S.wmPos[0] === "b";
-      ctx.textAlign = right ? "right" : "left"; ctx.textBaseline = bottom ? "bottom" : "top";
-      const x = right ? w - pad : pad;
-      const y = bottom ? h - pad : pad;
-      ctx.lineWidth = Math.max(2, fs * 0.18); ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.fillStyle = "rgba(255,255,255,0.9)";
-      ctx.strokeText(S.wmText.trim(), x, y); ctx.fillText(S.wmText.trim(), x, y);
     }
   }
 
