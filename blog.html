@@ -1739,6 +1739,17 @@ window.addEventListener('focus',()=>{ if(syncOn()) pull().catch(()=>{}) });
 /* ── 키워드 대량조회 ── */
 // 결과는 화면 전용이라 저장·동기화하지 않는다.
 const bk={rel:true,rows:[],sort:null,dir:1,busy:false,pick:new Set()};
+const bkHist=[];
+function bkSnap(){ bkHist.push({q:$('#bkIn').value,rel:bk.rel,rows:bk.rows}); history.pushState({v:'bulk',bi:bkHist.length-1},'') }
+window.addEventListener('popstate',e=>{
+  const st=e.state; if(!st||!st.v) return;
+  if(st.v==='bulk'){
+    const h=bkHist[st.bi];
+    if(h){ $('#bkIn').value=h.q; bk.rel=h.rel; bk.rows=h.rows } else bk.rows=[];
+    bk.pick.clear(); bk.sort=null; $('#bkMsg').textContent='';
+  }
+  show(st.v,true);
+});
 const bkNorm=k=>String(k).replace(/\s+/g,'').toUpperCase();
 const bkLines=()=>[...new Set($('#bkIn').value.split('\n').map(s=>s.trim()).filter(Boolean))];
 // ponytail: 포화도 구간(1·10)은 감으로 잡은 값 — 실제 상위노출 결과와 맞춰보고 조정
@@ -1796,7 +1807,7 @@ $('#bkTbl').addEventListener('change',e=>{
 // 고른 키워드로 검색창을 바꾸고 '입력한 키워드만'으로 돌린다 — 조회하기만 누르면 된다
 $('#bkPick').onclick=()=>{
   const ks=bk.rows.map(r=>r.keyword).filter(k=>bk.pick.has(k)).slice(0,50);
-  $('#bkIn').value=ks.join('\n'); bk.rel=false; bk.pick.clear(); renderBulk();
+  $('#bkIn').value=ks.join('\n'); bk.rel=false; bk.pick.clear(); bkSnap(); renderBulk();
   $('#bkIn').scrollIntoView({behavior:'smooth',block:'center'}); $('#bkIn').focus();
   $('#bkMsg').textContent=ks.length+'개를 검색창에 넣었어요. 조회하기를 누르세요.';
 };
@@ -1820,17 +1831,17 @@ $('#bkGo').onclick=async()=>{
     }
     const mine=[...seen.values()].filter(r=>r.mine), rel=[...seen.values()].filter(r=>!r.mine).sort((a,b)=>b.total-a.total);
     bk.rows=mine.concat(rel).slice(0,Math.max(100,mine.length));   // 연관은 검색량 상위만 채워 100개
-    bk.sort=null; bk.pick.clear(); renderBulk();
+    bk.sort=null; bk.pick.clear(); bkSnap(); renderBulk();
     const miss=asked.length-mine.length;
     msg(miss?'검색량이 없는 키워드 '+miss+'개는 빠졌어요.':'발행량 확인 중…');
     // 발행량: 블로그 검색 total. 한꺼번에 쏘면 네이버가 막으니 4개씩 나눠 부른다
     let q=bk.rows.slice(), fail=0;
     const rowsNow=bk.rows;
     await Promise.all([0,1,2,3].map(async()=>{
-      while(q.length&&bk.rows===rowsNow){
+      while(q.length){
         const r=q.shift();
         try{ r.posts=Number((await api('/blog',{query:r.keyword,display:1})).total)||0 }catch(e){ fail++ }
-        renderBulk();
+        if(bk.rows===rowsNow) renderBulk();
       }
     }));
     if(bk.rows===rowsNow) msg(fail?'발행량 '+fail+'개는 못 불러왔어요.':(miss?'검색량이 없는 키워드 '+miss+'개는 빠졌어요.':''),fail?'warn':'');
@@ -1852,7 +1863,8 @@ console.assert(bkNorm('오사카 유니버셜')==='오사카유니버셜','bkNor
 
 /* ── 뷰 전환 ── */
 const VIEWS=[['check','검사기'],['archive','보관함'],['cal','캘린더'],['trend','추세'],['perf','성과'],['board','키워드'],['bulk','대량조회']];
-function show(v){
+function show(v,fromPop){
+  if(!fromPop&&!(history.state&&history.state.v===v&&history.state.bi==null)) history.pushState({v},'');
   VIEWS.forEach(([k])=>$('#v-'+k).classList.toggle('hide',k!==v));
   $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   DB.set(P+'view',v);
@@ -1904,7 +1916,7 @@ $('#blogUrl').value=blogOf(activeCh);
 $('#pdate').value=TODAY;
 setEditing(null);
 renderNav(); fillChannelSelects();
-show(DB.get(P+'view','check'));
+show(DB.get(P+'view','check'),true); history.replaceState({v:DB.get(P+'view','check')},'');
 // 어느 작업 공간인지 항상 눈에 보이게 (화면이 같아 헷갈리기 쉽다)
 (function(){
   const work=WS==='work';
