@@ -630,7 +630,8 @@
     <div class="tstrip" id="perfStats"></div>
     <div class="card"><div class="trendwrap"><table class="trend" id="perfTbl"></table></div></div>
     <p class="foot"><b>업로드</b>는 네이버 블로그에 실제로 올라간 글 수, <b>이웃</b>은 그날 아침 이웃 수입니다. <b>블로그탭 30위 안 · 모바일 첫 화면 · AI 인용</b>은 그날 기준 추세 키워드마다 최근 7일 안의 마지막 자동 확인 결과로 셉니다(30위 밖 키워드는 주 1회만 확인하기 때문).<br>
-    <b>방문 수</b>는 방문자 카운터를 공개한 블로그만 나오며, 오늘 값은 집계 중이라 어제까지 셉니다. 기록은 매일 아침 순위 확인 때 함께 쌓입니다.</p>
+    <b>방문 수</b>는 방문자 카운터를 공개한 블로그만 나오며, 오늘 값은 집계 중이라 어제까지 셉니다. 기록은 매일 아침 순위 확인 때 함께 쌓입니다.<br>
+    <b>전체</b>는 모든 채널을 더한 값입니다. 채널마다 기록을 시작한 날이 달라, 그 전 날짜는 그때 기록이 있던 채널만 더합니다.</p>
   </section>
 
   <!-- ══ 키워드 보드 (아이디어) ══ -->
@@ -1458,11 +1459,13 @@ const lastOn=(days,d)=>days.filter(x=>x<=d).pop();      // d 또는 그 전 가�
 const nf=n=>Number(n).toLocaleString('ko-KR');
 // 그날 기준 이 채널 키워드의 마지막 자동 확인(7일 안) 중 블로그탭 30위 안 · 모바일 첫 화면(인용 포함) · AI 브리핑 인용
 // 30위 밖 키워드는 주 1회만 확인하므로 그날 확인한 것만 세면 날마다 대상 수가 출렁인다
+// ch 가 '' 이면 전체: 성과 기록이 있는 채널을 모두 센다
+const inPerf=(k,ch)=>{ const c=JSON.parse(k)[0]; return ch?c===ch:!!(serp.perf||{})[c] };
 function expo(ch,d){
   let n=0,tab=0,all=0,ai=0;
   const from=dAdd(d,-6);
   Object.entries((serp&&serp.kw)||{}).forEach(([k,h])=>{
-    if(JSON.parse(k)[0]!==ch) return;
+    if(!inPerf(k,ch)) return;
     const x=h.filter(x=>x.d>=from&&x.d<=d).pop(); if(!x) return;   // 기록은 날짜순으로 쌓인다
     const m=String(x.m||'');
     n++; if(x.r>0) tab++;
@@ -1476,7 +1479,18 @@ function pdl(c,p,unit){
   const d=c-p;
   return d>0?'<span class="up">▲ '+nf(d)+unit+'</span>':d<0?'<span class="down">▼ '+nf(-d)+unit+'</span>':'<span class="d0">변동 없음</span>';
 }
-let perfCh='', perfAll=false;
+// 전체 탭용 합산. 이웃은 하루 빠진 채널이 있으면 그 채널의 직전 값으로 채워 합계가 꺼지지 않게 한다
+function perfSum(pfs){
+  const L=Object.values(pfs), out={nb:{},posts:{}};
+  L.forEach(p=>{
+    Object.assign(out.posts,p.posts);   // 키가 네이버 글 번호라 채널끼리 겹치지 않는다
+    if(p.vis){ out.vis=out.vis||{}; Object.entries(p.vis).forEach(([d,v])=>out.vis[d]=(out.vis[d]||0)+v) }
+  });
+  const nbs=L.map(p=>p.nb||{}), ds=nbs.map(n=>Object.keys(n).sort());
+  new Set(ds.flat()).forEach(d=>out.nb[d]=nbs.reduce((t,n,i)=>t+(n[lastOn(ds[i],d)]||0),0));
+  return out;
+}
+let perfCh='', perfAll=false;   // perfCh '' = 전체
 function renderPerf(){
   const pfs=(serp&&serp.perf)||{};
   // 블로그 주소를 등록한 채널은 아직 기록이 없어도 탭을 보여준다 (11/13 서브 계정)
@@ -1486,17 +1500,17 @@ function renderPerf(){
     $('#perfTbl').innerHTML='<tr><td class="empty">'+(serp?'아직 기록이 없습니다. 내일 아침 순위 확인 때부터 쌓입니다.':'자동 확인 기다리는 중')+'</td></tr>';
     return;
   }
-  if(!chs.includes(perfCh)) perfCh=chs.includes(activeCh)?activeCh:chs[0];
-  $('#perfTabs').innerHTML=chs.map(c=>'<button type="button" role="tab" data-pfch="'+esc(c)+'" aria-selected="'+(c===perfCh)+'">'+esc(c)+'</button>').join('');
-  if(!pfs[perfCh]){
+  if(!chs.includes(perfCh)) perfCh='';
+  $('#perfTabs').innerHTML=['',...chs].map(c=>'<button type="button" role="tab" data-pfch="'+esc(c)+'" aria-selected="'+(c===perfCh)+'">'+esc(c||'전체')+'</button>').join('');
+  if(perfCh&&!pfs[perfCh]){
     $('#perfStats').innerHTML='';
     $('#perfTbl').innerHTML='<tr><td class="empty">이 채널은 아직 기록이 없습니다. 다음 아침 순위 확인 때부터 이웃·방문자·업로드가 쌓입니다.</td></tr>';
     return;
   }
-  const pf=pfs[perfCh], nb=pf.nb||{}, vis=pf.vis, ups={};   // vis: 방문자 카운터를 공개한 채널만 있다
+  const pf=perfCh?pfs[perfCh]:perfSum(pfs), nb=pf.nb||{}, vis=pf.vis, ups={};   // vis: 방문자 카운터를 공개한 채널만 있다
   Object.values(pf.posts||{}).forEach(d=>ups[d]=(ups[d]||0)+1);
   const nbDays=Object.keys(nb).sort();
-  const exDays=[...new Set(Object.entries(serp.kw||{}).filter(([k])=>JSON.parse(k)[0]===perfCh).flatMap(([,h])=>h.map(x=>x.d)))].sort();
+  const exDays=[...new Set(Object.entries(serp.kw||{}).filter(([k])=>inPerf(k,perfCh)).flatMap(([,h])=>h.map(x=>x.d)))].sort();
   const T=TODAY;
   // 업로드: 최근 7일 vs 앞 7일, 이번 달 vs 지난달 같은 기간
   const ma=T.slice(0,8)+'01', pend=dAdd(ma,-1), pa=pend.slice(0,8)+'01', pb=pa.slice(0,8)+T.slice(8);
@@ -1985,6 +1999,8 @@ console.assert(volTag('__없는키워드__')==='','검색량 없으면 표시하
 console.assert(nvLinks('국회직공무원').includes('ssc=tab.blog.all&query=%EA%B5%AD')&&nvLinks('국회직공무원').includes('search.naver?query=%EA%B5%AD'),'네이버 바로가기 주소');
 console.assert(cmp(3,3,true).includes('—')&&cmp(0,0,true).includes('—')&&cmp(9,3,true).includes('▲ 6'),'펼친 기록의 짧은 등락 표기');
 console.assert((histDetail([{d:'2026-09-01',r:9},{d:'2026-09-02',r:3}],0).match(/class="hc"/g)||[]).length===2,'펼친 기록은 날짜마다 한 칸');
+{ const t=perfSum({A:{nb:{'2026-01-01':10,'2026-01-02':11},posts:{1:'2026-01-01'},vis:{'2026-01-01':5}},B:{nb:{'2026-01-01':3},posts:{2:'2026-01-01'},vis:{'2026-01-01':2}}});
+  console.assert(t.nb['2026-01-01']===13&&t.nb['2026-01-02']===14&&t.vis['2026-01-01']===7&&Object.keys(t.posts).length===2,'성과 전체 합산: 빠진 날 이웃은 직전 값') }
 loadSerp();
 // 자동 확인 병합: 직접 기록이 있는 날은 그 값, 없는 날만 자동 값
 serp={kw:{'["T","k"]':[{d:'2026-01-01',r:3,pc:'없음',m:'첫 화면 노출'},{d:'2026-01-02',r:5,pc:'AI 브리핑 인용 + 첫 화면 노출',m:'없음'}]}};
