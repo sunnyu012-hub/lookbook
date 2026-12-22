@@ -1502,9 +1502,9 @@ function renderPerf(){
   }
   if(!chs.includes(perfCh)) perfCh='';
   $('#perfTabs').innerHTML=['',...chs].map(c=>'<button type="button" role="tab" data-pfch="'+esc(c)+'" aria-selected="'+(c===perfCh)+'">'+esc(c||'전체')+'</button>').join('');
-  if(perfCh&&!pfs[perfCh]){
+  if(perfCh?!pfs[perfCh]:!Object.keys(pfs).length){   // 전체도 기록을 받기 전(serp=null)에는 계산하지 않는다
     $('#perfStats').innerHTML='';
-    $('#perfTbl').innerHTML='<tr><td class="empty">이 채널은 아직 기록이 없습니다. 다음 아침 순위 확인 때부터 이웃·방문자·업로드가 쌓입니다.</td></tr>';
+    $('#perfTbl').innerHTML='<tr><td class="empty">'+(serp?'이 채널은 아직 기록이 없습니다. 다음 아침 순위 확인 때부터 이웃·방문자·업로드가 쌓입니다.':'자동 확인 기다리는 중')+'</td></tr>';
     return;
   }
   const pf=perfCh?pfs[perfCh]:perfSum(pfs), nb=pf.nb||{}, vis=pf.vis, ups={};   // vis: 방문자 카운터를 공개한 채널만 있다
